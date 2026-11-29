@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>NoteLense — Academic Notes & Exam Studio | Zoom into what matters</title>
-    <meta name="description" content="Turn chaotic lecture notes, slides, and scans into 13 structured exam-ready study formats using Google Gemini AI and OCR.">
+    <meta name="description" content="Turn chaotic lecture notes, slides, and handwritten scans into structured exam-ready study formats using Google Gemini AI and OCR. Built for school, college, and university students.">
 
     <link rel="icon" href="{{ url_for('static', filename='images/favicon.png') }}">
 
@@ -16,7 +16,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 
     <!-- Stylesheet -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=7.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=8.0">
 
     <!-- Markdown & Math Rendering Libraries -->
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
@@ -27,7 +27,7 @@
 
 <body>
 
-<!-- ================= SCROLL PROGRESS TOP BAR (FROM USER SNIPPET) ================= -->
+<!-- ================= SCROLL PROGRESS TOP BAR ================= -->
 <div class="scroll-progress-line" id="scrollProgressLine">
     <div class="scroll-progress-indicator" id="scrollProgressBar"></div>
 </div>
@@ -58,8 +58,11 @@
         <div class="nav-links">
             <a href="#home" class="active">Overview</a>
             <a href="#features">Capabilities</a>
+            <a href="#workflow">How It Works</a>
+            <a href="#academics">For All Academics</a>
             <a href="#studio">Study Studio</a>
-            <a href="#about">Project Team</a>
+            <a href="#faq">FAQ</a>
+            <a href="#about">Team</a>
         </div>
 
         <div class="nav-actions">
@@ -85,7 +88,7 @@
             <div class="hero-left">
                 <div class="hero-pill-badge">
                     <span class="badge-indicator-dot"></span>
-                    <span>AI Notes Analyzer for College & University Exams</span>
+                    <span>AI Study Studio for School, College & University Exams</span>
                 </div>
 
                 <h1 class="hero-headline">
@@ -100,7 +103,7 @@
                 </h1>
 
                 <p class="hero-subhead">
-                    Upload lecture slides, handwritten PDF scans, or DOCX handouts. NoteLense transforms raw study material into 13 high-retention formats — executive summaries, viva voce defenses, spaced flashcards, and exam-weighted MCQs.
+                    Upload lecture slides, handwritten notebook scans, textbook PDFs, or DOCX handouts. NoteLense converts unorganized material into high-retention study assets — chapter summaries, viva defenses, 3D flip flashcards, timed mock tests, and voice tutor lectures.
                 </p>
 
                 <div class="hero-actions">
@@ -120,7 +123,7 @@
                     </div>
                     <div class="trust-text">
                         <strong>TRUSTED BY SRMCEM STUDENTS</strong>
-                        B.Tech CSE & AIML • AKTU Semester Prep • 100% Free
+                        <span>Open Academic Study Studio for All Colleges & Schools • 100% Free</span>
                     </div>
                 </div>
             </div>
@@ -158,13 +161,44 @@
     </div>
 </section>
 
+<!-- ================= HOW IT WORKS (3 SIMPLE STEPS) ================= -->
+<section class="how-it-works-section" id="workflow">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-eyebrow">Seamless Workflow</span>
+            <h2 class="section-title">How NoteLense Works</h2>
+            <p class="section-desc">From raw lecture material to complete exam mastery in three simple steps.</p>
+        </div>
+
+        <div class="steps-grid">
+            <div class="step-card">
+                <div class="step-number-badge">01</div>
+                <h3 class="step-title">Upload Raw Study Material</h3>
+                <p class="step-desc">Drop your lecture slides, handwritten notes, textbook chapters, or DOCX assignments. Multi-document upload allows combining multiple syllabus units at once.</p>
+            </div>
+
+            <div class="step-card">
+                <div class="step-number-badge">02</div>
+                <h3 class="step-title">OCR & Document Intelligence</h3>
+                <p class="step-desc">Tesseract OCR extracts clear text from scans. NoteLense maps exact page boundaries [Page 1], [Page 2], and analyzes core concepts using Google Gemini AI.</p>
+            </div>
+
+            <div class="step-card">
+                <div class="step-number-badge">03</div>
+                <h3 class="step-title">Interactive Study & Retention</h3>
+                <p class="step-desc">Engage with your generated study kit: read chapter-wise summaries, practice 3D flip flashcards, test yourself with timed quizzes, or listen to voice lectures in English or Hinglish.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
 <!-- ================= CAPABILITIES & FEATURES GRID ================= -->
 <section class="section" id="features">
     <div class="container">
         <div class="section-header">
             <span class="section-eyebrow">Academic Study Engine</span>
             <h2 class="section-title">Engineered For Exam Day Confidence</h2>
-            <p class="section-desc">NoteLense extracts deep structure from your notes, generating targeted academic assets calibrated for quick revision and university tests.</p>
+            <p class="section-desc">NoteLense extracts deep structure from your notes, generating targeted academic assets calibrated for school tests, university exams, and entrance prep.</p>
         </div>
 
         <div class="features-grid">
@@ -173,7 +207,7 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
                 </div>
                 <h3 class="feature-title">Smart PDF Summarizer</h3>
-                <p class="feature-body">Chapter-wise, topic-wise, and exam-oriented summaries with exact source citations linking to original pages.</p>
+                <p class="feature-body">Chapter-wise, topic-wise, and exam-oriented summaries with exact source citations linking to original document pages.</p>
             </div>
 
             <div class="feature-box">
@@ -181,15 +215,15 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
                 </div>
                 <h3 class="feature-title">Ask Your PDF</h3>
-                <p class="feature-body">Ask questions directly from uploaded notes with exact page references, quote highlights, and multi-PDF knowledge.</p>
+                <p class="feature-body">Ask questions directly from uploaded notes with exact page references, quote highlights, and multi-PDF knowledge synthesis.</p>
             </div>
 
             <div class="feature-box">
                 <div class="feature-icon-wrapper">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
                 </div>
-                <h3 class="feature-title">AKTU Exam Mode</h3>
-                <p class="feature-body">Structured 2-mark definitions, 7-mark conceptual answers with block diagrams, and 10-mark comprehensive answers.</p>
+                <h3 class="feature-title">Semester & Board Exam Mode</h3>
+                <p class="feature-body">Structured 2-mark definitions, 7-mark conceptual answers with block diagrams, and 10-mark comprehensive answers with predicted topics.</p>
             </div>
 
             <div class="feature-box">
@@ -197,7 +231,7 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
                 </div>
                 <h3 class="feature-title">Interactive Flashcards</h3>
-                <p class="feature-body">3D flip flashcards with active recall ('Again', 'Hard', 'Good', 'Easy') and spaced repetition scheduling.</p>
+                <p class="feature-body">3D tactile flip flashcards with active recall ('Again', 'Hard', 'Good', 'Easy') and cognitive spaced repetition scheduling.</p>
             </div>
 
             <div class="feature-box">
@@ -205,7 +239,7 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
                 </div>
                 <h3 class="feature-title">AI Quiz & Mock Test</h3>
-                <p class="feature-body">Timed mock exams, real-time score tracking, automated weak topic detection, and a personal Mistake Notebook.</p>
+                <p class="feature-body">Timed mock exams with instant feedback, automated <strong>Weak Topic Detection</strong>, and a personal <strong>Mistake Notebook</strong>.</p>
             </div>
 
             <div class="feature-box">
@@ -213,8 +247,144 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
                 </div>
                 <h3 class="feature-title">🎙️ AI Voice Tutor</h3>
-                <p class="feature-body">Verbal Q&A with speech synthesis and voice recognition. Listen to explanations in English or friendly Hinglish.</p>
+                <p class="feature-body">Verbal Q&A with speech synthesis and voice recognition. Listen to explanations in English or conversational Hinglish, and ask follow-ups verbally.</p>
             </div>
+
+            <div class="feature-box">
+                <div class="feature-icon-wrapper">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"></path><path d="M12 12v9"></path><path d="m16 16-4-4-4 4"></path></svg>
+                </div>
+                <h3 class="feature-title">OCR for Handwritten Notes</h3>
+                <p class="feature-body">Direct ingestion of scanned classroom notebooks and handouts via Tesseract OCR engine with automatic contrast normalization.</p>
+            </div>
+
+            <div class="feature-box">
+                <div class="feature-icon-wrapper">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line></svg>
+                </div>
+                <h3 class="feature-title">Adaptive Learning Levels</h3>
+                <p class="feature-body">Switch between <strong>ELI5</strong> (intuitive analogies), <strong>Beginner</strong>, <strong>University Level</strong>, and <strong>Exam Mode</strong> on the fly.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= FOR ALL ACADEMIC STAGES (SCHOOLS, COLLEGES, UNIVERSITIES) ================= -->
+<section class="academic-stages-section" id="academics">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-eyebrow">Universal Education Studio</span>
+            <h2 class="section-title">Designed for Every Academic Stage</h2>
+            <p class="section-desc">Whether preparing for school board examinations, engineering semester tests, or competitive entrance papers, NoteLense adapts to your syllabus.</p>
+        </div>
+
+        <div class="stages-grid">
+            <div class="stage-card">
+                <div class="stage-icon">🏫</div>
+                <h3 class="stage-name">School & Board Students</h3>
+                <span class="stage-target">CBSE • ICSE • State Boards</span>
+                <p class="stage-desc">Master textbook chapters quickly with crystal-clear summary digests, formula cheatsheets, and ELI5 analogies that eliminate confusion.</p>
+                <ul class="stage-features-list">
+                    <li>Quick chapter summaries</li>
+                    <li>Important definition lists</li>
+                    <li>Flashcards for rote recall</li>
+                    <li>Simple everyday analogies</li>
+                </ul>
+            </div>
+
+            <div class="stage-card">
+                <div class="stage-icon">🏛️</div>
+                <h3 class="stage-name">University & Colleges</h3>
+                <span class="stage-target">Engineering • Medical • Commerce • Sciences</span>
+                <p class="stage-desc">Ace semester exams with structured 2-mark definitions, 7-mark conceptual block diagrams, and 10-mark full derivations tailored to university marking schemes.</p>
+                <ul class="stage-features-list">
+                    <li>2-mark, 7-mark & 10-mark answers</li>
+                    <li>ASCII block diagrams & flowcharts</li>
+                    <li>Viva voce lab defense prep</li>
+                    <li>Predicted exam questions</li>
+                </ul>
+            </div>
+
+            <div class="stage-card">
+                <div class="stage-icon">🎯</div>
+                <h3 class="stage-name">Competitive Exams</h3>
+                <span class="stage-target">GATE • JEE • NEET • UPSC • CUET</span>
+                <p class="stage-desc">High-speed active recall with timed mock tests, automated weak topic detection, and a Mistake Notebook to turn errors into exam confidence.</p>
+                <ul class="stage-features-list">
+                    <li>Timed MCQ mock examinations</li>
+                    <li>Weak topic diagnostic detector</li>
+                    <li>Automated mistake notebook</li>
+                    <li>Spaced repetition schedules</li>
+                </ul>
+            </div>
+
+            <div class="stage-card">
+                <div class="stage-icon">📚</div>
+                <h3 class="stage-name">Grad & Research Studies</h3>
+                <span class="stage-target">Postgraduate • Masters • PhD</span>
+                <p class="stage-desc">Synthesize multiple research papers and complex handouts simultaneously with exact page citations and multi-document query indexing.</p>
+                <ul class="stage-features-list">
+                    <li>Multi-PDF cross examination</li>
+                    <li>Verifiable source citations</li>
+                    <li>Mathematical proofs (KaTeX)</li>
+                    <li>Literature review summaries</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= WHY NOTELENSE / COMPARISON MATRIX ================= -->
+<section class="comparison-section">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-eyebrow">Academic Differentiation</span>
+            <h2 class="section-title">Why NoteLense Outperforms Generic AI Chatbots</h2>
+            <p class="section-desc">Generic AI chats hallucinate facts and give vague paragraphs. NoteLense is built specifically for academic retention and exam performance.</p>
+        </div>
+
+        <div class="comparison-table-wrapper">
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th style="width:30%;">Feature / Capability</th>
+                        <th class="highlight-col" style="width:35%;">🔬 NoteLense AI Studio</th>
+                        <th style="width:35%;">Generic AI Chatbots (ChatGPT / Claude)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Source Citations</strong></td>
+                        <td class="highlight-col"><span class="check-yes">✓ Exact Page Tags [Page X]</span></td>
+                        <td><span class="check-no">✕ Often hallucinates page numbers</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Handwritten Notes OCR</strong></td>
+                        <td class="highlight-col"><span class="check-yes">✓ Built-in Tesseract OCR Engine</span></td>
+                        <td><span class="check-no">✕ Struggles on low-contrast messy scans</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Structured Exam Modes</strong></td>
+                        <td class="highlight-col"><span class="check-yes">✓ 2M, 7M, 10M & Marking Schemes</span></td>
+                        <td><span class="check-no">✕ Generic unstructured essay responses</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Interactive Flashcards</strong></td>
+                        <td class="highlight-col"><span class="check-yes">✓ 3D Flip Cards & Active Recall</span></td>
+                        <td><span class="check-no">✕ Static text bullet lists only</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Mock Tests & Weak Topics</strong></td>
+                        <td class="highlight-col"><span class="check-yes">✓ Live Timer, Weak Detector & Mistake Notebook</span></td>
+                        <td><span class="check-no">✕ No automated score tracking or diagnostics</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>AI Voice Tutor</strong></td>
+                        <td class="highlight-col"><span class="check-yes">✓ Spoken English & Conversational Hinglish</span></td>
+                        <td><span class="check-no">✕ Text-heavy, awkward speech cadence</span></td>
+                    </tr>
+                </tbody>
+            </table>
         </div>
     </div>
 </section>
@@ -238,7 +408,7 @@
                 <button type="button" class="level-btn" data-level="eli5">ELI5</button>
                 <button type="button" class="level-btn" data-level="beginner">Beginner</button>
                 <button type="button" class="level-btn active" data-level="university">University</button>
-                <button type="button" class="level-btn" data-level="aktu">AKTU Exam</button>
+                <button type="button" class="level-btn" data-level="aktu">Exam Mode</button>
             </div>
 
             <!-- Action Tools -->
@@ -264,7 +434,7 @@
                 <div class="sliding-pill" id="slidingTabPill"></div>
                 <button type="button" class="tab-btn active" data-view="summary">📑 Smart Summary</button>
                 <button type="button" class="tab-btn" data-view="ask">💬 Ask Your PDF</button>
-                <button type="button" class="tab-btn" data-view="aktu">🎓 AKTU Exam Mode</button>
+                <button type="button" class="tab-btn" data-view="aktu">🎓 Exam Mode</button>
                 <button type="button" class="tab-btn" data-view="flashcards">🃏 Flashcards</button>
                 <button type="button" class="tab-btn" data-view="quiz">📝 Quiz & Mock Test</button>
                 <button type="button" class="tab-btn" data-view="voice">🎙️ Voice Tutor</button>
@@ -349,7 +519,7 @@
                             <div class="empty-sections-checklist">
                                 <span><strong class="checklist-check">✓</strong> Executive Summary</span>
                                 <span><strong class="checklist-check">✓</strong> Important Key Points</span>
-                                <span><strong class="checklist-check">✓</strong> AKTU 2M, 7M, 10M Mode</span>
+                                <span><strong class="checklist-check">✓</strong> Exam Mode (2M, 7M, 10M)</span>
                                 <span><strong class="checklist-check">✓</strong> Ask Your PDF Q&A</span>
                                 <span><strong class="checklist-check">✓</strong> 3D Flip Flashcards</span>
                                 <span><strong class="checklist-check">✓</strong> Timed Mock Quiz</span>
@@ -392,7 +562,7 @@
                     </div>
                 </div>
 
-                <!-- VIEW 3: AKTU EXAM MODE -->
+                <!-- VIEW 3: EXAM MODE -->
                 <div class="cockpit-view-container" id="viewAktu">
                     <div class="workspace-body" id="aktuContainer" style="padding:24px;">
                         <div class="aktu-subtabs-row">
@@ -405,7 +575,7 @@
                         <div id="aktuSubContent">
                             <div class="dashboard-empty-state">
                                 <div class="empty-state-icon">🎓</div>
-                                <h4 class="empty-state-heading">AKTU Exam Mode</h4>
+                                <h4 class="empty-state-heading">Examination Mastery Mode</h4>
                                 <p class="empty-state-sub">Upload notes and click analyze to generate tailored 2-mark definitions, 7-mark structured diagrams, and 10-mark comprehensive answers.</p>
                             </div>
                         </div>
@@ -531,6 +701,63 @@
     </div>
 </section>
 
+<!-- ================= FREQUENTLY ASKED QUESTIONS (FAQ) ================= -->
+<section class="faq-section" id="faq">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-eyebrow">Student Support</span>
+            <h2 class="section-title">Frequently Asked Questions</h2>
+            <p class="section-desc">Everything you need to know about NoteLense's study capabilities and technology.</p>
+        </div>
+
+        <div class="faq-grid">
+            <div class="faq-card">
+                <h3 class="faq-question">Can NoteLense read handwritten notes from notebooks?</h3>
+                <p class="faq-answer">Yes! NoteLense integrates the Tesseract OCR engine, allowing it to parse scanned notebook pictures, handwritten formulas, and classroom whiteboard photos alongside clean PDF slides.</p>
+            </div>
+
+            <div class="faq-card">
+                <h3 class="faq-question">Is NoteLense restricted to any specific university or syllabus?</h3>
+                <p class="faq-answer">No. While built at SRMCEM Lucknow with semester exam expertise, NoteLense is universally designed for any school board (CBSE, ICSE, State Boards), university syllabus, or competitive test (GATE, JEE, NEET).</p>
+            </div>
+
+            <div class="faq-card">
+                <h3 class="faq-question">How does "Ask Your PDF" cite exact pages?</h3>
+                <p class="faq-answer">During document extraction, NoteLense preserves exact page boundaries. When answering, Gemini AI cross-references facts directly against page markers [Page X], allowing you to verify every claim.</p>
+            </div>
+
+            <div class="faq-card">
+                <h3 class="faq-question">How does the AI Voice Tutor work?</h3>
+                <p class="faq-answer">The Voice Tutor uses native browser Web Speech synthesis to read conversational lectures aloud in either clear English or friendly collegiate Hinglish. You can also tap the microphone to ask questions verbally.</p>
+            </div>
+
+            <div class="faq-card">
+                <h3 class="faq-question">What are Weak Topic Detection and Mistake Notebook?</h3>
+                <p class="faq-answer">When you take a mock test, NoteLense analyzes your accuracy per subject topic. Topics with below 60% accuracy are flagged under Weak Topics, and missed questions are saved in a Mistake Notebook for targeted revision.</p>
+            </div>
+
+            <div class="faq-card">
+                <h3 class="faq-question">Is NoteLense free to use?</h3>
+                <p class="faq-answer">Yes, 100% free! NoteLense was created as an open-access academic research project by students for students, democratizing top-tier exam preparation tools for everyone.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= CALL TO ACTION (CTA) BANNER ================= -->
+<section class="cta-banner-section">
+    <div class="container">
+        <div class="cta-banner-card">
+            <h2 class="cta-banner-title">Ready to Zoom Into What Matters?</h2>
+            <p class="cta-banner-sub">Join thousands of students turning chaotic lecture handouts into verified, exam-ready study guides in seconds.</p>
+            <div class="cta-banner-actions">
+                <a href="#studio" class="btn-primary">Launch Study Studio Free ↗</a>
+                <a href="{{ url_for('signup') }}" class="btn-ghost">Create Free Account</a>
+            </div>
+        </div>
+    </div>
+</section>
+
 <!-- ================= ACADEMIC PROVENANCE & TEAM WITH AUTHENTIC PHOTO ================= -->
 <section class="about-section" id="about">
     <div class="container">
@@ -538,7 +765,7 @@
             <span class="section-eyebrow">Academic Provenance</span>
             <h2 class="section-title" style="margin-bottom:12px;">The NoteLense Project</h2>
             <p class="section-desc" style="max-width:none;">
-                NoteLense is an academic engineering project developed as part of SRDT Summer Research 2026. Built with Python 3.12, Flask, Google Gemini AI, Tesseract OCR, and MySQL, NoteLense provides high-retention exam study resources for SRMCEM and AKTU engineering students.
+                NoteLense is an academic engineering project developed as part of SRDT Summer Research 2026. Built with Python 3.12, Flask, Google Gemini AI, Tesseract OCR, and MySQL, NoteLense is an open-access study studio designed to help students across schools, colleges, and universities master complex subjects from their raw notes.
             </p>
 
             <div class="team-showcase-split">
@@ -602,7 +829,10 @@
             <div class="footer-nav">
                 <a href="#home">Overview</a>
                 <a href="#features">Capabilities</a>
+                <a href="#workflow">How It Works</a>
+                <a href="#academics">For All Academics</a>
                 <a href="#studio">Study Studio</a>
+                <a href="#faq">FAQ</a>
                 <a href="#about">Project Team</a>
             </div>
         </div>
@@ -615,7 +845,7 @@
 </footer>
 
 <!-- ================= SCRIPTS ================= -->
-<script src="{{ url_for('static', filename='js/app.js') }}?v=7.0"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}?v=8.0"></script>
 
 <script>
     // KaTeX auto render on load
