@@ -4,54 +4,85 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Profile - NoteLense</title>
-    <link rel="icon" href="{{ url_for('static', filename='images/logo.png') }}">
+    <title>Student Profile — NoteLense Study Studio</title>
+    <link rel="icon" href="{{ url_for('static', filename='images/favicon.png') }}">
+    
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=7.0">
 </head>
 
 <body>
 <header>
     <nav class="navbar">
-        <div class="logo">
-            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="NoteLense Logo">
-            <span>NoteLense</span>
-        </div>
+        <a href="{{ url_for('home') }}#home" class="logo-brand">
+            <img src="{{ url_for('static', filename='images/logo-dark.png') }}" alt="NoteLense AI">
+        </a>
         <div class="nav-links">
-            <a href="{{ url_for('home') }}#home">Home</a>
-            <a href="{{ url_for('home') }}#upload">Upload</a>
+            <a href="{{ url_for('home') }}#home">Overview</a>
+            <a href="{{ url_for('home') }}#upload">Upload Studio</a>
             <a href="{{ url_for('history') }}">History</a>
-            <a href="{{ url_for('logout') }}">Logout</a>
+            <a href="{{ url_for('profile') }}" class="active">Profile</a>
+        </div>
+        <div class="nav-actions">
+            <a href="{{ url_for('home') }}#upload" class="btn-primary">New Analysis ↗</a>
+            <a href="{{ url_for('logout') }}" class="btn-ghost" style="color:var(--accent-crimson);">Logout</a>
         </div>
     </nav>
 </header>
 
-<section class="about">
-    <div class="about-container">
-        <p class="tag">My Profile</p>
-        <h2>{{ user.name if user else "Profile" }}</h2>
+<main class="history-container">
+    <div style="margin-bottom:32px;">
+        <span class="section-eyebrow">Student Account</span>
+        <h1 class="section-title" style="margin-bottom:8px;">{{ user.name if user else "Student Profile" }}</h1>
+        <p class="section-desc">Manage your account credentials and personal study record.</p>
+    </div>
 
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                {% for category, message in messages %}
-                <div class="flash-message {{ category }}">{{ message }}</div>
-                {% endfor %}
-            {% endif %}
-        {% endwith %}
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+            <div class="flash-alert {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
 
-        <div class="developer-card">
-            <h3>Account Details</h3>
-            <p><b>Name :</b> {{ user.name }}</p>
-            <p><b>Email :</b> {{ user.email }}</p>
-            <p><b>Total Saved Analyses :</b> {{ history_count }}</p>
-            <p><b>Joined :</b> {{ user.created_at }}</p>
-            <br>
-            <a href="{{ url_for('history') }}" class="primary-btn">View History</a>
+    <div class="provenance-card" style="margin:0 0 32px 0;">
+        <h3 style="font-size:18px;font-weight:800;margin-bottom:20px;">Account Information</h3>
+        
+        <div class="provenance-grid" style="border-top:none;margin-top:0;padding-top:0;">
+            <div class="meta-item">
+                <span class="meta-label">Full Name</span>
+                <span class="meta-value">{{ user.name }}</span>
+            </div>
+            <div class="meta-item">
+                <span class="meta-label">Registered Email</span>
+                <span class="meta-value">{{ user.email }}</span>
+            </div>
+            <div class="meta-item">
+                <span class="meta-label">Saved Study Guides</span>
+                <span class="meta-value" style="font-family:var(--font-mono);color:var(--accent-primary);">{{ history_count }} Analyses</span>
+            </div>
+            <div class="meta-item">
+                <span class="meta-label">Member Since</span>
+                <span class="meta-value" style="font-family:var(--font-mono);">{{ user.created_at }}</span>
+            </div>
+        </div>
+
+        <div style="margin-top:32px;display:flex;gap:12px;flex-wrap:wrap;border-top:1px solid var(--border-subtle);padding-top:24px;">
+            <a href="{{ url_for('history') }}" class="btn-primary">View Saved History ↗</a>
+            <a href="{{ url_for('home') }}#upload" class="btn-ghost">Upload New Notes</a>
         </div>
     </div>
-</section>
-</body>
+</main>
 
+<footer>
+    <div class="container footer-bottom" style="border:none;padding-top:0;">
+        <span>© 2026 NoteLense. Academic Notes & Exam Studio.</span>
+        <span>SRMCEM Lucknow</span>
+    </div>
+</footer>
+
+</body>
 </html>

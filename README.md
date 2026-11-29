@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="static/images/logo.png" alt="NoteLense Logo" width="120"/>
+<img src="static/images/logo-dark.png" alt="NoteLense Logo" width="220"/>
 
 # 🔬 NoteLense — AI Notes Analyzer
 ### *Zoom into what matters*
@@ -50,27 +50,23 @@
 
 ---
 
-## ✨ Features
+## ✨ Features & Study Cockpit Matrix
 
-| Feature | Description |
-|---------|-------------|
-| 📖 **AI Summary** | Concise, meaningful summary of your notes |
-| ⭐ **Key Points** | Auto-extracted most important concepts |
-| 📝 **Short Notes** | Quick revision-friendly condensed notes |
-| 📚 **Detailed Explanation** | In-depth breakdown of all topics |
-| 🎯 **Exam Important Topics** | AI identifies what matters most for exams |
-| ❓ **MCQs with Answers** | 5+ practice multiple-choice questions |
-| 🎤 **Viva Questions** | Interview-style Q&A with model answers |
-| 🧠 **Flashcards** | Term/definition pairs for active recall |
-| ⚡ **Quick Revision Sheet** | Last-minute exam cheat sheet |
-| 📅 **Study Plan** | Day-wise personalized revision roadmap |
-| 📖 **Important Definitions** | All key terms defined clearly |
-| 🔢 **Formulas & Concepts** | Auto-detected formulas (for STEM subjects) |
-| 💬 **FAQs** | Frequently asked questions on the topic |
-| 🔍 **OCR Support** | Reads scanned PDFs and images via Tesseract |
-| 🔐 **User Auth** | Signup / Login with session management |
-| 📜 **Analysis History** | All your analyses saved per account |
-| 🔄 **Local Fallback** | Works even if Gemini API is unavailable |
+| Priority | Feature | Description |
+|:---:|---|---|
+| **P1** | 📖 **Smart PDF Summarizer** | Chapter-wise, topic-wise, and exam-oriented summaries with exact source citations linking to original pages. |
+| **P1** | 💬 **Ask Your PDF** | Ask questions directly from uploaded notes with exact page references, quote highlights, and multi-PDF knowledge. |
+| **P1** | 🎓 **AKTU Exam Mode** | Structured 2-mark definitions, 7-mark conceptual answers with block diagrams, and 10-mark comprehensive answers. |
+| **P1** | 🧠 **Interactive Flashcards** | 3D tactile flip flashcards with active recall ('Again', 'Hard', 'Good', 'Easy') and spaced repetition scheduling. |
+| **P1** | 📝 **AI Quiz & Mock Test** | Timed mock exams, real-time score tracking, automated **Weak Topic Detection**, and a personal **Mistake Notebook**. |
+| **P2** | 🎙️ **AI Voice Tutor** | Verbal Q&A with speech synthesis and voice recognition. Listen to explanations in English or friendly Hinglish. |
+| **P2** | 🏷️ **Source Citations** | Every fact, definition, and formula is mapped to exact page markers `[Page X]` from your documents. |
+| **P2** | 🔍 **OCR Engine** | Ingest scanned handwritten notes, images, PDFs, and Word documents via Tesseract OCR and Poppler. |
+| **P3** | 🎚️ **Level Switcher** | Toggle between **ELI5** (Explain Like I'm 5), **Beginner**, **University Level**, and **AKTU Exam Mode**. |
+| **P3** | 📅 **Spaced Repetition** | Day 1, Day 3, and Day 7 automated review milestones based on cognitive retention curves. |
+| **P4** | 📚 **Multi-PDF Knowledge** | Upload and query multiple documents simultaneously across your syllabus. |
+| **Core**| 🔐 **User Auth & History** | Secure user registration, MySQL analysis history tracking, and downloadable Markdown / PDF guides. |
+| **Core**| 🔄 **Local Fallback** | Deterministic local heuristics generator that ensures full study kit generation even if AI quota is exhausted. |
 
 ---
 
@@ -736,6 +732,26 @@ git push origin feature/AmazingFeature
 
 # 5. Open a Pull Request
 ```
+
+---
+
+## 👥 Project Team & Academic Provenance
+
+<div align="center">
+
+<img src="static/images/photo1-notelense.jpg" alt="NoteLense Research & Engineering Team" width="560" style="border-radius: 12px; border: 1px solid #e2e8f0;"/>
+
+<p><em>Project NoteLense Team • SRDT Academic Research 2026 • SRMCEM Lucknow</em></p>
+
+</div>
+
+| Role | Name | Department / Affiliation |
+|---|---|---|
+| **Project Lead & Developer** | **Mayur Kumar Singh** | B.Tech CSE (Artificial Intelligence & Machine Learning) |
+| **Core Team Member** | **Manya Vishwakarma** | B.Tech CSE (Artificial Intelligence & Machine Learning) |
+| **Core Team Member** | **Kritika Gaur** | B.Tech CSE (Artificial Intelligence & Machine Learning) |
+| **Faculty Mentor** | **Mr. Suryamani Sir** | Shri Ramswaroop Memorial College of Engineering and Management |
+| **Academic Framework** | **SRDT Project 2026** | Department of Computer Science & Engineering |
 
 ---
 

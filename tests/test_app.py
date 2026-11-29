@@ -16,6 +16,15 @@ class StudyMaterialFallbackTests(unittest.TestCase):
         self.assertIn("## Important Key Points", result)
         self.assertIn("Photosynthesis", result)
 
+    def test_aktu_exam_mode_fallback(self):
+        notes = "Operating systems manage CPU scheduling, memory management, and deadlock prevention."
+        result = build_local_study_material(notes, mode="aktu")
+
+        self.assertIn("Section A: 2-Mark", result)
+        self.assertIn("Section B: 7-Mark", result)
+        self.assertIn("Section C: 10-Mark", result)
+        self.assertIn("Predicted Exam Topics", result)
+
 
 class RouteTests(unittest.TestCase):
     def setUp(self):
@@ -29,6 +38,13 @@ class RouteTests(unittest.TestCase):
         self.assertIn(b'Analyze With Gemini', response.data)
         self.assertIn(b'id="uploadForm"', response.data)
 
+    def test_studio_page_renders_successfully(self):
+        response = self.client.get("/studio")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b'Study Cockpit', response.data)
+        self.assertIn(b'id="uploadForm"', response.data)
+
     def test_login_page_renders_when_database_is_unavailable(self):
         response = self.client.get("/login")
 
@@ -40,6 +56,16 @@ class RouteTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 401)
         self.assertIn(b"Please login or signup", response.data)
+
+    def test_ask_pdf_requires_login(self):
+        response = self.client.post("/ask_pdf")
+
+        self.assertEqual(response.status_code, 302)  # redirects to login
+
+    def test_voice_tutor_requires_login(self):
+        response = self.client.post("/voice_tutor")
+
+        self.assertEqual(response.status_code, 302)  # redirects to login
 
     def test_healthz_endpoint(self):
         response = self.client.get("/healthz")

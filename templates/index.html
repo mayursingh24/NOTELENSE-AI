@@ -2,897 +2,634 @@
 <html lang="en">
 
 <head>
-
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>NoteLense — Zoom into what matters</title>
+    <title>NoteLense — Academic Notes & Exam Studio | Zoom into what matters</title>
+    <meta name="description" content="Turn chaotic lecture notes, slides, and scans into 13 structured exam-ready study formats using Google Gemini AI and OCR.">
 
-    <meta name="description"
-        content="AI Powered Notes Analyzer using Google Gemini AI">
+    <link rel="icon" href="{{ url_for('static', filename='images/favicon.png') }}">
 
-    <link rel="icon"
-        href="{{ url_for('static', filename='images/logo.png') }}">
-
-    <!-- Google Fonts -->
-
+    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
-
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
-        rel="stylesheet">
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=7.0">
 
-    <!-- CSS -->
-
-    <link rel="stylesheet"
-        href="{{ url_for('static', filename='css/style.css') }}">
-
-    <!-- Markdown Renderer -->
-
+    <!-- Markdown & Math Rendering Libraries -->
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-
-    <!-- KaTeX -->
-
-    <link rel="stylesheet"
-        href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-
-    <script defer
-        src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-
-    <script defer
-        src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 </head>
 
 <body>
 
-<!-- ================= NAVBAR ================= -->
+<!-- ================= SCROLL PROGRESS TOP BAR (FROM USER SNIPPET) ================= -->
+<div class="scroll-progress-line" id="scrollProgressLine">
+    <div class="scroll-progress-indicator" id="scrollProgressBar"></div>
+</div>
 
-<header>
-
-    <nav class="navbar">
-
-        <div class="logo">
-
-            <img src="{{ url_for('static', filename='images/logo.png') }}"
-                alt="NoteLense Logo">
-
-            <span>NoteLense</span>
-
+<!-- ================= TOP INSTITUTIONAL STRIP ================= -->
+<div class="top-bar">
+    <div class="container top-bar-inner">
+        <div class="top-bar-left">
+            <span>SRMCEM Lucknow • Department of Computer Science (AI & ML)</span>
+            <span style="opacity:0.4;">|</span>
+            <span class="top-badge-pulse"><span class="pulse-dot"></span> Gemini AI & OCR Studio</span>
         </div>
+        <div class="top-bar-right">
+            <span>SRDT Academic Project 2026</span>
+            <span style="opacity:0.4;">|</span>
+            <a href="#about">Project Team & Mentors ↗</a>
+        </div>
+    </div>
+</div>
+
+<!-- ================= NAVBAR ================= -->
+<header>
+    <nav class="navbar">
+        <a href="#home" class="logo-brand">
+            <img src="{{ url_for('static', filename='images/logo-dark.png') }}" alt="NoteLense AI">
+        </a>
 
         <div class="nav-links">
-
-            <a href="#home">Home</a>
-
-            <a href="#features">Features</a>
-
-            <a href="#upload">Upload</a>
-
-            <a href="#dashboard">Dashboard</a>
-
-            <a href="#about">About</a>
-
-            {% if user %}
-
-            <a href="{{ url_for('history') }}">History</a>
-
-            <a href="{{ url_for('profile') }}">Profile</a>
-
-            <a href="{{ url_for('logout') }}">Logout</a>
-
-            {% else %}
-
-            <a href="{{ url_for('login') }}">Login</a>
-
-            <a href="{{ url_for('signup') }}">Signup</a>
-
-            {% endif %}
-
+            <a href="#home" class="active">Overview</a>
+            <a href="#features">Capabilities</a>
+            <a href="#studio">Study Studio</a>
+            <a href="#about">Project Team</a>
         </div>
 
+        <div class="nav-actions">
+            {% if user %}
+            <a href="{{ url_for('history') }}" class="btn-ghost">History</a>
+            <a href="{{ url_for('profile') }}" class="btn-ghost">Profile</a>
+            <a href="{{ url_for('logout') }}" class="btn-ghost" style="color:var(--accent-crimson);">Logout</a>
+            <a href="#studio" class="btn-primary">Launch Studio ↗</a>
+            {% else %}
+            <a href="{{ url_for('login') }}" class="btn-ghost">Log In</a>
+            <a href="{{ url_for('signup') }}" class="btn-primary">Sign Up Free ↗</a>
+            {% endif %}
+            <button class="mobile-menu-btn" id="mobileMenuToggle" aria-label="Toggle menu">☰</button>
+        </div>
     </nav>
-
 </header>
 
-<!-- ================= HERO ================= -->
-
+<!-- ================= HERO SECTION (REFERENCE BLUEPRINT) ================= -->
 <section class="hero" id="home">
-
-    <div class="hero-content">
-
-        <p class="tag">
-            🚀 AI Powered Notes Analyzer
-        </p>
-
-        <h1>
-
-            NoteLense
-
-            <br>
-
-            <span>Zoom into what matters</span>
-
-        </h1>
-
-        <p>
-
-            Convert your notes into high-quality study material using
-            Google Gemini AI.
-
-            Generate summaries, revision notes, MCQs,
-            viva questions, flashcards, important topics,
-            study plans and much more in seconds.
-
-        </p>
-
-        <div style="display:flex;gap:15px;flex-wrap:wrap;">
-
-            <a href="#upload" class="primary-btn">
-
-                Analyze Notes 🚀
-
-            </a>
-
-            <a href="#features" class="primary-btn"
-                style="background:#0f172a;border:1px solid #38bdf8;">
-
-                Explore Features
-
-            </a>
-
-        </div>
-
-    </div>
-
-    <div class="hero-card">
-
-        <img src="{{ url_for('static', filename='images/logo.png') }}"
-            alt="AI Logo">
-
-        <h3>Gemini AI Assistant</h3>
-
-        <p>
-
-            Upload your notes and let AI transform
-            them into exam-ready study resources.
-
-        </p>
-
-        <hr style="margin:20px 0;border-color:#1e293b;">
-
-        <div style="text-align:left;line-height:2;">
-
-            ✅ Summary
-
-            <br>
-
-            ✅ Short Notes
-
-            <br>
-
-            ✅ Key Points
-
-            <br>
-
-            ✅ MCQs
-
-            <br>
-
-            ✅ Viva Questions
-
-            <br>
-
-            ✅ Flashcards
-
-            <br>
-
-            ✅ Study Plan
-
-        </div>
-
-    </div>
-
-</section>
-
-<!-- ================= FEATURES ================= -->
-
-<section class="features" id="features">
-
-    <div class="section-title">
-
-        <p class="tag">
-            Powerful AI Features
-        </p>
-
-        <h2>
-
-            Everything You Need For Smart Learning
-
-        </h2>
-
-    </div>
-
-    <div class="feature-grid">
-
-        <div class="feature-card">
-
-            <h3>📖 AI Summary</h3>
-
-            <p>
-
-                Generate concise and meaningful summaries
-                from lengthy notes.
-
-            </p>
-
-        </div>
-
-        <div class="feature-card">
-
-            <h3>📝 Short Notes</h3>
-
-            <p>
-
-                Revision-friendly notes
-                for quick exam preparation.
-
-            </p>
-
-        </div>
-
-        <div class="feature-card">
-
-            <h3>⭐ Key Points</h3>
-
-            <p>
-
-                AI extracts the most
-                important concepts automatically.
-
-            </p>
-
-        </div>
-
-        <div class="feature-card">
-
-            <h3>❓ MCQs</h3>
-
-            <p>
-
-                Practice AI-generated
-                multiple-choice questions.
-
-            </p>
-
-        </div>
-
-        <div class="feature-card">
-
-            <h3>🎤 Viva Questions</h3>
-
-            <p>
-
-                Prepare for viva with
-                intelligent question-answer pairs.
-
-            </p>
-
-        </div>
-
-        <div class="feature-card">
-
-            <h3>🧠 Flashcards</h3>
-
-            <p>
-
-                Memorize concepts faster
-                using AI flashcards.
-
-            </p>
-
-        </div>
-
-        <div class="feature-card">
-
-            <h3>📅 Study Plan</h3>
-
-            <p>
-
-                Personalized study roadmap
-                generated from your notes.
-
-            </p>
-
-        </div>
-
-        <div class="feature-card">
-
-            <h3>⚡ Fast Processing</h3>
-
-            <p>
-
-                Upload your notes and
-                receive complete study material in seconds.
-
-            </p>
-
-        </div>
-
-    </div>
-
-</section>
-
-<!-- ========= PART 2 STARTS FROM UPLOAD SECTION ========= -->
- <!-- ================= UPLOAD SECTION ================= -->
-
-<section class="upload-section" id="upload">
-
-    <div class="section-title">
-
-        <p class="tag">
-            Upload Notes
-        </p>
-
-        <h2>
-            Turn Your Notes Into Smart Study Material
-        </h2>
-
-    </div>
-
-    <div class="upload-container">
-
-        <div class="upload-content">
-
-            <h2>
-                📚 AI Powered Study Assistant
-            </h2>
-
-            <p>
-
-                Upload your study notes and let
-                Google Gemini AI generate
-                structured study material in seconds.
-
-            </p>
-
-            <div class="upload-features">
-
-                <div>✅ PDF Documents</div>
-
-                <div>✅ DOCX Files</div>
-
-                <div>✅ TXT Files</div>
-
-                <div>✅ Images (OCR)</div>
-
-                <div>✅ Gemini AI Analysis</div>
-
-                <div>✅ Smart Study Guide</div>
-
-            </div>
-
-        </div>
-
-        <!-- Upload Card -->
-
-        <div class="upload-box">
-
-            <div class="upload-logo">
-
-                📂
-
-            </div>
-
-            <h3>
-
-                Upload Your Notes
-
-            </h3>
-
-            <p>
-
-                Supported:
-                PDF, DOCX, TXT, PNG, JPG
-
-            </p>
-
-            <form
-
-                action="/analyze"
-
-                method="POST"
-
-                enctype="multipart/form-data"
-
-                id="uploadForm"
-
-            >
-
-                <input
-
-                    type="file"
-
-                    id="fileUpload"
-
-                    name="notes"
-
-                    accept=".pdf,.docx,.txt,.png,.jpg,.jpeg"
-
-                    required
-
-                >
-
-                <button
-
-                    type="submit"
-
-                    id="analyzeBtn"
-
-                >
-
-                    🚀 Analyze With Gemini
-
-                </button>
-
-            </form>
-
-            <div
-
-                id="loading"
-
-                style="display:none;margin-top:25px;"
-
-            >
-
-                <div class="loader"></div>
-
-                <p>
-
-                    Gemini AI is analyzing your notes...
-
-                </p>
-
-            </div>
-
-        </div>
-
-    </div>
-
-</section>
-
-<!-- ================= DASHBOARD ================= -->
-
-<section class="dashboard" id="dashboard">
-
-    <div class="section-title">
-
-        <p class="tag">
-
-            AI Generated Result
-
-        </p>
-
-        <h2>
-
-            Study Dashboard
-
-        </h2>
-
-    </div>
-
-    <div class="result-container">
-
-        <!-- Header -->
-
-        <div class="result-header">
-
-            <div class="result-header-left">
-
-                <img
-
-                    src="{{ url_for('static', filename='images/logo.png') }}"
-
-                    class="result-logo"
-
-                    alt="Logo"
-
-                >
-
-                <div>
-
-                    <h3>
-
-                        📘 AI Study Guide
-
-                    </h3>
-
-                    <p>
-
-                        Generated by Google Gemini AI
-
-                    </p>
-
+    <div class="container">
+        <div class="hero-grid">
+            <!-- Hero Left Column -->
+            <div class="hero-left">
+                <div class="hero-pill-badge">
+                    <span class="badge-indicator-dot"></span>
+                    <span>AI Notes Analyzer for College & University Exams</span>
                 </div>
 
-            </div>
+                <h1 class="hero-headline">
+                    Master Every 
+                    <span class="inline-avatar-pill">
+                        <img src="{{ url_for('static', filename='images/avatar-1.jpg') }}" alt="Student">
+                        <img src="{{ url_for('static', filename='images/avatar-2.jpg') }}" alt="Student">
+                        <img src="{{ url_for('static', filename='images/avatar-3.jpg') }}" alt="Student">
+                    </span>
+                    Exam<br>
+                    From <span class="highlight-accent">Raw Notes.</span>
+                </h1>
 
-            <div class="result-actions">
-
-                <button
-
-                    id="copyBtn"
-
-                    type="button"
-
-                >
-
-                    📋 Copy
-
-                </button>
-
-                <button
-
-                    id="printBtn"
-
-                    type="button"
-
-                    onclick="window.print()"
-
-                >
-
-                    🖨 Print
-
-                </button>
-
-            </div>
-
-        </div>
-
-        <!-- Result Area -->
-
-        <div
-
-            id="result-container"
-
-            class="result-content"
-
-        >
-
-            <div class="result-card">
-
-                <img
-
-                    src="{{ url_for('static', filename='images/logo.png') }}"
-
-                    class="result-logo"
-
-                    alt="Logo"
-
-                >
-
-                <h3>
-
-                    Your AI Study Guide Will Appear Here
-
-                </h3>
-
-                <p>
-
-                    Upload your study notes and click
-
-                    <b>
-
-                        Analyze With Gemini
-
-                    </b>
-
-                    to generate:
-
+                <p class="hero-subhead">
+                    Upload lecture slides, handwritten PDF scans, or DOCX handouts. NoteLense transforms raw study material into 13 high-retention formats — executive summaries, viva voce defenses, spaced flashcards, and exam-weighted MCQs.
                 </p>
 
-                <ul class="waiting-list">
+                <div class="hero-actions">
+                    <a href="#studio" class="btn-primary">
+                        Open Study Studio ↗
+                    </a>
+                    <a href="#features" class="btn-ghost">
+                        Explore All Features
+                    </a>
+                </div>
 
-                    <li>📖 Summary</li>
-
-                    <li>📝 Short Notes</li>
-
-                    <li>⭐ Key Points</li>
-
-                    <li>📚 Important Topics</li>
-
-                    <li>❓ MCQs</li>
-
-                    <li>🎤 Viva Questions</li>
-
-                    <li>🧠 Flashcards</li>
-
-                    <li>📅 Study Plan</li>
-
-                </ul>
-
+                <div class="trust-strip">
+                    <div class="avatar-stack">
+                        <img src="{{ url_for('static', filename='images/avatar-1.jpg') }}" alt="Student">
+                        <img src="{{ url_for('static', filename='images/avatar-2.jpg') }}" alt="Student">
+                        <img src="{{ url_for('static', filename='images/avatar-3.jpg') }}" alt="Student">
+                    </div>
+                    <div class="trust-text">
+                        <strong>Trusted by university engineering students</strong>
+                        13 Exam Formats • AKTU Exam Mode • Verified with Gemini AI
+                    </div>
+                </div>
             </div>
 
+            <!-- Hero Right Column (Authentic Student Visual Card) -->
+            <div class="hero-right">
+                <div class="hero-card-frame">
+                    <img src="{{ url_for('static', filename='images/hero-student.jpg') }}" alt="Student studying with NoteLense" class="hero-main-photo">
+                    
+                    <div class="floating-badge badge-top-left">
+                        <span class="badge-icon">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                        </span>
+                        <span>Multi-Format OCR (PDF, DOCX, Scans)</span>
+                    </div>
+
+                    <div class="floating-badge badge-top-right">
+                        <span class="badge-indicator-dot"></span>
+                        <span>13 Exam Sections Ready</span>
+                    </div>
+
+                    <div class="floating-badge badge-bottom-left">
+                        <span class="badge-icon">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg>
+                        </span>
+                        <span>Source Citations & Exact Page Tags</span>
+                    </div>
+
+                    <div class="badge-floating-circle" title="Academic Excellence">
+                        🎓
+                    </div>
+                </div>
+            </div>
         </div>
-
     </div>
-
 </section>
 
-<!-- ========= PART 3 STARTS FROM ABOUT SECTION ========= -->
- <!-- ================= ABOUT ================= -->
-
-<section class="about" id="about">
-
-    <div class="about-container">
-
-        <p class="tag">
-
-            About NoteLense
-
-        </p>
-
-        <h2>
-
-            NoteLense — Zoom into what matters
-
-        </h2>
-
-        <p>
-
-            NoteLense is an AI-powered Notes Analyzer built using
-            Python, Flask and Google Gemini AI.
-
-            It transforms ordinary notes into structured study material
-            including summaries, revision notes, important questions,
-            MCQs, viva questions, flashcards and personalized study plans.
-
-            Designed especially for students to save time and improve
-            exam preparation.
-
-        </p>
-
-        <div class="developer-card">
-
-            <h3>
-
-                👨‍💻 Developer
-
-            </h3>
-
-            <p>
-
-                <b>Mayur Kumar Singh , Manya Vishwakarma , Kritika Gaur</b>
-
-            </p>
-
-            <p>
-
-                B.Tech Computer Science (AI & ML)
-
-            </p>
-
-            <p>
-
-                Shri Ramswaroop Memorial College of Engineering
-                and Management (SRMCEM), Lucknow
-
-            </p>
-
-            <br>
-
-            <p>
-
-                <b>Guided By</b>
-
-            </p>
-
-            <p>
-
-                Mr. Suryamani Sir
-
-            </p>
-
+<!-- ================= CAPABILITIES & FEATURES GRID ================= -->
+<section class="section" id="features">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-eyebrow">Academic Study Engine</span>
+            <h2 class="section-title">Engineered For Exam Day Confidence</h2>
+            <p class="section-desc">NoteLense extracts deep structure from your notes, generating targeted academic assets calibrated for quick revision and university tests.</p>
         </div>
 
-    </div>
+        <div class="features-grid">
+            <div class="feature-box">
+                <div class="feature-icon-wrapper">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+                </div>
+                <h3 class="feature-title">Smart PDF Summarizer</h3>
+                <p class="feature-body">Chapter-wise, topic-wise, and exam-oriented summaries with exact source citations linking to original pages.</p>
+            </div>
 
+            <div class="feature-box">
+                <div class="feature-icon-wrapper">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                </div>
+                <h3 class="feature-title">Ask Your PDF</h3>
+                <p class="feature-body">Ask questions directly from uploaded notes with exact page references, quote highlights, and multi-PDF knowledge.</p>
+            </div>
+
+            <div class="feature-box">
+                <div class="feature-icon-wrapper">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+                </div>
+                <h3 class="feature-title">AKTU Exam Mode</h3>
+                <p class="feature-body">Structured 2-mark definitions, 7-mark conceptual answers with block diagrams, and 10-mark comprehensive answers.</p>
+            </div>
+
+            <div class="feature-box">
+                <div class="feature-icon-wrapper">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                </div>
+                <h3 class="feature-title">Interactive Flashcards</h3>
+                <p class="feature-body">3D flip flashcards with active recall ('Again', 'Hard', 'Good', 'Easy') and spaced repetition scheduling.</p>
+            </div>
+
+            <div class="feature-box">
+                <div class="feature-icon-wrapper">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                </div>
+                <h3 class="feature-title">AI Quiz & Mock Test</h3>
+                <p class="feature-body">Timed mock exams, real-time score tracking, automated weak topic detection, and a personal Mistake Notebook.</p>
+            </div>
+
+            <div class="feature-box">
+                <div class="feature-icon-wrapper">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+                </div>
+                <h3 class="feature-title">🎙️ AI Voice Tutor</h3>
+                <p class="feature-body">Verbal Q&A with speech synthesis and voice recognition. Listen to explanations in English or friendly Hinglish.</p>
+            </div>
+        </div>
+    </div>
 </section>
 
-<!-- ================= TRAINING ================= -->
+<!-- ================= DEDICATED STUDY COCKPIT (MAIN APPLICATION WORKSPACE) ================= -->
+<section class="study-cockpit" id="studio">
+    <div class="container">
+        <!-- Cockpit Header Toolbar -->
+        <div class="cockpit-header-bar">
+            <div class="cockpit-doc-indicator">
+                <span class="doc-name-badge">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                    <span id="activeDocName">Study Cockpit</span>
+                </span>
+                <span class="doc-badge-pill" id="activePageBadge">Upload Ready</span>
+                <span class="doc-badge-pill" id="activeOcrBadge">OCR Layer Active</span>
+            </div>
 
-<section class="training">
+            <!-- Level Switcher -->
+            <div class="level-switcher-group" id="levelSwitcher">
+                <button type="button" class="level-btn" data-level="eli5">ELI5</button>
+                <button type="button" class="level-btn" data-level="beginner">Beginner</button>
+                <button type="button" class="level-btn active" data-level="university">University</button>
+                <button type="button" class="level-btn" data-level="aktu">AKTU Exam</button>
+            </div>
 
-    <div class="training-container">
-
-        <p class="tag">
-
-            SRDT Summer Training
-
-        </p>
-
-        <h2>
-
-            Project Details
-
-        </h2>
-
-        <div class="training-card">
-
-            <p>
-
-                <b>Project Name :</b>
-
-                NoteLense — AI Notes Analyzer
-
-            </p>
-
-            <p>
-
-                <b>Developer :</b>
-
-                Mayur Kumar Singh , Manya Vishwakarma , Kritika Gaur
-
-            </p>
-
-            <p>
-
-                <b>Course :</b>
-
-                B.Tech CSE (AI/ML)
-
-            </p>
-
-            <p>
-
-                <b>College :</b>
-
-                SRMCEM Lucknow
-
-            </p>
-
-            <p>
-
-                <b>Technology :</b>
-
-                Python, Flask, Gemini AI,
-                HTML, CSS, JavaScript
-
-            </p>
-
-            <p>
-
-                <b>Duration :</b>
-
-                SRDT Summer Training 2026
-
-            </p>
-
+            <!-- Action Tools -->
+            <div class="workspace-action-tools">
+                <button type="button" class="tool-btn" id="copyBtn" title="Copy markdown to clipboard">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <span>Copy</span>
+                </button>
+                <button type="button" class="tool-btn" id="printBtn" onclick="window.print()" title="Print study guide">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+                    <span>Print</span>
+                </button>
+                <button type="button" class="tool-btn" id="downloadBtn" title="Download markdown file">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                    <span>Download</span>
+                </button>
+            </div>
         </div>
 
-    </div>
+        <!-- Sliding Animated Tab Navigation (from user snippet AnimatedCardBackgroundHover) -->
+        <div style="margin-bottom:24px;text-align:center;">
+            <div class="sliding-tabs-nav" id="studioTabsNav">
+                <div class="sliding-pill" id="slidingTabPill"></div>
+                <button type="button" class="tab-btn active" data-view="summary">📑 Smart Summary</button>
+                <button type="button" class="tab-btn" data-view="ask">💬 Ask Your PDF</button>
+                <button type="button" class="tab-btn" data-view="aktu">🎓 AKTU Exam Mode</button>
+                <button type="button" class="tab-btn" data-view="flashcards">🃏 Flashcards</button>
+                <button type="button" class="tab-btn" data-view="quiz">📝 Quiz & Mock Test</button>
+                <button type="button" class="tab-btn" data-view="voice">🎙️ Voice Tutor</button>
+            </div>
+        </div>
 
+        <!-- Main Cockpit Layout: Left Ingestion Studio + Right Multi-View Workspace -->
+        <div class="studio-grid" id="upload">
+            <!-- Left: Document Ingestion Box with Border Trail Effect -->
+            <div class="studio-panel border-trail-container">
+                <div class="panel-header">
+                    <span class="panel-tag">Study Cockpit • Input</span>
+                    <h3 class="panel-title">Upload Study Material</h3>
+                    <p class="panel-subtitle">Upload single or multi-PDF documents, lecture slides, or scanned notes.</p>
+                </div>
+
+                <form action="/analyze" method="POST" enctype="multipart/form-data" id="uploadForm">
+                    <div class="dropzone-container" id="dropZone">
+                        <input type="file" id="fileUpload" name="notes" accept=".pdf,.docx,.txt,.png,.jpg,.jpeg" multiple class="file-input-hidden" required>
+                        <div class="dropzone-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                        </div>
+                        <div class="dropzone-title">Drag & drop your study documents</div>
+                        <div class="dropzone-hint">or click to browse from device (Multiple PDFs supported)</div>
+                        <div class="supported-formats-pills">
+                            <span class="format-pill">PDF</span>
+                            <span class="format-pill">DOCX</span>
+                            <span class="format-pill">TXT</span>
+                            <span class="format-pill">OCR SCANS</span>
+                        </div>
+                    </div>
+
+                    <!-- Selected File State -->
+                    <div class="selected-file-preview" id="selectedFilePreview">
+                        <div class="file-info-group">
+                            <div class="file-type-icon" id="fileTypeIcon">PDF</div>
+                            <div>
+                                <div class="file-name-text" id="fileNameText">Lecture_Notes.pdf</div>
+                                <div class="file-size-text" id="fileSizeText">2.4 MB</div>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-remove-file" id="btnRemoveFile" title="Remove file">✕</button>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" id="analyzeBtn" class="btn-submit-analyze">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg>
+                        Analyze With Gemini
+                    </button>
+                </form>
+
+                <!-- Processing Feedback -->
+                <div class="analysis-progress-card" id="loading">
+                    <div class="progress-header">
+                        <div class="spinner-clean"></div>
+                        <div class="progress-title">Analyzing Study Notes...</div>
+                    </div>
+                    <div class="progress-desc" id="progressStatusText">
+                        Extracting pages, citations, formulas, and generating your study kit...
+                    </div>
+                </div>
+
+                <!-- Multi-PDF Document Drawer -->
+                <div id="multiPdfDrawer" style="display:none;margin-top:20px;padding-top:16px;border-top:1px solid var(--border-subtle);">
+                    <span class="meta-label">Uploaded Knowledge Base</span>
+                    <div id="multiPdfList" style="display:flex;flex-direction:column;gap:6px;margin-top:8px;"></div>
+                </div>
+            </div>
+
+            <!-- Right: Multi-Tool Active Study Workspace -->
+            <div class="studio-workspace" id="dashboard">
+                <!-- VIEW 1: SMART SUMMARY & CHAPTERS -->
+                <div class="cockpit-view-container active-view" id="viewSummary">
+                    <div class="workspace-body" id="result-container">
+                        <div class="dashboard-empty-state">
+                            <div class="empty-state-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg>
+                            </div>
+                            <h4 class="empty-state-heading">Study Cockpit Ready</h4>
+                            <p class="empty-state-sub">Upload notes in the panel on the left and click Analyze. NoteLense will generate all 13 exam assets in clean editorial format.</p>
+                            
+                            <div class="empty-sections-checklist">
+                                <span><strong class="checklist-check">✓</strong> Executive Summary</span>
+                                <span><strong class="checklist-check">✓</strong> Important Key Points</span>
+                                <span><strong class="checklist-check">✓</strong> AKTU 2M, 7M, 10M Mode</span>
+                                <span><strong class="checklist-check">✓</strong> Ask Your PDF Q&A</span>
+                                <span><strong class="checklist-check">✓</strong> 3D Flip Flashcards</span>
+                                <span><strong class="checklist-check">✓</strong> Timed Mock Quiz</span>
+                                <span><strong class="checklist-check">✓</strong> AI Voice Tutor</span>
+                                <span><strong class="checklist-check">✓</strong> Page Source Citations</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VIEW 2: ASK YOUR PDF (INTERACTIVE CHAT WITH CITATIONS) -->
+                <div class="cockpit-view-container" id="viewAsk">
+                    <div class="ask-pdf-cockpit">
+                        <div class="chat-history-stream" id="chatHistoryStream">
+                            <div class="chat-msg ai-msg">
+                                <div class="chat-bubble">
+                                    <strong>NoteLense AI:</strong> Hello! Ask me any question from your uploaded notes. I will provide accurate answers with exact page references <span class="citation-pill">[Page 1]</span>.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="chat-input-toolbar">
+                            <div class="suggested-chips-row">
+                                <span class="suggested-chip" onclick="quickAsk('Summarize the top 3 high-yield formulas with page numbers')">Top Formulas ↗</span>
+                                <span class="suggested-chip" onclick="quickAsk('Explain the primary definition like I am 5 years old')">Explain ELI5 ↗</span>
+                                <span class="suggested-chip" onclick="quickAsk('What are the predicted 10-mark questions for semester exams?')">10-Mark Predictions ↗</span>
+                                <span class="suggested-chip" onclick="quickAsk('Explain deadlock prevention in simple Hinglish')">Hinglish Explanation ↗</span>
+                            </div>
+
+                            <form id="askForm" class="chat-form-box">
+                                <div class="border-trail-container" style="flex:1;">
+                                    <textarea id="askInput" class="chat-input-textarea" placeholder="Ask a question from your notes... (e.g., What are the four conditions for deadlock?)" rows="2" required></textarea>
+                                </div>
+                                <button type="submit" class="btn-send-chat" id="btnSendChat">
+                                    <span>Ask</span>
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VIEW 3: AKTU EXAM MODE -->
+                <div class="cockpit-view-container" id="viewAktu">
+                    <div class="workspace-body" id="aktuContainer" style="padding:24px;">
+                        <div class="aktu-subtabs-row">
+                            <button type="button" class="aktu-subtab-btn active" data-subtab="secA">Section A (2-Mark Direct)</button>
+                            <button type="button" class="aktu-subtab-btn" data-subtab="secB">Section B (7-Mark Conceptual)</button>
+                            <button type="button" class="aktu-subtab-btn" data-subtab="secC">Section C (10-Mark Comprehensive)</button>
+                            <button type="button" class="aktu-subtab-btn" data-subtab="secPred">Predicted Topics</button>
+                        </div>
+
+                        <div id="aktuSubContent">
+                            <div class="dashboard-empty-state">
+                                <div class="empty-state-icon">🎓</div>
+                                <h4 class="empty-state-heading">AKTU Exam Mode</h4>
+                                <p class="empty-state-sub">Upload notes and click analyze to generate tailored 2-mark definitions, 7-mark structured diagrams, and 10-mark comprehensive answers.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VIEW 4: INTERACTIVE FLASHCARDS (3D FLIP) -->
+                <div class="cockpit-view-container" id="viewFlashcards">
+                    <div class="workspace-body" style="padding:32px 24px;">
+                        <div class="flashcards-workspace" id="flashcardsWorkspace">
+                            <div class="flashcard-progress-bar">
+                                <span id="flashcardCounter">Card 1 of 8</span>
+                                <span id="flashcardTopicTag" class="flashcard-topic-tag">Fundamentals</span>
+                            </div>
+
+                            <div class="flashcard-3d-scene border-trail-container is-active" id="flashcardScene" onclick="toggleFlashcardFlip()">
+                                <div class="flashcard-inner" id="flashcardInner">
+                                    <div class="flashcard-face flashcard-front">
+                                        <span class="flashcard-topic-tag" id="fcFrontTag">Active Recall Prompt</span>
+                                        <div class="flashcard-term-headline" id="fcFrontTerm">Upload notes to generate interactive study cards</div>
+                                        <div class="flashcard-hint-click">Click or press Space to reveal answer ↻</div>
+                                    </div>
+                                    <div class="flashcard-face flashcard-back">
+                                        <span class="flashcard-topic-tag" style="color:var(--accent-blue);">Verified Model Answer</span>
+                                        <div class="flashcard-def-text" id="fcBackDef">Model definition and formula will be displayed here for spaced repetition.</div>
+                                        <div class="flashcard-hint-click">Click again to flip back ↻</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="flashcard-recall-actions">
+                                <button type="button" class="btn-recall again" onclick="nextFlashcard('again')">✕ Again (10m)</button>
+                                <button type="button" class="btn-recall hard" onclick="nextFlashcard('hard')">⚠️ Hard (1d)</button>
+                                <button type="button" class="btn-recall good" onclick="nextFlashcard('good')">✓ Good (3d)</button>
+                                <button type="button" class="btn-recall easy" onclick="nextFlashcard('easy')">★ Easy (7d)</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VIEW 5: AI QUIZ & MOCK TEST -->
+                <div class="cockpit-view-container" id="viewQuiz">
+                    <div class="workspace-body" style="padding:28px 24px;">
+                        <div class="quiz-cockpit" id="quizWorkspace">
+                            <div class="quiz-header-bar">
+                                <div>
+                                    <span class="panel-tag">Exam Simulation</span>
+                                    <strong style="font-size:15px;color:var(--text-primary);">Semester Mock Test</strong>
+                                </div>
+                                <div class="quiz-timer-badge">
+                                    <span>⏱️</span>
+                                    <span id="quizTimerText">08:00</span>
+                                </div>
+                                <div>
+                                    <span style="font-size:13px;font-weight:700;color:var(--accent-primary);" id="quizScoreTracker">Score: 0 / 0</span>
+                                </div>
+                            </div>
+
+                            <div id="quizQuestionsContainer">
+                                <div class="dashboard-empty-state">
+                                    <div class="empty-state-icon">📝</div>
+                                    <h4 class="empty-state-heading">Interactive Quiz Generator</h4>
+                                    <p class="empty-state-sub">Upload notes and click analyze to generate real-time practice questions with instant scoring, weak topic detection, and a mistake notebook.</p>
+                                </div>
+                            </div>
+
+                            <!-- Weak Topics & Mistake Notebook Drawer -->
+                            <div class="weak-topics-tray" id="weakTopicsTray" style="display:none;">
+                                <div class="weak-topics-title">🎯 Weak Topic Detection & Mistakes</div>
+                                <div class="weak-tags-list" id="weakTopicsList"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VIEW 6: AI VOICE TUTOR -->
+                <div class="cockpit-view-container" id="viewVoice">
+                    <div class="workspace-body" style="padding:32px 24px;">
+                        <div class="voice-tutor-cockpit">
+                            <span class="panel-tag">Verbal Study Companion</span>
+                            <h3 style="font-size:22px;font-weight:800;color:var(--text-primary);margin-bottom:8px;">AI Voice Tutor</h3>
+                            <p style="font-size:14px;color:var(--text-secondary);max-width:440px;margin:0 auto 20px;">
+                                Listen to conversational lecture explanations. Supports English and collegiate Hinglish narration with follow-up Q&A.
+                            </p>
+
+                            <div style="display:inline-flex;gap:8px;background:var(--bg-surface-alt);padding:4px;border-radius:var(--radius-pill);margin-bottom:20px;">
+                                <button type="button" class="level-btn active" id="btnVoiceEnglish" onclick="switchVoiceLang('english')">English Lecture</button>
+                                <button type="button" class="level-btn" id="btnVoiceHinglish" onclick="switchVoiceLang('hinglish')">Hinglish Conversation</button>
+                            </div>
+
+                            <!-- Equalizer Visualizer Waves -->
+                            <div class="voice-wave-visualizer" id="voiceWave">
+                                <div class="voice-wave-bar"></div>
+                                <div class="voice-wave-bar"></div>
+                                <div class="voice-wave-bar"></div>
+                                <div class="voice-wave-bar"></div>
+                                <div class="voice-wave-bar"></div>
+                                <div class="voice-wave-bar"></div>
+                                <div class="voice-wave-bar"></div>
+                            </div>
+
+                            <div class="voice-script-display" id="voiceScriptBox">
+                                Upload notes to begin voice lecture. The AI will explain the topic verbally in clear, conversational audio.
+                            </div>
+
+                            <div class="voice-controls-row">
+                                <button type="button" class="btn-voice-round" id="btnPlayVoice" onclick="playVoiceNarration()" title="Play narration">
+                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                                </button>
+                                <button type="button" class="btn-voice-round" id="btnPauseVoice" onclick="pauseVoiceNarration()" title="Pause narration" style="background:#475569;">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+                                </button>
+                                <button type="button" class="btn-voice-round" id="btnMicVoice" onclick="startVoiceInput()" title="Speak to AI Voice Tutor" style="background:#2563eb;">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+                                </button>
+                            </div>
+                            <div style="font-size:12px;color:var(--text-muted);margin-top:14px;">Tap Mic to ask a verbal question • Web Speech API Integrated</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= ACADEMIC PROVENANCE & TEAM WITH AUTHENTIC PHOTO ================= -->
+<section class="about-section" id="about">
+    <div class="container">
+        <div class="provenance-card">
+            <span class="section-eyebrow">Academic Provenance</span>
+            <h2 class="section-title" style="margin-bottom:12px;">The NoteLense Project</h2>
+            <p class="section-desc" style="max-width:none;">
+                NoteLense is an academic engineering project developed as part of SRDT Summer Research 2026. Built with Python 3.12, Flask, Google Gemini AI, Tesseract OCR, and MySQL, NoteLense democratizes high-retention study resources for engineering students worldwide.
+            </p>
+
+            <div class="team-showcase-split">
+                <!-- Authentic Team Photo Frame -->
+                <div class="team-photo-frame">
+                    <img src="{{ url_for('static', filename='images/photo1-notelense.jpg') }}" alt="NoteLense Research & Engineering Team" class="team-photo-img">
+                    <div class="team-photo-caption">
+                        <span><strong>Project Team:</strong> Mayur, Manya & Kritika</span>
+                        <span>SRMCEM Lucknow</span>
+                    </div>
+                </div>
+
+                <!-- Academic Credits -->
+                <div class="team-credits-info">
+                    <div class="team-badge-pill">
+                        <span>🎓</span>
+                        <span>SRDT Academic Research 2026</span>
+                    </div>
+
+                    <div class="provenance-grid" style="border-top:none;padding-top:0;margin-top:0;">
+                        <div class="meta-item">
+                            <span class="meta-label">Project Lead & Development</span>
+                            <span class="meta-value">Mayur Kumar Singh</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Core Team Members</span>
+                            <span class="meta-value">Manya Vishwakarma, Kritika Gaur</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Department</span>
+                            <span class="meta-value">B.Tech CSE (Artificial Intelligence & Machine Learning)</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Institution</span>
+                            <span class="meta-value">SRMCEM Lucknow</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Faculty Mentor</span>
+                            <span class="meta-value">Mr. Suryamani Sir</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">AI Engine</span>
+                            <span class="meta-value">Google Gemini AI + OCR</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </section>
 
 <!-- ================= FOOTER ================= -->
-
 <footer>
+    <div class="container">
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <img src="{{ url_for('static', filename='images/logo-dark.png') }}" alt="NoteLense AI">
+                <p class="footer-tagline">Academic Notes & Exam Mastery Studio • Zoom into what matters</p>
+            </div>
 
-    <div class="footer-content">
+            <div class="footer-nav">
+                <a href="#home">Overview</a>
+                <a href="#features">Capabilities</a>
+                <a href="#studio">Study Studio</a>
+                <a href="#about">Project Team</a>
+            </div>
+        </div>
 
-        <img
-
-        src="{{ url_for('static', filename='images/logo.png') }}"
-
-        style="width:65px;margin-bottom:15px;">
-
-        <h3>
-
-            NoteLense
-
-        </h3>
-
-        <p>
-
-            Zoom into what matters 🚀
-
-        </p>
-
-        <br>
-
-        <p>
-
-            Developed by
-
-            <b>
-
-                Mayur Kumar Singh , Manya Vishwakarma , Kritika Gaur 
-
-            </b>
-
-        </p>
-
-        <p>
-
-            Powered by Google Gemini AI
-
-        </p>
-
-        <br>
-
-        <p>
-
-            © 2026 NoteLense
-
-            All Rights Reserved.
-
-        </p>
-
+        <div class="footer-bottom">
+            <span>© 2026 NoteLense. Built with care by Mayur Kumar Singh & Team.</span>
+            <span>Powered by Google Gemini AI & Tesseract OCR</span>
+        </div>
     </div>
-
 </footer>
 
-<!-- ================= JAVASCRIPT ================= -->
-
-<script src="{{ url_for('static', filename='js/app.js') }}?v=3.0"></script>
+<!-- ================= SCRIPTS ================= -->
+<script src="{{ url_for('static', filename='js/app.js') }}?v=7.0"></script>
 
 <script>
-
-const form=document.getElementById("uploadForm");
-
-const loading=document.getElementById("loading");
-
-const btn=document.getElementById("analyzeBtn");
-
-if(form){
-
-form.addEventListener("submit",()=>{
-
-loading.style.display="block";
-
-btn.disabled=true;
-
-btn.innerHTML="Analyzing...";
-
-});
-
-}
-
-const copyBtn=document.getElementById("copyBtn");
-
-if(copyBtn){
-
-copyBtn.onclick=function(){
-
-const txt=document.getElementById("result-container").innerText;
-
-navigator.clipboard.writeText(txt);
-
-copyBtn.innerHTML="✅ Copied";
-
-setTimeout(()=>{
-
-copyBtn.innerHTML="📋 Copy";
-
-},2000);
-
-}
-
-}
-
-document.addEventListener("DOMContentLoaded",function(){
-
-if(typeof renderMathInElement==="function"){
-
-renderMathInElement(document.body);
-
-}
-
-});
-
+    // KaTeX auto render on load
+    document.addEventListener("DOMContentLoaded", function() {
+        if (typeof renderMathInElement === "function") {
+            renderMathInElement(document.body, {
+                delimiters: [
+                    { left: "$$", right: "$$", display: true },
+                    { left: "$", right: "$", display: false }
+                ]
+            });
+        }
+    });
 </script>
 
 </body>
-
 </html>

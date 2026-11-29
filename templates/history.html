@@ -4,80 +4,105 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>History - NoteLense</title>
-    <link rel="icon" href="{{ url_for('static', filename='images/logo.png') }}">
+    <title>Analysis History — NoteLense Study Studio</title>
+    <link rel="icon" href="{{ url_for('static', filename='images/favicon.png') }}">
+    
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=7.0">
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 </head>
 
 <body>
 <header>
     <nav class="navbar">
-        <div class="logo">
-            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="NoteLense Logo">
-            <span>NoteLense</span>
-        </div>
+        <a href="{{ url_for('home') }}#home" class="logo-brand">
+            <img src="{{ url_for('static', filename='images/logo-dark.png') }}" alt="NoteLense AI">
+        </a>
         <div class="nav-links">
-            <a href="{{ url_for('home') }}#home">Home</a>
-            <a href="{{ url_for('home') }}#upload">Upload</a>
+            <a href="{{ url_for('home') }}#home">Overview</a>
+            <a href="{{ url_for('home') }}#upload">Upload Studio</a>
             <a href="{{ url_for('profile') }}">Profile</a>
-            <a href="{{ url_for('logout') }}">Logout</a>
+            <a href="{{ url_for('history') }}" class="active">History</a>
+        </div>
+        <div class="nav-actions">
+            <a href="{{ url_for('home') }}#upload" class="btn-primary">New Analysis ↗</a>
+            <a href="{{ url_for('logout') }}" class="btn-ghost" style="color:var(--accent-crimson);">Logout</a>
         </div>
     </nav>
 </header>
 
-<section class="dashboard">
-    <div class="section-title">
-        <p class="tag">Saved Work</p>
-        <h2>Analysis History</h2>
+<main class="history-container">
+    <div style="margin-bottom:32px;">
+        <span class="section-eyebrow">Archived Study Packs</span>
+        <h1 class="section-title" style="margin-bottom:8px;">Study Guide History</h1>
+        <p class="section-desc">{{ records|length }} saved study guide{{ "" if records|length == 1 else "s" }} recorded in your account.</p>
     </div>
 
-    <div class="result-container">
-        <div class="result-header">
-            <div class="result-header-left">
-                <img src="{{ url_for('static', filename='images/logo.png') }}" class="result-logo" alt="Logo">
+    {% if records %}
+        {% for record in records %}
+        <article class="history-card-item">
+            <div class="history-item-header">
                 <div>
-                    <h3>Your Study Guides</h3>
-                    <p>{{ records|length }} saved result{{ "" if records|length == 1 else "s" }}</p>
-                </div>
-            </div>
-        </div>
-
-        <div class="result-content">
-            {% if records %}
-                {% for record in records %}
-                <div class="history-item">
-                    <h3>{{ record.filename }}</h3>
-                    <p><b>Type :</b> {{ record.file_type|upper }} | <b>Created :</b> {{ record.created_at }}</p>
-                    {% if record.warning %}
-                    <div class="ai-warning">
-                        <strong>{{ record.warning }}</strong><br>
-                        {{ record.warning_detail or "" }}
+                    <h2 class="history-item-title">{{ record.filename }}</h2>
+                    <div class="history-item-meta">
+                        Format: <span style="font-weight:700;color:var(--text-primary);">{{ record.file_type|upper }}</span> • Analyzed on {{ record.created_at }}
                     </div>
-                    {% endif %}
-                    <div class="ai-result history-result" data-markdown="{{ record.result|e }}"></div>
                 </div>
-                {% endfor %}
-            {% else %}
-                <div class="result-card">
-                    <img src="{{ url_for('static', filename='images/logo.png') }}" class="result-logo" alt="Logo">
-                    <h3>No History Yet</h3>
-                    <p>Analyze notes while logged in and your study guides will appear here.</p>
-                </div>
+                <span class="doc-status-pill">Verified Study Pack</span>
+            </div>
+
+            {% if record.warning %}
+            <div class="callout-warning">
+                <strong>{{ record.warning }}</strong>
+                {{ record.warning_detail or "" }}
+            </div>
             {% endif %}
+
+            <div class="ai-rendered-output history-markdown-body" data-markdown="{{ record.result|e }}"></div>
+        </article>
+        {% endfor %}
+    {% else %}
+        <div class="studio-panel" style="text-align:center;padding:60px 20px;">
+            <div class="empty-state-icon" style="margin:0 auto 20px;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="32" height="32"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+            </div>
+            <h3 style="font-size:18px;font-weight:700;margin-bottom:8px;">No Saved Study Guides Yet</h3>
+            <p style="color:var(--text-secondary);font-size:14px;max-width:400px;margin:0 auto 24px;">Upload your lecture notes, slides, or scanned pages while logged in, and your generated study packs will be saved here automatically.</p>
+            <a href="{{ url_for('home') }}#upload" class="btn-primary">Go to Upload Studio ↗</a>
         </div>
+    {% endif %}
+</main>
+
+<footer>
+    <div class="container footer-bottom" style="border:none;padding-top:0;">
+        <span>© 2026 NoteLense. Academic Notes & Exam Studio.</span>
+        <span>SRMCEM Lucknow</span>
     </div>
-</section>
+</footer>
 
 <script>
-document.querySelectorAll(".history-result").forEach((item)=>{
-    const markdown=item.dataset.markdown || "";
-    item.innerHTML=typeof marked !== "undefined" ? marked.parse(markdown) : markdown.replace(/\n/g,"<br>");
+document.querySelectorAll(".history-markdown-body").forEach((item) => {
+    const raw = item.dataset.markdown || "";
+    item.innerHTML = typeof marked !== "undefined" ? marked.parse(raw) : raw.replace(/\n/g, "<br>");
+});
+
+document.addEventListener("DOMContentLoaded", function() {
+    if (typeof renderMathInElement === "function") {
+        renderMathInElement(document.body, {
+            delimiters: [
+                { left: "$$", right: "$$", display: true },
+                { left: "$", right: "$", display: false }
+            ]
+        });
+    }
 });
 </script>
-</body>
 
+</body>
 </html>
