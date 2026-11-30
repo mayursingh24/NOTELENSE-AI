@@ -517,24 +517,24 @@
                             <span style="font-size:11px; color:#10b981; font-weight:600;">● Engine Ready</span>
                         </div>
                         <div style="background:#0f172a; border-radius:10px; padding:18px; text-align:center; color:#ffffff; margin-bottom:12px;">
-                            <div class="voice-equalizer" style="display:flex; align-items:flex-end; justify-content:center; gap:5px; height:40px; margin-bottom:10px;">
+                            <div class="voice-equalizer" id="showcaseVoiceEq" style="display:flex; align-items:flex-end; justify-content:center; gap:5px; height:40px; margin-bottom:10px;">
                                 <div style="width:5px; height:16px; background:#38bdf8; border-radius:2px; animation:eqBar 0.8s ease-in-out infinite alternate;"></div>
                                 <div style="width:5px; height:32px; background:#38bdf8; border-radius:2px; animation:eqBar 0.6s ease-in-out infinite alternate; animation-delay:0.1s;"></div>
                                 <div style="width:5px; height:40px; background:#60a5fa; border-radius:2px; animation:eqBar 0.7s ease-in-out infinite alternate; animation-delay:0.2s;"></div>
                                 <div style="width:5px; height:20px; background:#38bdf8; border-radius:2px; animation:eqBar 0.5s ease-in-out infinite alternate; animation-delay:0.3s;"></div>
                                 <div style="width:5px; height:36px; background:#818cf8; border-radius:2px; animation:eqBar 0.9s ease-in-out infinite alternate; animation-delay:0.15s;"></div>
                             </div>
-                            <div style="font-size:12px; font-style:italic; color:#e2e8f0;">
-                                "Sunho dhyan se! Deadlock se bachne ke liye chaaro me se bas ek condition tod do..."
+                            <div id="showcaseVoiceQuote" style="font-size:12.5px; font-style:italic; color:#e2e8f0; line-height:1.5;">
+                                &ldquo;Sunho dhyan se! Deadlock se bachne ke liye chaaro me se bas ek condition tod do: Mutual Exclusion, Hold and Wait, ya Circular Wait!&rdquo;
                             </div>
                         </div>
                         <div style="display:flex; align-items:center; justify-content:space-between;">
                             <div style="display:flex; gap:6px;">
-                                <span style="font-size:11px; padding:3px 8px; background:#f1f5f9; border-radius:4px; font-weight:600; color:#334155;">🗣️ English</span>
-                                <span style="font-size:11px; padding:3px 8px; background:#e0f2fe; border-radius:4px; font-weight:600; color:#0369a1;">🇮🇳 Hinglish</span>
+                                <button type="button" id="showcaseVoiceEn" style="font-size:11px; padding:4px 10px; background:#f1f5f9; border:1px solid var(--border-subtle); border-radius:14px; font-weight:600; color:#334155; cursor:pointer;">🗣️ English</button>
+                                <button type="button" id="showcaseVoiceHi" style="font-size:11px; padding:4px 10px; background:#dbeafe; border:1px solid #93c5fd; border-radius:14px; font-weight:700; color:#1d4ed8; cursor:pointer;">🇮🇳 Hinglish</button>
                             </div>
-                            <button class="btn-voice-round" style="width:36px; height:36px; border-radius:50%; background:#2563eb; color:#ffffff; border:none; display:flex; align-items:center; justify-content:center; cursor:pointer;" title="Tap to speak">
-                                🎤
+                            <button type="button" id="showcaseVoicePlayBtn" class="btn-voice-round" style="width:38px; height:38px; border-radius:50%; background:#2563eb; color:#ffffff; border:none; display:flex; align-items:center; justify-content:center; cursor:pointer;" title="Tap to listen or pause">
+                                <span id="showcaseVoiceIcon" style="font-size:14px;">▶</span>
                             </button>
                         </div>
                     </div>
@@ -976,16 +976,17 @@
 
                             <div class="voice-controls-row">
                                 <button type="button" class="btn-voice-round" id="btnPlayVoice" onclick="playVoiceNarration()" title="Play narration">
-                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                                    <span id="btnPlayVoiceIcon" style="font-size:18px;">▶</span>
                                 </button>
-                                <button type="button" class="btn-voice-round" id="btnPauseVoice" onclick="pauseVoiceNarration()" title="Pause narration" style="background:#475569;">
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+                                <button type="button" class="btn-voice-round" id="btnPauseVoice" onclick="pauseVoiceNarration()" title="Stop narration" style="background:#475569;">
+                                    <span style="font-size:16px;">⏹</span>
                                 </button>
                                 <button type="button" class="btn-voice-round" id="btnMicVoice" onclick="startVoiceInput()" title="Speak to AI Voice Tutor" style="background:#2563eb;">
                                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
                                 </button>
                             </div>
-                            <div style="font-size:12px;color:var(--text-muted);margin-top:14px;">Tap Mic to ask a verbal question • Web Speech API Integrated</div>
+                            <div id="voiceStatusBadge" style="font-size:12px; color:#2563eb; font-weight:600; min-height:18px; margin-top:8px;"></div>
+                            <div style="font-size:12px;color:var(--text-muted);margin-top:6px;">Tap Mic to ask a verbal question • Web Speech API Integrated</div>
                         </div>
                     </div>
                 </div>

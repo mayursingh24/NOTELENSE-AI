@@ -745,6 +745,38 @@ document.addEventListener("DOMContentLoaded", function () {
     const btnVoiceEnglish = document.getElementById("btnVoiceEnglish");
     const btnVoiceHinglish = document.getElementById("btnVoiceHinglish");
     const btnMicVoice = document.getElementById("btnMicVoice");
+    const btnPlayVoiceIcon = document.getElementById("btnPlayVoiceIcon");
+    const voiceStatusBadge = document.getElementById("voiceStatusBadge");
+
+    const DEFAULT_VOICE_SCRIPTS = {
+        hinglish: "Namaste! NoteLense AI Voice Tutor mein aapka swagat hai. Jab aap apne notes upload karte hain, toh main chapter-wise lecture Hinglish mein explain karta hoon. Exam se pehle fast revision ke liye bas play dabao, ya mic se seedha sawaal poocho!",
+        english: "Welcome to NoteLense AI Voice Tutor. When you upload your study notes, I synthesize chapter-by-chapter audio lectures in crisp, collegiate English. Tap play to listen to your exam revision, or speak into the microphone to ask questions!"
+    };
+
+    function getBestVoice(targetLang) {
+        if (!('speechSynthesis' in window)) return null;
+        const voices = window.speechSynthesis.getVoices() || [];
+        if (voices.length === 0) return null;
+
+        if (targetLang === "hi-IN" || targetLang === "hinglish") {
+            return voices.find(v => v.lang === "hi-IN" || v.lang === "hi_IN") ||
+                   voices.find(v => v.lang.includes("IN") || v.name.toLowerCase().includes("india") || v.name.toLowerCase().includes("hindi")) ||
+                   voices.find(v => v.lang.startsWith("hi")) ||
+                   voices.find(v => v.lang.startsWith("en-IN")) ||
+                   voices[0];
+        } else {
+            return voices.find(v => (v.lang === "en-US" || v.lang === "en_US") && (v.name.includes("Google") || v.name.includes("Natural") || v.name.includes("Samantha"))) ||
+                   voices.find(v => v.lang.startsWith("en-US")) ||
+                   voices.find(v => v.lang.startsWith("en")) ||
+                   voices[0];
+        }
+    }
+
+    if ('speechSynthesis' in window) {
+        window.speechSynthesis.onvoiceschanged = function() {
+            window.speechSynthesis.getVoices();
+        };
+    }
 
     window.switchVoiceLang = function (lang) {
         voiceLanguage = lang;
@@ -756,53 +788,89 @@ document.addEventListener("DOMContentLoaded", function () {
             if (btnVoiceHinglish) btnVoiceHinglish.classList.add("active");
         }
 
-        if (currentStudyKit && currentStudyKit.voice_script) {
-            renderVoiceScript(currentStudyKit.voice_script);
+        renderVoiceScript(currentStudyKit && currentStudyKit.voice_script ? currentStudyKit.voice_script : null);
+        
+        if (window.speechSynthesis && window.speechSynthesis.speaking) {
+            window.speechSynthesis.cancel();
+            resetVoiceUI();
         }
     };
 
     function renderVoiceScript(voiceScript) {
         if (!voiceScriptBox) return;
-        const script = voiceLanguage === "hinglish" ? voiceScript.hinglish : voiceScript.english;
-        voiceScriptBox.textContent = script || "Lecture script ready. Tap the play button to start narration.";
+        let script = "";
+        if (voiceScript) {
+            script = voiceLanguage === "hinglish" ? voiceScript.hinglish : voiceScript.english;
+        } else {
+            script = DEFAULT_VOICE_SCRIPTS[voiceLanguage] || DEFAULT_VOICE_SCRIPTS.hinglish;
+        }
+        voiceScriptBox.textContent = script || DEFAULT_VOICE_SCRIPTS.hinglish;
+    }
+
+    // Initialize with default helpful script
+    renderVoiceScript(null);
+
+    function resetVoiceUI() {
+        if (voiceWave) voiceWave.classList.remove("playing");
+        if (btnPlayVoiceIcon) btnPlayVoiceIcon.textContent = "▶";
+        if (voiceStatusBadge) voiceStatusBadge.textContent = "";
     }
 
     window.playVoiceNarration = function () {
         if (!('speechSynthesis' in window)) {
-            alert("Web Speech API is not supported in this browser. Please use Google Chrome or Microsoft Edge.");
+            alert("Web Speech API is not supported in this browser. Please use Google Chrome, Microsoft Edge, or Safari.");
             return;
         }
 
-        window.speechSynthesis.cancel(); // stop any ongoing speech
+        // Toggle pause if already speaking
+        if (window.speechSynthesis.speaking) {
+            window.speechSynthesis.cancel();
+            resetVoiceUI();
+            return;
+        }
 
-        const textToSpeak = voiceScriptBox ? voiceScriptBox.textContent : "";
+        window.speechSynthesis.cancel();
+        if (window.speechSynthesis.paused) {
+            window.speechSynthesis.resume();
+        }
+
+        const textToSpeak = voiceScriptBox ? voiceScriptBox.textContent.trim() : "";
         if (!textToSpeak) return;
 
-        speechSynthUtterance = new SpeechSynthesisUtterance(textToSpeak);
-        speechSynthUtterance.rate = 1.0;
-        speechSynthUtterance.pitch = 1.0;
+        const utterance = new SpeechSynthesisUtterance(textToSpeak);
+        const targetLang = voiceLanguage === "hinglish" ? "hi-IN" : "en-US";
+        utterance.lang = targetLang;
+        
+        const matchedVoice = getBestVoice(targetLang);
+        if (matchedVoice) {
+            utterance.voice = matchedVoice;
+        }
 
-        // Visual equalizer animation
+        utterance.rate = 0.95;
+        utterance.pitch = 1.0;
+
         if (voiceWave) voiceWave.classList.add("playing");
+        if (btnPlayVoiceIcon) btnPlayVoiceIcon.textContent = "⏸";
+        if (voiceStatusBadge) voiceStatusBadge.textContent = "🔊 Speaking audio lecture...";
 
-        speechSynthUtterance.onend = function () {
-            if (voiceWave) voiceWave.classList.remove("playing");
+        utterance.onend = function () {
+            resetVoiceUI();
         };
 
-        speechSynthUtterance.onerror = function () {
-            if (voiceWave) voiceWave.classList.remove("playing");
+        utterance.onerror = function (e) {
+            console.warn("Speech error:", e);
+            resetVoiceUI();
         };
 
-        window.speechSynthesis.speak(speechSynthUtterance);
+        window._activeUtterance = utterance;
+        window.speechSynthesis.speak(utterance);
     };
 
     window.pauseVoiceNarration = function () {
         if ('speechSynthesis' in window) {
-            if (window.speechSynthesis.speaking) {
-                window.speechSynthesis.cancel();
-            }
+            window.speechSynthesis.cancel();
         }
-        if (voiceWave) voiceWave.classList.remove("playing");
+        resetVoiceUI();
     };
 
     // Voice Speech Recognition (Speech-to-Text for student verbal questions)
@@ -816,11 +884,14 @@ document.addEventListener("DOMContentLoaded", function () {
         const recognition = new SpeechRecognition();
         recognition.lang = voiceLanguage === "hinglish" ? "hi-IN" : "en-US";
         recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
 
         if (btnMicVoice) btnMicVoice.classList.add("speaking");
+        if (voiceStatusBadge) voiceStatusBadge.textContent = "🎙️ Listening... Bolye apna question!";
 
         recognition.onresult = function (event) {
             if (btnMicVoice) btnMicVoice.classList.remove("speaking");
+            if (voiceStatusBadge) voiceStatusBadge.textContent = "✓ Question received! Answering...";
             const spokenQuery = event.results[0][0].transcript;
             if (askInput) {
                 askInput.value = spokenQuery;
@@ -835,15 +906,22 @@ document.addEventListener("DOMContentLoaded", function () {
             }
         };
 
-        recognition.onerror = function () {
+        recognition.onerror = function (err) {
+            console.warn("Speech recognition error:", err);
             if (btnMicVoice) btnMicVoice.classList.remove("speaking");
+            if (voiceStatusBadge) voiceStatusBadge.textContent = "Mic check: tap to try again.";
+            setTimeout(() => { if (voiceStatusBadge) voiceStatusBadge.textContent = ""; }, 3000);
         };
 
         recognition.onend = function () {
             if (btnMicVoice) btnMicVoice.classList.remove("speaking");
         };
 
-        recognition.start();
+        try {
+            recognition.start();
+        } catch (err) {
+            console.warn("Recognition already started:", err);
+        }
     };
 
     // =======================================================
@@ -970,17 +1048,118 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // ==========================================
-    // VOICE TUTOR INTERACTIVE PREVIEW
+    // VOICE TUTOR INTERACTIVE SHOWCASE PREVIEW
     // ==========================================
-    const voiceDemoBtn = document.querySelector(".btn-voice-round");
-    if (voiceDemoBtn && "speechSynthesis" in window) {
-        voiceDemoBtn.addEventListener("click", function () {
+    const showcaseVoicePlayBtn = document.getElementById("showcaseVoicePlayBtn");
+    const showcaseVoiceIcon = document.getElementById("showcaseVoiceIcon");
+    const showcaseVoiceQuote = document.getElementById("showcaseVoiceQuote");
+    const showcaseVoiceEq = document.getElementById("showcaseVoiceEq");
+    const showcaseVoiceEn = document.getElementById("showcaseVoiceEn");
+    const showcaseVoiceHi = document.getElementById("showcaseVoiceHi");
+
+    let showcaseLang = "hinglish";
+    const SHOWCASE_QUOTES = {
+        hinglish: "Sunho dhyan se! Deadlock se bachne ke liye chaaro me se bas ek condition tod do: Mutual Exclusion, Hold and Wait, No Preemption, ya Circular Wait!",
+        english: "Listen carefully! To prevent a deadlock in operating systems, simply eliminate any one of the four Coffman conditions: Mutual Exclusion, Hold and Wait, No Preemption, or Circular Wait."
+    };
+
+    function resetShowcaseVoice() {
+        if (showcaseVoiceIcon) showcaseVoiceIcon.textContent = "▶";
+        if (showcaseVoiceEq) {
+            showcaseVoiceEq.querySelectorAll("div").forEach(bar => {
+                bar.style.animationPlayState = "paused";
+            });
+        }
+    }
+
+    if (showcaseVoiceEn && showcaseVoiceHi && showcaseVoiceQuote) {
+        showcaseVoiceEn.addEventListener("click", function () {
+            showcaseLang = "english";
+            showcaseVoiceEn.style.background = "#dbeafe";
+            showcaseVoiceEn.style.borderColor = "#93c5fd";
+            showcaseVoiceEn.style.color = "#1d4ed8";
+            showcaseVoiceEn.style.fontWeight = "700";
+
+            showcaseVoiceHi.style.background = "#f1f5f9";
+            showcaseVoiceHi.style.borderColor = "var(--border-subtle)";
+            showcaseVoiceHi.style.color = "#334155";
+            showcaseVoiceHi.style.fontWeight = "600";
+
+            showcaseVoiceQuote.innerHTML = `&ldquo;${SHOWCASE_QUOTES.english}&rdquo;`;
+            if (window.speechSynthesis && window.speechSynthesis.speaking) {
+                window.speechSynthesis.cancel();
+                resetShowcaseVoice();
+            }
+        });
+
+        showcaseVoiceHi.addEventListener("click", function () {
+            showcaseLang = "hinglish";
+            showcaseVoiceHi.style.background = "#dbeafe";
+            showcaseVoiceHi.style.borderColor = "#93c5fd";
+            showcaseVoiceHi.style.color = "#1d4ed8";
+            showcaseVoiceHi.style.fontWeight = "700";
+
+            showcaseVoiceEn.style.background = "#f1f5f9";
+            showcaseVoiceEn.style.borderColor = "var(--border-subtle)";
+            showcaseVoiceEn.style.color = "#334155";
+            showcaseVoiceEn.style.fontWeight = "600";
+
+            showcaseVoiceQuote.innerHTML = `&ldquo;${SHOWCASE_QUOTES.hinglish}&rdquo;`;
+            if (window.speechSynthesis && window.speechSynthesis.speaking) {
+                window.speechSynthesis.cancel();
+                resetShowcaseVoice();
+            }
+        });
+    }
+
+    // Initialize paused state on showcase equalizer
+    if (showcaseVoiceEq) {
+        showcaseVoiceEq.querySelectorAll("div").forEach(bar => {
+            bar.style.animationPlayState = "paused";
+        });
+    }
+
+    if (showcaseVoicePlayBtn && 'speechSynthesis' in window) {
+        showcaseVoicePlayBtn.addEventListener("click", function () {
             if (window.speechSynthesis.speaking) {
                 window.speechSynthesis.cancel();
+                resetShowcaseVoice();
                 return;
             }
-            const utterance = new SpeechSynthesisUtterance("Deadlock is a condition where two or more processes are blocked forever because each is holding a resource that the other process needs.");
+
+            window.speechSynthesis.cancel();
+            if (window.speechSynthesis.paused) {
+                window.speechSynthesis.resume();
+            }
+
+            const text = SHOWCASE_QUOTES[showcaseLang] || SHOWCASE_QUOTES.hinglish;
+            const targetLang = showcaseLang === "hinglish" ? "hi-IN" : "en-US";
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = targetLang;
+            
+            const matchedVoice = getBestVoice(targetLang);
+            if (matchedVoice) {
+                utterance.voice = matchedVoice;
+            }
             utterance.rate = 0.95;
+
+            if (showcaseVoiceIcon) showcaseVoiceIcon.textContent = "⏸";
+            if (showcaseVoiceEq) {
+                showcaseVoiceEq.querySelectorAll("div").forEach(bar => {
+                    bar.style.animationPlayState = "running";
+                });
+            }
+
+            utterance.onend = function () {
+                resetShowcaseVoice();
+            };
+
+            utterance.onerror = function (e) {
+                console.warn("Showcase voice error:", e);
+                resetShowcaseVoice();
+            };
+
+            window._showcaseUtterance = utterance;
             window.speechSynthesis.speak(utterance);
         });
     }
