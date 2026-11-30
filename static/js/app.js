@@ -902,4 +902,86 @@ document.addEventListener("DOMContentLoaded", function () {
             });
         });
     }
+
+    // ==========================================
+    // CAPABILITIES SHOWCASE TABS SWITCHER
+    // ==========================================
+    const showcaseTabBtns = document.querySelectorAll(".showcase-tab-btn");
+    const showcasePanels = document.querySelectorAll(".showcase-panel");
+
+    if (showcaseTabBtns.length > 0 && showcasePanels.length > 0) {
+        showcaseTabBtns.forEach(btn => {
+            btn.addEventListener("click", function () {
+                const targetId = this.getAttribute("data-target");
+                if (!targetId) return;
+
+                showcaseTabBtns.forEach(b => b.classList.remove("active"));
+                showcasePanels.forEach(p => p.classList.remove("active"));
+
+                this.classList.add("active");
+                const targetPanel = document.getElementById(targetId);
+                if (targetPanel) {
+                    targetPanel.classList.add("active");
+                }
+            });
+        });
+    }
+
+    // ==========================================
+    // MOTION-PRIMITIVES FAQ ACCORDION
+    // ==========================================
+    const faqAccordionTriggers = document.querySelectorAll(".faq-accordion-trigger");
+    if (faqAccordionTriggers.length > 0) {
+        faqAccordionTriggers.forEach(trigger => {
+            trigger.addEventListener("click", function () {
+                const item = this.closest(".faq-accordion-item");
+                if (!item) return;
+
+                const isOpen = item.classList.contains("is-open");
+
+                // Smoothly close any other open items
+                document.querySelectorAll(".faq-accordion-item.is-open").forEach(openItem => {
+                    if (openItem !== item) {
+                        openItem.classList.remove("is-open");
+                        const otherBtn = openItem.querySelector(".faq-accordion-trigger");
+                        if (otherBtn) otherBtn.setAttribute("aria-expanded", "false");
+                    }
+                });
+
+                if (isOpen) {
+                    item.classList.remove("is-open");
+                    this.setAttribute("aria-expanded", "false");
+                } else {
+                    item.classList.add("is-open");
+                    this.setAttribute("aria-expanded", "true");
+                }
+            });
+        });
+    }
+
+    // ==========================================
+    // 3D FLASHCARD INTERACTIVE FLIP
+    // ==========================================
+    const demoFlipCard = document.getElementById("demoFlipCard");
+    if (demoFlipCard) {
+        demoFlipCard.addEventListener("click", function () {
+            this.classList.toggle("flipped");
+        });
+    }
+
+    // ==========================================
+    // VOICE TUTOR INTERACTIVE PREVIEW
+    // ==========================================
+    const voiceDemoBtn = document.querySelector(".btn-voice-round");
+    if (voiceDemoBtn && "speechSynthesis" in window) {
+        voiceDemoBtn.addEventListener("click", function () {
+            if (window.speechSynthesis.speaking) {
+                window.speechSynthesis.cancel();
+                return;
+            }
+            const utterance = new SpeechSynthesisUtterance("Deadlock is a condition where two or more processes are blocked forever because each is holding a resource that the other process needs.");
+            utterance.rate = 0.95;
+            window.speechSynthesis.speak(utterance);
+        });
+    }
 });
