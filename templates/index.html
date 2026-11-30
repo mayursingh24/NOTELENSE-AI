@@ -16,7 +16,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 
     <!-- Stylesheet -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=8.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=9.0">
 
     <!-- Markdown & Math Rendering Libraries -->
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
@@ -63,6 +63,16 @@
             <a href="#studio">Study Studio</a>
             <a href="#faq">FAQ</a>
             <a href="#about">Team</a>
+            <div class="mobile-nav-auth-tray">
+                {% if user %}
+                <a href="{{ url_for('history') }}" class="btn-ghost mobile-auth-btn">Study History</a>
+                <a href="{{ url_for('profile') }}" class="btn-ghost mobile-auth-btn">Profile ({{ user.name }})</a>
+                <a href="{{ url_for('logout') }}" class="btn-ghost mobile-auth-btn" style="color:var(--accent-crimson);">Logout</a>
+                {% else %}
+                <a href="{{ url_for('login') }}" class="btn-ghost mobile-auth-btn">Log In</a>
+                <a href="{{ url_for('signup') }}" class="btn-primary mobile-auth-btn">Sign Up Free ↗</a>
+                {% endif %}
+            </div>
         </div>
 
         <div class="nav-actions">
@@ -70,10 +80,10 @@
             <a href="{{ url_for('history') }}" class="btn-ghost">History</a>
             <a href="{{ url_for('profile') }}" class="btn-ghost">Profile</a>
             <a href="{{ url_for('logout') }}" class="btn-ghost" style="color:var(--accent-crimson);">Logout</a>
-            <a href="#studio" class="btn-primary">Launch Studio ↗</a>
+            <a href="#studio" class="btn-primary">Studio ↗</a>
             {% else %}
             <a href="{{ url_for('login') }}" class="btn-ghost">Log In</a>
-            <a href="{{ url_for('signup') }}" class="btn-primary">Sign Up Free ↗</a>
+            <a href="{{ url_for('signup') }}" class="btn-primary">Sign Up ↗</a>
             {% endif %}
             <button class="mobile-menu-btn" id="mobileMenuToggle" aria-label="Toggle menu">☰</button>
         </div>
@@ -845,7 +855,7 @@
 </footer>
 
 <!-- ================= SCRIPTS ================= -->
-<script src="{{ url_for('static', filename='js/app.js') }}?v=8.0"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}?v=9.0"></script>
 
 <script>
     // KaTeX auto render on load

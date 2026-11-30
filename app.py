@@ -23,6 +23,10 @@ from PIL import Image
 # ---- Gemini AI ----
 from google import genai
 
+# ---- Database Engines (MySQL + SQLite Fallback) ----
+import sqlite3
+from urllib.parse import urlparse, unquote
+
 try:
     import mysql.connector
     from mysql.connector import Error as MySQLError
@@ -47,6 +51,9 @@ app.config["MAX_CONTENT_LENGTH"] = 20 * 1024 * 1024  # 20 MB
 
 ALLOWED_EXTENSIONS = {"pdf", "docx", "txt", "png", "jpg", "jpeg"}
 
+DB_ENGINE = "none"  # "mysql" or "sqlite"
+SQLITE_DB_PATH = os.path.join(UPLOAD_FOLDER, "notelense.db")
+
 def get_db_config():
     """Extract MySQL config supporting both standard and Railway environment variables."""
     host = os.getenv("MYSQL_HOST") or os.getenv("MYSQLHOST") or "localhost"
@@ -57,30 +64,40 @@ def get_db_config():
         port = 3306
     user = os.getenv("MYSQL_USER") or os.getenv("MYSQLUSER") or "root"
     password = os.getenv("MYSQL_PASSWORD") or os.getenv("MYSQLPASSWORD") or ""
-    database = os.getenv("MYSQL_DATABASE") or os.getenv("MYSQLDATABASE") or "notelense"
-    timeout_str = os.getenv("MYSQL_CONNECTION_TIMEOUT", "3")
+    
+    # Railway MySQL default database is 'railway'; local default is 'notelense'
+    default_db = "railway" if (os.getenv("MYSQLHOST") or os.getenv("MYSQL_URL") or os.getenv("MYSQL_PRIVATE_URL")) else "notelense"
+    database = os.getenv("MYSQL_DATABASE") or os.getenv("MYSQLDATABASE") or default_db
+    
+    timeout_str = os.getenv("MYSQL_CONNECTION_TIMEOUT", "2")
     try:
         timeout = int(timeout_str)
     except (ValueError, TypeError):
-        timeout = 3
+        timeout = 2
 
-    # Support full connection string if provided (Railway/Render standard)
-    db_url = os.getenv("MYSQL_URL") or os.getenv("DATABASE_URL")
-    if db_url and db_url.startswith("mysql"):
+    # Support all full connection URL variants from Railway, Render, etc.
+    db_url = (
+        os.getenv("MYSQL_URL")
+        or os.getenv("MYSQL_PRIVATE_URL")
+        or os.getenv("MYSQL_PUBLIC_URL")
+        or os.getenv("DATABASE_URL")
+        or os.getenv("DATABASE_PUBLIC_URL")
+        or os.getenv("DATABASE_PRIVATE_URL")
+    )
+    if db_url and ("mysql" in db_url or "://" in db_url):
         try:
-            from urllib.parse import urlparse
             parsed = urlparse(db_url)
             if parsed.hostname:
                 host = parsed.hostname
             if parsed.port:
                 port = parsed.port
             if parsed.username:
-                user = parsed.username
+                user = unquote(parsed.username)
             if parsed.password:
-                password = parsed.password
+                password = unquote(parsed.password)
             dbname = parsed.path.lstrip("/")
             if dbname:
-                database = dbname
+                database = unquote(dbname)
         except Exception:
             pass
 
@@ -232,135 +249,234 @@ def get_db_connection(use_database=True):
     return mysql.connector.connect(**config)
 
 
-def init_database():
-    """Create the NoteLense database and tables if they do not already exist."""
-    global db_ready
+def get_sqlite_connection():
+    """Create a thread-safe connection to the local persistent SQLite database."""
+    os.makedirs(os.path.dirname(SQLITE_DB_PATH), exist_ok=True)
+    conn = sqlite3.connect(SQLITE_DB_PATH, timeout=15.0)
+    conn.row_factory = sqlite3.Row
+    return conn
 
-    if mysql is None:
-        print("WARNING: mysql-connector-python is not installed. MySQL features are disabled.")
-        db_ready = False
-        return False
+
+def init_database():
+    """Create the NoteLense database and tables. Tries MySQL first, then falls back seamlessly to SQLite."""
+    global db_ready, DB_ENGINE
 
     config = get_db_config()
     db_name = config.get("database", "notelense")
+    host = config.get("host", "localhost")
 
-    # Step 1: Attempt direct connection to the database (standard on cloud providers like Railway)
+    # Attempt MySQL if credentials/host suggest MySQL is configured
+    has_mysql_env = bool(
+        os.getenv("MYSQL_HOST")
+        or os.getenv("MYSQLHOST")
+        or os.getenv("MYSQL_URL")
+        or os.getenv("MYSQL_PRIVATE_URL")
+        or os.getenv("DATABASE_URL")
+    )
+    
+    if mysql is not None and (has_mysql_env or host != "localhost"):
+        try:
+            conn = get_db_connection(use_database=True)
+            cursor = conn.cursor()
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS users (
+                    id INT AUTO_INCREMENT PRIMARY KEY,
+                    name VARCHAR(120) NOT NULL,
+                    email VARCHAR(255) NOT NULL UNIQUE,
+                    password_hash VARCHAR(255) NOT NULL,
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+            """)
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS analysis_history (
+                    id INT AUTO_INCREMENT PRIMARY KEY,
+                    user_id INT NOT NULL,
+                    filename VARCHAR(255) NOT NULL,
+                    file_type VARCHAR(20) NOT NULL,
+                    extracted_text LONGTEXT,
+                    result LONGTEXT NOT NULL,
+                    warning VARCHAR(255),
+                    warning_detail TEXT,
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+            """)
+            conn.commit()
+            cursor.close()
+            conn.close()
+            DB_ENGINE = "mysql"
+            db_ready = True
+            print(f"[DB] Connected to MySQL database '{db_name}' on {host}. Tables verified.")
+            return True
+        except Exception as direct_err:
+            err_str = str(direct_err).lower()
+            print(f"[DB] Direct MySQL connection to '{db_name}' failed ({direct_err}).")
+            
+            # If server is unreachable or timed out, don't stall by retrying server-level connect
+            can_retry_server = ("1049" in err_str or "unknown database" in err_str) and not ("can't connect" in err_str or "2003" in err_str or "timed out" in err_str)
+            if can_retry_server:
+                try:
+                    server_conn = get_db_connection(use_database=False)
+                    server_cursor = server_conn.cursor()
+                    server_cursor.execute(
+                        f"CREATE DATABASE IF NOT EXISTS `{db_name}` "
+                        "CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+                    )
+                    server_cursor.close()
+                    server_conn.close()
+
+                    conn = get_db_connection(use_database=True)
+                    cursor = conn.cursor()
+                    cursor.execute("""
+                        CREATE TABLE IF NOT EXISTS users (
+                            id INT AUTO_INCREMENT PRIMARY KEY,
+                            name VARCHAR(120) NOT NULL,
+                            email VARCHAR(255) NOT NULL UNIQUE,
+                            password_hash VARCHAR(255) NOT NULL,
+                            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+                    """)
+                    cursor.execute("""
+                        CREATE TABLE IF NOT EXISTS analysis_history (
+                            id INT AUTO_INCREMENT PRIMARY KEY,
+                            user_id INT NOT NULL,
+                            filename VARCHAR(255) NOT NULL,
+                            file_type VARCHAR(20) NOT NULL,
+                            extracted_text LONGTEXT,
+                            result LONGTEXT NOT NULL,
+                            warning VARCHAR(255),
+                            warning_detail TEXT,
+                            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                            FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+                        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+                    """)
+                    conn.commit()
+                    cursor.close()
+                    conn.close()
+                    DB_ENGINE = "mysql"
+                    db_ready = True
+                    print(f"[DB] Created MySQL database '{db_name}' and verified tables.")
+                    return True
+                except Exception as srv_err:
+                    print(f"[DB] MySQL server-level setup failed ({srv_err}).")
+
+    # Seamless fallback to SQLite: ensures login, signup, profile, and history work 100% of the time!
     try:
-        conn = get_db_connection(use_database=True)
+        conn = get_sqlite_connection()
         cursor = conn.cursor()
         cursor.execute("""
             CREATE TABLE IF NOT EXISTS users (
-                id INT AUTO_INCREMENT PRIMARY KEY,
-                name VARCHAR(120) NOT NULL,
-                email VARCHAR(255) NOT NULL UNIQUE,
-                password_hash VARCHAR(255) NOT NULL,
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL,
+                email TEXT NOT NULL UNIQUE,
+                password_hash TEXT NOT NULL,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+            )
         """)
         cursor.execute("""
             CREATE TABLE IF NOT EXISTS analysis_history (
-                id INT AUTO_INCREMENT PRIMARY KEY,
-                user_id INT NOT NULL,
-                filename VARCHAR(255) NOT NULL,
-                file_type VARCHAR(20) NOT NULL,
-                extracted_text LONGTEXT,
-                result LONGTEXT NOT NULL,
-                warning VARCHAR(255),
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                filename TEXT NOT NULL,
+                file_type TEXT NOT NULL,
+                extracted_text TEXT,
+                result TEXT NOT NULL,
+                warning TEXT,
                 warning_detail TEXT,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                 FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+            )
         """)
         conn.commit()
         cursor.close()
         conn.close()
+        DB_ENGINE = "sqlite"
         db_ready = True
-        print(f"MySQL database '{db_name}' is connected and tables are verified.")
+        print(f"[DB] SQLite active at '{SQLITE_DB_PATH}'. User authentication & study history are ready.")
         return True
-    except Exception as direct_err:
-        print(f"Direct connection to database '{db_name}' not available yet ({direct_err}). Trying server-level creation...")
-
-    # Step 2: Attempt server-level CREATE DATABASE if direct connection wasn't possible
-    try:
-        server_conn = get_db_connection(use_database=False)
-        server_cursor = server_conn.cursor()
-        server_cursor.execute(
-            f"CREATE DATABASE IF NOT EXISTS `{db_name}` "
-            "CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-        )
-        server_cursor.close()
-        server_conn.close()
-
-        conn = get_db_connection(use_database=True)
-        cursor = conn.cursor()
-        cursor.execute("""
-            CREATE TABLE IF NOT EXISTS users (
-                id INT AUTO_INCREMENT PRIMARY KEY,
-                name VARCHAR(120) NOT NULL,
-                email VARCHAR(255) NOT NULL UNIQUE,
-                password_hash VARCHAR(255) NOT NULL,
-                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
-        """)
-        cursor.execute("""
-            CREATE TABLE IF NOT EXISTS analysis_history (
-                id INT AUTO_INCREMENT PRIMARY KEY,
-                user_id INT NOT NULL,
-                filename VARCHAR(255) NOT NULL,
-                file_type VARCHAR(20) NOT NULL,
-                extracted_text LONGTEXT,
-                result LONGTEXT NOT NULL,
-                warning VARCHAR(255),
-                warning_detail TEXT,
-                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
-        """)
-        conn.commit()
-        cursor.close()
-        conn.close()
-        db_ready = True
-        print(f"MySQL database '{db_name}' created and tables are ready.")
-        return True
-    except Exception as e:
+    except Exception as sqlite_err:
+        print(f"[DB] SQLite setup failed ({sqlite_err}).")
         db_ready = False
-        print(f"WARNING: MySQL setup failed ({e}). Login, profile, and history will be unavailable.")
         return False
 
 
-
 def query_one(sql, params=None):
-    """Return one row as a dictionary."""
-    conn = get_db_connection()
-    cursor = conn.cursor(dictionary=True)
-    cursor.execute(sql, params or ())
-    row = cursor.fetchone()
-    cursor.close()
-    conn.close()
-    return row
+    """Return one row as a dictionary from the active database engine."""
+    global db_ready
+    if not db_ready:
+        init_database()
+
+    if DB_ENGINE == "sqlite":
+        conn = get_sqlite_connection()
+        cursor = conn.cursor()
+        converted_sql = sql.replace("%s", "?")
+        cursor.execute(converted_sql, params or ())
+        row = cursor.fetchone()
+        result = dict(row) if row else None
+        cursor.close()
+        conn.close()
+        return result
+    else:
+        conn = get_db_connection()
+        cursor = conn.cursor(dictionary=True)
+        cursor.execute(sql, params or ())
+        row = cursor.fetchone()
+        cursor.close()
+        conn.close()
+        return row
 
 
 def query_all(sql, params=None):
-    """Return all rows as dictionaries."""
-    conn = get_db_connection()
-    cursor = conn.cursor(dictionary=True)
-    cursor.execute(sql, params or ())
-    rows = cursor.fetchall()
-    cursor.close()
-    conn.close()
-    return rows
+    """Return all rows as dictionaries from the active database engine."""
+    global db_ready
+    if not db_ready:
+        init_database()
+
+    if DB_ENGINE == "sqlite":
+        conn = get_sqlite_connection()
+        cursor = conn.cursor()
+        converted_sql = sql.replace("%s", "?")
+        cursor.execute(converted_sql, params or ())
+        rows = cursor.fetchall()
+        result = [dict(r) for r in rows]
+        cursor.close()
+        conn.close()
+        return result
+    else:
+        conn = get_db_connection()
+        cursor = conn.cursor(dictionary=True)
+        cursor.execute(sql, params or ())
+        rows = cursor.fetchall()
+        cursor.close()
+        conn.close()
+        return rows
 
 
 def execute_db(sql, params=None):
-    """Execute a write query and return the inserted row id when available."""
-    conn = get_db_connection()
-    cursor = conn.cursor()
-    cursor.execute(sql, params or ())
-    conn.commit()
-    lastrowid = cursor.lastrowid
-    cursor.close()
-    conn.close()
-    return lastrowid
+    """Execute a write query and return the inserted row id."""
+    global db_ready
+    if not db_ready:
+        init_database()
+
+    if DB_ENGINE == "sqlite":
+        conn = get_sqlite_connection()
+        cursor = conn.cursor()
+        converted_sql = sql.replace("%s", "?")
+        cursor.execute(converted_sql, params or ())
+        conn.commit()
+        lastrowid = cursor.lastrowid
+        cursor.close()
+        conn.close()
+        return lastrowid
+    else:
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        cursor.execute(sql, params or ())
+        conn.commit()
+        lastrowid = cursor.lastrowid
+        cursor.close()
+        conn.close()
+        return lastrowid
 
 
 def login_required(view):
@@ -1075,7 +1191,9 @@ def signup():
 
     if request.method == "POST":
         if not db_ready:
-            flash("MySQL is not available. Check your database settings and try again.", "error")
+            init_database()
+        if not db_ready:
+            flash("Database service is initializing. Please try again.", "error")
             return render_template("signup.html", user=None, db_ready=db_ready)
 
         name = request.form.get("name", "").strip()
@@ -1116,7 +1234,9 @@ def login():
 
     if request.method == "POST":
         if not db_ready:
-            flash("MySQL is not available. Check your database settings and try again.", "error")
+            init_database()
+        if not db_ready:
+            flash("Database service is initializing. Please try again.", "error")
             return render_template("login.html", user=None, db_ready=db_ready)
 
         email = request.form.get("email", "").strip().lower()

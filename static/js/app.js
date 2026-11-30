@@ -889,21 +889,17 @@ document.addEventListener("DOMContentLoaded", function () {
     const navLinks = document.querySelector(".nav-links");
     if (mobileMenuToggle && navLinks) {
         mobileMenuToggle.addEventListener("click", function () {
-            if (navLinks.style.display === "flex") {
-                navLinks.style.display = "none";
-            } else {
-                navLinks.style.display = "flex";
-                navLinks.style.flexDirection = "column";
-                navLinks.style.position = "absolute";
-                navLinks.style.top = "72px";
-                navLinks.style.left = "0";
-                navLinks.style.width = "100%";
-                navLinks.style.background = "#ffffff";
-                navLinks.style.padding = "20px 24px";
-                navLinks.style.borderBottom = "1px solid var(--border-subtle)";
-                navLinks.style.boxShadow = "var(--shadow-md)";
-                navLinks.style.gap = "16px";
-            }
+            const isOpen = navLinks.classList.toggle("mobile-open");
+            mobileMenuToggle.textContent = isOpen ? "✕" : "☰";
+            mobileMenuToggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
+        });
+
+        navLinks.querySelectorAll("a").forEach(link => {
+            link.addEventListener("click", function () {
+                navLinks.classList.remove("mobile-open");
+                mobileMenuToggle.textContent = "☰";
+                mobileMenuToggle.setAttribute("aria-expanded", "false");
+            });
         });
     }
 });
