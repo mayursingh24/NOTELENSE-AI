@@ -390,7 +390,26 @@
                                 </button>
                             </div>
                             <div id="voiceStatusBadge" style="font-size:12px; color:#2563eb; font-weight:600; min-height:18px; margin-top:8px;"></div>
-                            <div style="font-size:12px;color:var(--text-muted);margin-top:6px;">Tap Mic to ask a verbal question • Web Speech API Integrated</div>
+                            
+                            <!-- Prompt Input Bar with SEND Button for Voice Tutor -->
+                            <div class="voice-input-container" style="max-width:560px; margin:20px auto 0; width:100%;">
+                                <div class="suggested-chips-row" style="margin-bottom:12px; justify-content:center; flex-wrap:wrap; gap:6px;">
+                                    <span class="suggested-chip" onclick="quickVoiceAsk('Explain the primary concept like I am 5')">ELI5 Analogy ↗</span>
+                                    <span class="suggested-chip" onclick="quickVoiceAsk('Explain in simple collegiate Hinglish')">Hinglish Breakdown ↗</span>
+                                    <span class="suggested-chip" onclick="quickVoiceAsk('What are the top 3 exam pitfalls to avoid?')">Exam Traps ↗</span>
+                                </div>
+                                <form id="voiceAskForm" onsubmit="handleVoiceSubmit(event)" style="display:flex; gap:8px; align-items:center; background:#ffffff; border:1px solid var(--border-subtle); border-radius:var(--radius-pill); padding:5px 8px 5px 18px; box-shadow:var(--shadow-sm);">
+                                    <input type="text" id="voiceQuestionInput" placeholder="Ask Voice Tutor a question or topic to hear spoken answer..." style="flex:1; border:none; outline:none; font-size:13px; color:var(--text-primary); background:transparent;" required>
+                                    <button type="button" class="tool-btn" onclick="startVoiceInput()" title="Speak with Microphone" style="padding:7px; border-radius:50%; border:none; background:#f1f5f9; color:#2563eb; cursor:pointer;">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+                                    </button>
+                                    <button type="submit" class="btn-primary" id="btnVoiceSend" style="padding:8px 18px; font-size:12.5px; border-radius:var(--radius-pill); display:inline-flex; align-items:center; gap:6px; cursor:pointer; white-space:nowrap;">
+                                        <span>Send</span>
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                                    </button>
+                                </form>
+                                <div style="font-size:11.5px; color:var(--text-muted); margin-top:8px; text-align:center;">Type any question and click Send • Or tap Mic to speak verbally</div>
+                            </div>
                         </div>
                     </div>
                 </div>

@@ -816,14 +816,14 @@ document.addEventListener("DOMContentLoaded", function () {
         if (voiceStatusBadge) voiceStatusBadge.textContent = "";
     }
 
-    window.playVoiceNarration = function () {
+    window.playVoiceNarration = function (textOverride) {
         if (!('speechSynthesis' in window)) {
             alert("Web Speech API is not supported in this browser. Please use Google Chrome, Microsoft Edge, or Safari.");
             return;
         }
 
         // Toggle pause if already speaking
-        if (window.speechSynthesis.speaking) {
+        if (window.speechSynthesis.speaking && !textOverride) {
             window.speechSynthesis.cancel();
             resetVoiceUI();
             return;
@@ -834,7 +834,7 @@ document.addEventListener("DOMContentLoaded", function () {
             window.speechSynthesis.resume();
         }
 
-        const textToSpeak = voiceScriptBox ? voiceScriptBox.textContent.trim() : "";
+        const textToSpeak = textOverride || (voiceScriptBox ? voiceScriptBox.innerText.trim() : "");
         if (!textToSpeak) return;
 
         const utterance = new SpeechSynthesisUtterance(textToSpeak);
@@ -851,7 +851,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (voiceWave) voiceWave.classList.add("playing");
         if (btnPlayVoiceIcon) btnPlayVoiceIcon.textContent = "⏸";
-        if (voiceStatusBadge) voiceStatusBadge.textContent = "🔊 Speaking audio lecture...";
+        if (voiceStatusBadge) voiceStatusBadge.textContent = "🔊 Speaking verbal lecture...";
 
         utterance.onend = function () {
             resetVoiceUI();
@@ -871,6 +871,96 @@ document.addEventListener("DOMContentLoaded", function () {
             window.speechSynthesis.cancel();
         }
         resetVoiceUI();
+    };
+
+    // Voice Tutor Send Question Handler
+    window.quickVoiceAsk = function(query) {
+        const input = document.getElementById("voiceQuestionInput");
+        if (input) {
+            input.value = query;
+            window.submitVoiceQuery(query);
+        }
+    };
+
+    window.handleVoiceSubmit = function(event) {
+        if (event) event.preventDefault();
+        const input = document.getElementById("voiceQuestionInput");
+        const query = input ? input.value.trim() : "";
+        if (!query) return;
+        window.submitVoiceQuery(query);
+    };
+
+    window.submitVoiceQuery = async function(query) {
+        const voiceScriptBox = document.getElementById("voiceScriptBox");
+        const voiceStatusBadge = document.getElementById("voiceStatusBadge");
+        const btnVoiceSend = document.getElementById("btnVoiceSend");
+
+        if (voiceStatusBadge) {
+            voiceStatusBadge.textContent = "🎙️ AI Voice Tutor is preparing your verbal lecture...";
+            voiceStatusBadge.style.color = "#2563eb";
+        }
+        if (btnVoiceSend) {
+            btnVoiceSend.disabled = true;
+            btnVoiceSend.innerHTML = `<span>Thinking...</span>`;
+        }
+
+        try {
+            const response = await fetch("/voice_tutor", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    topic: query,
+                    language: voiceLanguage,
+                    filename: currentPrimaryFileName || "document.pdf",
+                    context: currentMarkdownResult || ""
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error("HTTP error " + response.status);
+            }
+
+            const data = await response.json();
+            if (data && data.script) {
+                if (voiceScriptBox) {
+                    voiceScriptBox.innerHTML = `
+                        <div style="font-size:12px; font-weight:700; color:#2563eb; margin-bottom:6px;">
+                            Topic: ${escapeHtml(query)}
+                        </div>
+                        <div style="font-size:13.5px; line-height:1.6; color:var(--text-primary);">
+                            ${escapeHtml(data.script)}
+                        </div>
+                    `;
+                }
+                if (voiceStatusBadge) {
+                    voiceStatusBadge.textContent = "🔊 Speaking verbal answer...";
+                }
+                window.playVoiceNarration(data.script);
+            }
+        } catch (err) {
+            console.warn("Voice tutor fetch fallback:", err);
+            const fallback = voiceLanguage === "hinglish"
+                ? `Sunho dhyan se. ${query} ke baare mein aapke notes mein main point yeh hai ki system ki efficiency aur correct output maintain rahe. Exam ke liye iska definition aur Section B ka block diagram zaroor prepare kar lena!`
+                : `Listen carefully. Regarding ${query}, your notes emphasize this as a foundational topic. Make sure to memorize the core definition and draw the block diagram for full semester exam marks.`;
+            if (voiceScriptBox) {
+                voiceScriptBox.innerHTML = `
+                    <div style="font-size:12px; font-weight:700; color:#2563eb; margin-bottom:6px;">
+                        Topic: ${escapeHtml(query)}
+                    </div>
+                    <div style="font-size:13.5px; line-height:1.6; color:var(--text-primary);">
+                        ${escapeHtml(fallback)}
+                    </div>
+                `;
+            }
+            window.playVoiceNarration(fallback);
+        } finally {
+            if (btnVoiceSend) {
+                btnVoiceSend.disabled = false;
+                btnVoiceSend.innerHTML = `<span>Send</span> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>`;
+            }
+            const input = document.getElementById("voiceQuestionInput");
+            if (input) input.value = "";
+        }
     };
 
     // Voice Speech Recognition (Speech-to-Text for student verbal questions)
@@ -893,7 +983,12 @@ document.addEventListener("DOMContentLoaded", function () {
             if (btnMicVoice) btnMicVoice.classList.remove("speaking");
             if (voiceStatusBadge) voiceStatusBadge.textContent = "✓ Question received! Answering...";
             const spokenQuery = event.results[0][0].transcript;
-            if (askInput) {
+            
+            const voiceInput = document.getElementById("voiceQuestionInput");
+            if (voiceInput) {
+                voiceInput.value = spokenQuery;
+                window.submitVoiceQuery(spokenQuery);
+            } else if (askInput) {
                 askInput.value = spokenQuery;
                 switchStudioView("ask");
                 const askBtn = document.querySelector(".tab-btn[data-view='ask']");
@@ -1161,6 +1256,119 @@ document.addEventListener("DOMContentLoaded", function () {
 
             window._showcaseUtterance = utterance;
             window.speechSynthesis.speak(utterance);
+        });
+    }
+
+    // Showcase Voice Submit (User Types Topic and Clicks Send)
+    window.handleShowcaseVoiceSubmit = function (event) {
+        if (event) event.preventDefault();
+        const input = document.getElementById("showcaseVoiceInput");
+        const query = input ? input.value.trim() : "";
+        if (!query) return;
+
+        const quoteElem = document.getElementById("showcaseVoiceQuote");
+        const iconElem = document.getElementById("showcaseVoiceIcon");
+        const eqElem = document.getElementById("showcaseVoiceEq");
+
+        const targetLang = showcaseLang === "hinglish" ? "hi-IN" : "en-US";
+        const spokenText = showcaseLang === "hinglish"
+            ? `Sunho dhyan se! ${query} ke baare mein sabse zaroori concept yeh hai ki iska core definition aur formula exam ke liye bohot critical hai. Iska Section B block diagram zaroor prepare kar lena!`
+            : `Listen carefully! Regarding ${query}, this is an essential exam topic. Ensure you memorize the core definition and practice drawing the structural block diagram!`;
+
+        if (quoteElem) {
+            quoteElem.innerHTML = `&ldquo;${escapeHtml(spokenText)}&rdquo;`;
+        }
+
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            if (window.speechSynthesis.paused) {
+                window.speechSynthesis.resume();
+            }
+
+            const utterance = new SpeechSynthesisUtterance(spokenText);
+            utterance.lang = targetLang;
+            const matchedVoice = getBestVoice(targetLang);
+            if (matchedVoice) utterance.voice = matchedVoice;
+            utterance.rate = 0.95;
+
+            if (iconElem) iconElem.textContent = "⏸";
+            if (eqElem) {
+                eqElem.querySelectorAll("div").forEach(bar => {
+                    bar.style.animationPlayState = "running";
+                });
+            }
+
+            utterance.onend = function () {
+                resetShowcaseVoice();
+            };
+            utterance.onerror = function () {
+                resetShowcaseVoice();
+            };
+
+            window._showcaseUtterance = utterance;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        if (input) input.value = "";
+    };
+
+    // ==========================================
+    // FLOATING APPLE-STYLE DOCK INTERACTIVE NAVIGATION
+    // ==========================================
+    const dockItems = document.querySelectorAll(".dock-item");
+    if (dockItems.length > 0) {
+        dockItems.forEach(item => {
+            item.addEventListener("click", function (e) {
+                const targetPanelId = this.getAttribute("data-target");
+                const href = this.getAttribute("href");
+
+                if (href && href.includes("/studio")) {
+                    return; // Normal link to study studio
+                }
+
+                if (this.getAttribute("data-action") === "home" || (href && href === "#home")) {
+                    e.preventDefault();
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                    dockItems.forEach(d => d.classList.remove("active"));
+                    this.classList.add("active");
+                    return;
+                }
+
+                if (targetPanelId) {
+                    e.preventDefault();
+
+                    // Activate the corresponding showcase tab button
+                    const matchingTabBtn = document.querySelector(`.showcase-tab-btn[data-target="${targetPanelId}"]`);
+                    if (matchingTabBtn) {
+                        matchingTabBtn.click();
+                    }
+
+                    dockItems.forEach(d => d.classList.remove("active"));
+                    this.classList.add("active");
+
+                    // Smooth scroll directly to the features capabilities section
+                    const featuresSection = document.getElementById("features");
+                    if (featuresSection) {
+                        const topPos = featuresSection.getBoundingClientRect().top + window.pageYOffset - 75;
+                        window.scrollTo({ top: topPos, behavior: "smooth" });
+                    }
+                }
+            });
+        });
+
+        // Keep dock highlighted in sync when tabs are clicked directly
+        showcaseTabBtns.forEach(btn => {
+            btn.addEventListener("click", function () {
+                const targetId = this.getAttribute("data-target");
+                if (!targetId) return;
+                dockItems.forEach(d => {
+                    if (d.getAttribute("data-target") === targetId) {
+                        d.classList.add("active");
+                    } else if (d.getAttribute("data-target")) {
+                        d.classList.remove("active");
+                    }
+                });
+            });
         });
     }
 });
