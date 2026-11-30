@@ -31,19 +31,27 @@ class RouteTests(unittest.TestCase):
         app.config["TESTING"] = True
         self.client = app.test_client()
 
-    def test_home_page_keeps_upload_form_available(self):
+    def test_home_page_renders_marketing_showcase(self):
         response = self.client.get("/")
 
         self.assertEqual(response.status_code, 200)
-        self.assertIn(b'Analyze With Gemini', response.data)
-        self.assertIn(b'id="uploadForm"', response.data)
+        self.assertIn(b"NoteLense", response.data)
+        self.assertIn(b"/studio", response.data)
 
     def test_studio_page_renders_successfully(self):
         response = self.client.get("/studio")
 
         self.assertEqual(response.status_code, 200)
         self.assertIn(b'Study Cockpit', response.data)
+        self.assertIn(b'Analyze With Gemini', response.data)
         self.assertIn(b'id="uploadForm"', response.data)
+
+    def test_logged_in_user_redirects_from_home_to_studio(self):
+        with self.client.session_transaction() as sess:
+            sess["user_id"] = 1
+        response = self.client.get("/")
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(response.location.endswith("/studio"))
 
     def test_login_page_renders_when_database_is_unavailable(self):
         response = self.client.get("/login")

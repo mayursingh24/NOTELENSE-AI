@@ -32,22 +32,6 @@
     <div class="scroll-progress-indicator" id="scrollProgressBar"></div>
 </div>
 
-<!-- ================= TOP INSTITUTIONAL STRIP ================= -->
-<div class="top-bar">
-    <div class="container top-bar-inner">
-        <div class="top-bar-left">
-            <span>SRMCEM Lucknow • Department of Computer Science (AI & ML)</span>
-            <span style="opacity:0.4;">|</span>
-            <span class="top-badge-pulse"><span class="pulse-dot"></span> Gemini AI & OCR Studio</span>
-        </div>
-        <div class="top-bar-right">
-            <span>SRDT Academic Project 2026</span>
-            <span style="opacity:0.4;">|</span>
-            <a href="#about">Project Team & Mentors ↗</a>
-        </div>
-    </div>
-</div>
-
 <!-- ================= NAVBAR ================= -->
 <header>
     <nav class="navbar">
@@ -60,17 +44,19 @@
             <a href="#features">Capabilities</a>
             <a href="#workflow">How It Works</a>
             <a href="#academics">For All Academics</a>
-            <a href="#studio">Study Studio</a>
+            <a href="{{ url_for('studio') }}">Study Studio</a>
             <a href="#faq">FAQ</a>
             <a href="#about">Team</a>
-            <div class="mobile-nav-auth-tray">
+            <div class="mobile-only-menu-auth" style="display:none;">
                 {% if user %}
-                <a href="{{ url_for('history') }}" class="btn-ghost mobile-auth-btn">Study History</a>
-                <a href="{{ url_for('profile') }}" class="btn-ghost mobile-auth-btn">Profile ({{ user.name }})</a>
-                <a href="{{ url_for('logout') }}" class="btn-ghost mobile-auth-btn" style="color:var(--accent-crimson);">Logout</a>
+                <a href="{{ url_for('studio') }}" class="btn-primary" style="text-align:center; justify-content:center;">Open Study Studio ↗</a>
+                <a href="{{ url_for('history') }}" class="btn-ghost" style="text-align:center; justify-content:center;">Study History</a>
+                <a href="{{ url_for('profile') }}" class="btn-ghost" style="text-align:center; justify-content:center;">Profile ({{ user.name }})</a>
+                <a href="{{ url_for('logout') }}" class="btn-ghost" style="color:var(--accent-crimson); text-align:center; justify-content:center;">Logout</a>
                 {% else %}
-                <a href="{{ url_for('login') }}" class="btn-ghost mobile-auth-btn">Log In</a>
-                <a href="{{ url_for('signup') }}" class="btn-primary mobile-auth-btn">Sign Up Free ↗</a>
+                <a href="{{ url_for('studio') }}" class="btn-primary" style="text-align:center; justify-content:center;">Launch Studio ↗</a>
+                <a href="{{ url_for('login') }}" class="btn-ghost" style="text-align:center; justify-content:center;">Log In</a>
+                <a href="{{ url_for('signup') }}" class="btn-ghost" style="text-align:center; justify-content:center;">Sign Up Free</a>
                 {% endif %}
             </div>
         </div>
@@ -80,10 +66,10 @@
             <a href="{{ url_for('history') }}" class="btn-ghost">History</a>
             <a href="{{ url_for('profile') }}" class="btn-ghost">Profile</a>
             <a href="{{ url_for('logout') }}" class="btn-ghost" style="color:var(--accent-crimson);">Logout</a>
-            <a href="#studio" class="btn-primary">Studio ↗</a>
+            <a href="{{ url_for('studio') }}" class="btn-primary">Studio ↗</a>
             {% else %}
             <a href="{{ url_for('login') }}" class="btn-ghost">Log In</a>
-            <a href="{{ url_for('signup') }}" class="btn-primary">Sign Up ↗</a>
+            <a href="{{ url_for('studio') }}" class="btn-primary">Studio ↗</a>
             {% endif %}
             <button class="mobile-menu-btn" id="mobileMenuToggle" aria-label="Toggle menu">☰</button>
         </div>
@@ -119,7 +105,7 @@
                 <div class="hero-actions">
                     <div class="glow-effect-wrapper">
                         <div class="glow-effect-bg"></div>
-                        <a href="#studio" class="glow-button">
+                        <a href="{{ url_for('studio') }}" class="glow-button">
                             Open Study Studio ↗
                         </a>
                     </div>
@@ -264,7 +250,7 @@
                             </div>
                         </div>
                         <div style="margin-top:10px;">
-                            <a href="#studio" class="btn-primary">Try Summarizer In Cockpit ↗</a>
+                            <a href="{{ url_for('studio') }}" class="btn-primary">Try Summarizer In Cockpit ↗</a>
                         </div>
                     </div>
                     <div class="deepdive-card">
@@ -333,7 +319,7 @@
                             </div>
                         </div>
                         <div style="margin-top:10px;">
-                            <a href="#studio" class="btn-primary">Ask Doubts in Cockpit ↗</a>
+                            <a href="{{ url_for('studio') }}" class="btn-primary">Ask Doubts in Cockpit ↗</a>
                         </div>
                     </div>
                 </div>
@@ -363,7 +349,7 @@
                             </div>
                         </div>
                         <div style="margin-top:10px;">
-                            <a href="#studio" class="btn-primary">Generate Exam Pack ↗</a>
+                            <a href="{{ url_for('studio') }}" class="btn-primary">Generate Exam Pack ↗</a>
                         </div>
                     </div>
                     <div class="deepdive-card">
@@ -455,7 +441,7 @@
                             </div>
                         </div>
                         <div style="margin-top:10px;">
-                            <a href="#studio" class="btn-primary">Practice Flashcards ↗</a>
+                            <a href="{{ url_for('studio') }}" class="btn-primary">Practice Flashcards ↗</a>
                         </div>
                     </div>
                 </div>
@@ -481,7 +467,7 @@
                             </div>
                         </div>
                         <div style="margin-top:10px;">
-                            <a href="#studio" class="btn-primary">Take Timed Quiz ↗</a>
+                            <a href="{{ url_for('studio') }}" class="btn-primary">Take Timed Quiz ↗</a>
                         </div>
                     </div>
                     <div class="deepdive-card">
@@ -555,7 +541,7 @@
                             </div>
                         </div>
                         <div style="margin-top:10px;">
-                            <a href="#studio" class="btn-primary">Try Voice Tutor ↗</a>
+                            <a href="{{ url_for('studio') }}" class="btn-primary">Try Voice Tutor ↗</a>
                         </div>
                     </div>
                 </div>
@@ -682,313 +668,53 @@
     </div>
 </section>
 
-<!-- ================= DEDICATED STUDY COCKPIT (MAIN APPLICATION WORKSPACE) ================= -->
-<section class="study-cockpit" id="studio">
+<!-- ================= STUDY STUDIO GATEWAY BANNER ================= -->
+<section class="section" id="studio-gateway" style="padding: 80px 0; background: var(--bg-surface-alt); border-top: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle);">
     <div class="container">
-        <!-- Cockpit Header Toolbar -->
-        <div class="cockpit-header-bar">
-            <div class="cockpit-doc-indicator">
-                <span class="doc-name-badge">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
-                    <span id="activeDocName">Study Cockpit</span>
-                </span>
-                <span class="doc-badge-pill" id="activePageBadge">Upload Ready</span>
-                <span class="doc-badge-pill" id="activeOcrBadge">OCR Layer Active</span>
-            </div>
-
-            <!-- Level Switcher -->
-            <div class="level-switcher-group" id="levelSwitcher">
-                <button type="button" class="level-btn" data-level="eli5">ELI5</button>
-                <button type="button" class="level-btn" data-level="beginner">Beginner</button>
-                <button type="button" class="level-btn active" data-level="university">University</button>
-                <button type="button" class="level-btn" data-level="aktu">Exam Mode</button>
-            </div>
-
-            <!-- Action Tools -->
-            <div class="workspace-action-tools">
-                <button type="button" class="tool-btn" id="copyBtn" title="Copy markdown to clipboard">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-                    <span>Copy</span>
-                </button>
-                <button type="button" class="tool-btn" id="printBtn" onclick="window.print()" title="Print study guide">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
-                    <span>Print</span>
-                </button>
-                <button type="button" class="tool-btn" id="downloadBtn" title="Download markdown file">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                    <span>Download</span>
-                </button>
-            </div>
-        </div>
-
-        <!-- Sliding Animated Tab Navigation (from user snippet AnimatedCardBackgroundHover) -->
-        <div style="margin-bottom:24px; text-align:center; max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; padding-bottom:4px;">
-            <div class="sliding-tabs-nav" id="studioTabsNav">
-                <div class="sliding-pill" id="slidingTabPill"></div>
-                <button type="button" class="tab-btn active" data-view="summary">📑 Smart Summary</button>
-                <button type="button" class="tab-btn" data-view="ask">💬 Ask Your PDF</button>
-                <button type="button" class="tab-btn" data-view="aktu">🎓 Exam Mode</button>
-                <button type="button" class="tab-btn" data-view="flashcards">🃏 Flashcards</button>
-                <button type="button" class="tab-btn" data-view="quiz">📝 Quiz & Mock Test</button>
-                <button type="button" class="tab-btn" data-view="voice">🎙️ Voice Tutor</button>
-            </div>
-        </div>
-
-        <!-- Main Cockpit Layout: Left Ingestion Studio + Right Multi-View Workspace -->
-        <div class="studio-grid" id="upload">
-            <!-- Left: Document Ingestion Box with Border Trail Effect -->
-            <div class="studio-panel border-trail-container">
-                <div class="panel-header">
-                    <span class="panel-tag">Study Cockpit • Input</span>
-                    <h3 class="panel-title">Upload Study Material</h3>
-                    <p class="panel-subtitle">Upload single or multi-PDF documents, lecture slides, or scanned notes.</p>
+        <div style="background: #ffffff; border: 1px solid var(--border-subtle); border-radius: var(--radius-2xl); padding: 48px 40px; box-shadow: var(--shadow-sm); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 36px;">
+            <div style="flex: 1; min-width: 300px; max-width: 600px;">
+                <span class="section-eyebrow" style="color: #2563eb;">🚀 Dedicated Academic Workspace</span>
+                <h2 style="font-size: 2.2rem; font-weight: 800; color: var(--text-primary); margin: 10px 0 16px; letter-spacing: -0.02em; line-height: 1.2;">
+                    Ready to Study in the Full NoteLense Studio?
+                </h2>
+                <p style="font-size: 15px; color: var(--text-secondary); line-height: 1.65; margin-bottom: 24px;">
+                    Experience our distraction-free, full-screen Study Cockpit with Multi-PDF knowledge synthesis, 3D active recall flashcards, timed semester mock tests, and bilingual AI voice tutor.
+                </p>
+                <div style="display: flex; flex-wrap: wrap; gap: 18px; font-size: 13.5px; font-weight: 600; color: #334155; margin-bottom: 28px;">
+                    <span style="display: flex; align-items: center; gap: 6px;"><strong style="color: #10b981;">✓</strong> Multi-PDF Knowledge</span>
+                    <span style="display: flex; align-items: center; gap: 6px;"><strong style="color: #10b981;">✓</strong> Exact Page Citations</span>
+                    <span style="display: flex; align-items: center; gap: 6px;"><strong style="color: #10b981;">✓</strong> AKTU & University Modes</span>
+                    <span style="display: flex; align-items: center; gap: 6px;"><strong style="color: #10b981;">✓</strong> Voice Tutor Narration</span>
                 </div>
-
-                <form action="/analyze" method="POST" enctype="multipart/form-data" id="uploadForm">
-                    <div class="dropzone-container" id="dropZone">
-                        <input type="file" id="fileUpload" name="notes" accept=".pdf,.docx,.txt,.png,.jpg,.jpeg" multiple class="file-input-hidden" required>
-                        <div class="dropzone-icon">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
-                        </div>
-                        <div class="dropzone-title">Drag & drop your study documents</div>
-                        <div class="dropzone-hint">or click to browse from device (Multiple PDFs supported)</div>
-                        <div class="supported-formats-pills">
-                            <span class="format-pill">PDF</span>
-                            <span class="format-pill">DOCX</span>
-                            <span class="format-pill">TXT</span>
-                            <span class="format-pill">OCR SCANS</span>
-                        </div>
-                    </div>
-
-                    <!-- Selected File State -->
-                    <div class="selected-file-preview" id="selectedFilePreview">
-                        <div class="file-info-group">
-                            <div class="file-type-icon" id="fileTypeIcon">PDF</div>
-                            <div>
-                                <div class="file-name-text" id="fileNameText">Lecture_Notes.pdf</div>
-                                <div class="file-size-text" id="fileSizeText">2.4 MB</div>
-                            </div>
-                        </div>
-                        <button type="button" class="btn-remove-file" id="btnRemoveFile" title="Remove file">✕</button>
-                    </div>
-
-                    <!-- Submit Button -->
-                    <button type="submit" id="analyzeBtn" class="btn-submit-analyze">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg>
-                        Analyze With Gemini
-                    </button>
-                </form>
-
-                <!-- Processing Feedback -->
-                <div class="analysis-progress-card" id="loading">
-                    <div class="progress-header">
-                        <div class="spinner-clean"></div>
-                        <div class="progress-title">Analyzing Study Notes...</div>
-                    </div>
-                    <div class="progress-desc" id="progressStatusText">
-                        Extracting pages, citations, formulas, and generating your study kit...
-                    </div>
-                </div>
-
-                <!-- Multi-PDF Document Drawer -->
-                <div id="multiPdfDrawer" style="display:none;margin-top:20px;padding-top:16px;border-top:1px solid var(--border-subtle);">
-                    <span class="meta-label">Uploaded Knowledge Base</span>
-                    <div id="multiPdfList" style="display:flex;flex-direction:column;gap:6px;margin-top:8px;"></div>
+                <div style="display: flex; gap: 14px; align-items: center; flex-wrap: wrap;">
+                    <a href="{{ url_for('studio') }}" class="btn-primary" style="padding: 12px 28px; font-size: 15px;">
+                        Launch Study Studio Free ↗
+                    </a>
+                    <a href="#features" class="btn-ghost" style="padding: 12px 20px; font-size: 14px;">
+                        Explore Capabilities Showcase ↓
+                    </a>
                 </div>
             </div>
-
-            <!-- Right: Multi-Tool Active Study Workspace -->
-            <div class="studio-workspace" id="dashboard">
-                <!-- VIEW 1: SMART SUMMARY & CHAPTERS -->
-                <div class="cockpit-view-container active-view" id="viewSummary">
-                    <div class="workspace-body" id="result-container">
-                        <div class="dashboard-empty-state">
-                            <div class="empty-state-icon">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg>
-                            </div>
-                            <h4 class="empty-state-heading">Study Cockpit Ready</h4>
-                            <p class="empty-state-sub">Upload notes in the panel on the left and click Analyze. NoteLense will generate all 13 exam assets in clean editorial format.</p>
-                            
-                            <div class="empty-sections-checklist">
-                                <span><strong class="checklist-check">✓</strong> Executive Summary</span>
-                                <span><strong class="checklist-check">✓</strong> Important Key Points</span>
-                                <span><strong class="checklist-check">✓</strong> Exam Mode (2M, 7M, 10M)</span>
-                                <span><strong class="checklist-check">✓</strong> Ask Your PDF Q&A</span>
-                                <span><strong class="checklist-check">✓</strong> 3D Flip Flashcards</span>
-                                <span><strong class="checklist-check">✓</strong> Timed Mock Quiz</span>
-                                <span><strong class="checklist-check">✓</strong> AI Voice Tutor</span>
-                                <span><strong class="checklist-check">✓</strong> Page Source Citations</span>
-                            </div>
-                        </div>
+            <div style="flex: 1; min-width: 280px; max-width: 440px; background: #0f172a; border-radius: var(--radius-xl); padding: 26px; color: #f8fafc; box-shadow: var(--shadow-lg);">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; border-bottom: 1px solid #1e293b; padding-bottom: 14px;">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <span style="width: 10px; height: 10px; border-radius: 50%; background: #10b981;"></span>
+                        <span style="font-size: 12px; font-weight: 700; color: #94a3b8; font-family: var(--font-mono);">STUDIO COCKPIT v2.0</span>
                     </div>
+                    <span style="font-size: 11px; background: rgba(37,99,235,0.25); color: #60a5fa; padding: 3px 8px; border-radius: 4px; font-weight: 600;">ACTIVE</span>
                 </div>
-
-                <!-- VIEW 2: ASK YOUR PDF (INTERACTIVE CHAT WITH CITATIONS) -->
-                <div class="cockpit-view-container" id="viewAsk">
-                    <div class="ask-pdf-cockpit">
-                        <div class="chat-history-stream" id="chatHistoryStream">
-                            <div class="chat-msg ai-msg">
-                                <div class="chat-bubble">
-                                    <strong>NoteLense AI:</strong> Hello! Ask me any question from your uploaded notes. I will provide accurate answers with exact page references <span class="citation-pill">[Page 1]</span>.
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="chat-input-toolbar">
-                            <div class="suggested-chips-row">
-                                <span class="suggested-chip" onclick="quickAsk('Summarize the top 3 high-yield formulas with page numbers')">Top Formulas ↗</span>
-                                <span class="suggested-chip" onclick="quickAsk('Explain the primary definition like I am 5 years old')">Explain ELI5 ↗</span>
-                                <span class="suggested-chip" onclick="quickAsk('What are the predicted 10-mark questions for semester exams?')">10-Mark Predictions ↗</span>
-                                <span class="suggested-chip" onclick="quickAsk('Explain deadlock prevention in simple Hinglish')">Hinglish Explanation ↗</span>
-                            </div>
-
-                            <form id="askForm" class="chat-form-box">
-                                <div class="border-trail-container" style="flex:1;">
-                                    <textarea id="askInput" class="chat-input-textarea" placeholder="Ask a question from your notes... (e.g., What are the four conditions for deadlock?)" rows="2" required></textarea>
-                                </div>
-                                <button type="submit" class="btn-send-chat" id="btnSendChat">
-                                    <span>Ask</span>
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
-                                </button>
-                            </form>
-                        </div>
-                    </div>
+                <div style="font-family: var(--font-mono); font-size: 12.5px; line-height: 1.8; color: #cbd5e1;">
+                    <p style="color: #38bdf8;">$ notelense.load_workspace()</p>
+                    <p>• Ingestion engine: PDF + OCR scans</p>
+                    <p>• Exam Mode: 2M, 7M, 10M structured</p>
+                    <p>• Citations: [Page X] click-to-verify</p>
+                    <p>• Voice Tutor: English & Hinglish audio</p>
+                    <p>• Quiz Simulation: 8-min timed mock</p>
                 </div>
-
-                <!-- VIEW 3: EXAM MODE -->
-                <div class="cockpit-view-container" id="viewAktu">
-                    <div class="workspace-body" id="aktuContainer" style="padding:24px;">
-                        <div class="aktu-subtabs-row">
-                            <button type="button" class="aktu-subtab-btn active" data-subtab="secA">Section A (2-Mark Direct)</button>
-                            <button type="button" class="aktu-subtab-btn" data-subtab="secB">Section B (7-Mark Conceptual)</button>
-                            <button type="button" class="aktu-subtab-btn" data-subtab="secC">Section C (10-Mark Comprehensive)</button>
-                            <button type="button" class="aktu-subtab-btn" data-subtab="secPred">Predicted Topics</button>
-                        </div>
-
-                        <div id="aktuSubContent">
-                            <div class="dashboard-empty-state">
-                                <div class="empty-state-icon">🎓</div>
-                                <h4 class="empty-state-heading">Examination Mastery Mode</h4>
-                                <p class="empty-state-sub">Upload notes and click analyze to generate tailored 2-mark definitions, 7-mark structured diagrams, and 10-mark comprehensive answers.</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- VIEW 4: INTERACTIVE FLASHCARDS (3D FLIP) -->
-                <div class="cockpit-view-container" id="viewFlashcards">
-                    <div class="workspace-body" style="padding:32px 24px;">
-                        <div class="flashcards-workspace" id="flashcardsWorkspace">
-                            <div class="flashcard-progress-bar">
-                                <span id="flashcardCounter">Card 1 of 8</span>
-                                <span id="flashcardTopicTag" class="flashcard-topic-tag">Fundamentals</span>
-                            </div>
-
-                            <div class="flashcard-3d-scene border-trail-container is-active" id="flashcardScene" onclick="toggleFlashcardFlip()">
-                                <div class="flashcard-inner" id="flashcardInner">
-                                    <div class="flashcard-face flashcard-front">
-                                        <span class="flashcard-topic-tag" id="fcFrontTag">Active Recall Prompt</span>
-                                        <div class="flashcard-term-headline" id="fcFrontTerm">Upload notes to generate interactive study cards</div>
-                                        <div class="flashcard-hint-click">Click or press Space to reveal answer ↻</div>
-                                    </div>
-                                    <div class="flashcard-face flashcard-back">
-                                        <span class="flashcard-topic-tag" style="color:var(--accent-blue);">Verified Model Answer</span>
-                                        <div class="flashcard-def-text" id="fcBackDef">Model definition and formula will be displayed here for spaced repetition.</div>
-                                        <div class="flashcard-hint-click">Click again to flip back ↻</div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="flashcard-recall-actions">
-                                <button type="button" class="btn-recall again" onclick="nextFlashcard('again')">✕ Again (10m)</button>
-                                <button type="button" class="btn-recall hard" onclick="nextFlashcard('hard')">⚠️ Hard (1d)</button>
-                                <button type="button" class="btn-recall good" onclick="nextFlashcard('good')">✓ Good (3d)</button>
-                                <button type="button" class="btn-recall easy" onclick="nextFlashcard('easy')">★ Easy (7d)</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- VIEW 5: AI QUIZ & MOCK TEST -->
-                <div class="cockpit-view-container" id="viewQuiz">
-                    <div class="workspace-body" style="padding:28px 24px;">
-                        <div class="quiz-cockpit" id="quizWorkspace">
-                            <div class="quiz-header-bar">
-                                <div>
-                                    <span class="panel-tag">Exam Simulation</span>
-                                    <strong style="font-size:15px;color:var(--text-primary);">Semester Mock Test</strong>
-                                </div>
-                                <div class="quiz-timer-badge">
-                                    <span>⏱️</span>
-                                    <span id="quizTimerText">08:00</span>
-                                </div>
-                                <div>
-                                    <span style="font-size:13px;font-weight:700;color:var(--accent-primary);" id="quizScoreTracker">Score: 0 / 0</span>
-                                </div>
-                            </div>
-
-                            <div id="quizQuestionsContainer">
-                                <div class="dashboard-empty-state">
-                                    <div class="empty-state-icon">📝</div>
-                                    <h4 class="empty-state-heading">Interactive Quiz Generator</h4>
-                                    <p class="empty-state-sub">Upload notes and click analyze to generate real-time practice questions with instant scoring, weak topic detection, and a mistake notebook.</p>
-                                </div>
-                            </div>
-
-                            <!-- Weak Topics & Mistake Notebook Drawer -->
-                            <div class="weak-topics-tray" id="weakTopicsTray" style="display:none;">
-                                <div class="weak-topics-title">🎯 Weak Topic Detection & Mistakes</div>
-                                <div class="weak-tags-list" id="weakTopicsList"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- VIEW 6: AI VOICE TUTOR -->
-                <div class="cockpit-view-container" id="viewVoice">
-                    <div class="workspace-body" style="padding:32px 24px;">
-                        <div class="voice-tutor-cockpit">
-                            <span class="panel-tag">Verbal Study Companion</span>
-                            <h3 style="font-size:22px;font-weight:800;color:var(--text-primary);margin-bottom:8px;">AI Voice Tutor</h3>
-                            <p style="font-size:14px;color:var(--text-secondary);max-width:440px;margin:0 auto 20px;">
-                                Listen to conversational lecture explanations. Supports English and collegiate Hinglish narration with follow-up Q&A.
-                            </p>
-
-                            <div style="display:inline-flex;gap:8px;background:var(--bg-surface-alt);padding:4px;border-radius:var(--radius-pill);margin-bottom:20px;">
-                                <button type="button" class="level-btn active" id="btnVoiceEnglish" onclick="switchVoiceLang('english')">English Lecture</button>
-                                <button type="button" class="level-btn" id="btnVoiceHinglish" onclick="switchVoiceLang('hinglish')">Hinglish Conversation</button>
-                            </div>
-
-                            <!-- Equalizer Visualizer Waves -->
-                            <div class="voice-wave-visualizer" id="voiceWave">
-                                <div class="voice-wave-bar"></div>
-                                <div class="voice-wave-bar"></div>
-                                <div class="voice-wave-bar"></div>
-                                <div class="voice-wave-bar"></div>
-                                <div class="voice-wave-bar"></div>
-                                <div class="voice-wave-bar"></div>
-                                <div class="voice-wave-bar"></div>
-                            </div>
-
-                            <div class="voice-script-display" id="voiceScriptBox">
-                                Upload notes to begin voice lecture. The AI will explain the topic verbally in clear, conversational audio.
-                            </div>
-
-                            <div class="voice-controls-row">
-                                <button type="button" class="btn-voice-round" id="btnPlayVoice" onclick="playVoiceNarration()" title="Play narration">
-                                    <span id="btnPlayVoiceIcon" style="font-size:18px;">▶</span>
-                                </button>
-                                <button type="button" class="btn-voice-round" id="btnPauseVoice" onclick="pauseVoiceNarration()" title="Stop narration" style="background:#475569;">
-                                    <span style="font-size:16px;">⏹</span>
-                                </button>
-                                <button type="button" class="btn-voice-round" id="btnMicVoice" onclick="startVoiceInput()" title="Speak to AI Voice Tutor" style="background:#2563eb;">
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
-                                </button>
-                            </div>
-                            <div id="voiceStatusBadge" style="font-size:12px; color:#2563eb; font-weight:600; min-height:18px; margin-top:8px;"></div>
-                            <div style="font-size:12px;color:var(--text-muted);margin-top:6px;">Tap Mic to ask a verbal question • Web Speech API Integrated</div>
-                        </div>
-                    </div>
+                <div style="margin-top: 20px;">
+                    <a href="{{ url_for('studio') }}" style="display: block; width: 100%; background: #2563eb; color: #ffffff; font-weight: 700; font-size: 13.5px; padding: 11px; border-radius: 8px; text-align: center; text-decoration: none; transition: background 0.15s ease;">
+                        Open Application Workspace ↗
+                    </a>
                 </div>
             </div>
         </div>
@@ -1116,7 +842,7 @@
             <div class="cta-banner-actions">
                 <div class="glow-effect-wrapper">
                     <div class="glow-effect-bg"></div>
-                    <a href="#studio" class="glow-button">Launch Study Studio Free ↗</a>
+                    <a href="{{ url_for('studio') }}" class="glow-button">Launch Study Studio Free ↗</a>
                 </div>
                 <a href="{{ url_for('signup') }}" class="btn-ghost">Create Free Account</a>
             </div>
@@ -1201,7 +927,7 @@
                 <a href="#quiz-system">Quiz</a>
                 <a href="#voice-tutor">Voice Tutor</a>
                 <a href="#academics">Academics</a>
-                <a href="#studio">Studio</a>
+                <a href="{{ url_for('studio') }}">Studio</a>
                 <a href="#faq">FAQ</a>
                 <a href="#about">Team</a>
             </div>
@@ -1245,7 +971,7 @@
             <span class="dock-label">Voice Tutor</span>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
         </a>
-        <a href="#studio" class="dock-item" style="background:#09090b; color:#ffffff;" data-title="Study Studio">
+        <a href="{{ url_for('studio') }}" class="dock-item" style="background:#09090b; color:#ffffff;" data-title="Study Studio">
             <span class="dock-label">Studio ↗</span>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
         </a>
@@ -1327,7 +1053,7 @@
                     } else if (query.includes("summary") || query.includes("summarizer") || query.includes("cite")) {
                         window.location.hash = "#smart-summary";
                     } else {
-                        window.location.hash = "#studio";
+                        window.location.href = "{{ url_for('studio') }}";
                     }
                     toolbar.classList.remove("is-open");
                     closeBtn.style.display = "none";

@@ -401,12 +401,25 @@ def init_database():
 
 
 def query_one(sql, params=None):
-    """Return one row as a dictionary from the active database engine."""
-    global db_ready
+    """Return one row as a dictionary from the active database engine with auto-fallback to SQLite."""
+    global db_ready, DB_ENGINE
     if not db_ready:
         init_database()
 
-    if DB_ENGINE == "sqlite":
+    if DB_ENGINE == "mysql":
+        try:
+            conn = get_db_connection()
+            cursor = conn.cursor(dictionary=True)
+            cursor.execute(sql, params or ())
+            row = cursor.fetchone()
+            cursor.close()
+            conn.close()
+            return row
+        except Exception as e:
+            print(f"[DB] MySQL query_one error ({e}). Seamlessly switching DB_ENGINE to 'sqlite'.")
+            DB_ENGINE = "sqlite"
+
+    try:
         conn = get_sqlite_connection()
         cursor = conn.cursor()
         converted_sql = sql.replace("%s", "?")
@@ -416,23 +429,43 @@ def query_one(sql, params=None):
         cursor.close()
         conn.close()
         return result
-    else:
-        conn = get_db_connection()
-        cursor = conn.cursor(dictionary=True)
-        cursor.execute(sql, params or ())
-        row = cursor.fetchone()
-        cursor.close()
-        conn.close()
-        return row
+    except Exception as sqlite_err:
+        print(f"[DB] SQLite query_one error ({sqlite_err}). Initializing SQLite tables...")
+        try:
+            init_database()
+            conn = get_sqlite_connection()
+            cursor = conn.cursor()
+            converted_sql = sql.replace("%s", "?")
+            cursor.execute(converted_sql, params or ())
+            row = cursor.fetchone()
+            result = dict(row) if row else None
+            cursor.close()
+            conn.close()
+            return result
+        except Exception:
+            return None
 
 
 def query_all(sql, params=None):
-    """Return all rows as dictionaries from the active database engine."""
-    global db_ready
+    """Return all rows as dictionaries from the active database engine with auto-fallback to SQLite."""
+    global db_ready, DB_ENGINE
     if not db_ready:
         init_database()
 
-    if DB_ENGINE == "sqlite":
+    if DB_ENGINE == "mysql":
+        try:
+            conn = get_db_connection()
+            cursor = conn.cursor(dictionary=True)
+            cursor.execute(sql, params or ())
+            rows = cursor.fetchall()
+            cursor.close()
+            conn.close()
+            return rows
+        except Exception as e:
+            print(f"[DB] MySQL query_all error ({e}). Seamlessly switching DB_ENGINE to 'sqlite'.")
+            DB_ENGINE = "sqlite"
+
+    try:
         conn = get_sqlite_connection()
         cursor = conn.cursor()
         converted_sql = sql.replace("%s", "?")
@@ -442,23 +475,44 @@ def query_all(sql, params=None):
         cursor.close()
         conn.close()
         return result
-    else:
-        conn = get_db_connection()
-        cursor = conn.cursor(dictionary=True)
-        cursor.execute(sql, params or ())
-        rows = cursor.fetchall()
-        cursor.close()
-        conn.close()
-        return rows
+    except Exception as sqlite_err:
+        print(f"[DB] SQLite query_all error ({sqlite_err}). Initializing SQLite tables...")
+        try:
+            init_database()
+            conn = get_sqlite_connection()
+            cursor = conn.cursor()
+            converted_sql = sql.replace("%s", "?")
+            cursor.execute(converted_sql, params or ())
+            rows = cursor.fetchall()
+            result = [dict(r) for r in rows]
+            cursor.close()
+            conn.close()
+            return result
+        except Exception:
+            return []
 
 
 def execute_db(sql, params=None):
-    """Execute a write query and return the inserted row id."""
-    global db_ready
+    """Execute a write query and return the inserted row id with auto-fallback to SQLite."""
+    global db_ready, DB_ENGINE
     if not db_ready:
         init_database()
 
-    if DB_ENGINE == "sqlite":
+    if DB_ENGINE == "mysql":
+        try:
+            conn = get_db_connection()
+            cursor = conn.cursor()
+            cursor.execute(sql, params or ())
+            conn.commit()
+            lastrowid = cursor.lastrowid
+            cursor.close()
+            conn.close()
+            return lastrowid
+        except Exception as e:
+            print(f"[DB] MySQL execute_db error ({e}). Seamlessly switching DB_ENGINE to 'sqlite'.")
+            DB_ENGINE = "sqlite"
+
+    try:
         conn = get_sqlite_connection()
         cursor = conn.cursor()
         converted_sql = sql.replace("%s", "?")
@@ -468,10 +522,13 @@ def execute_db(sql, params=None):
         cursor.close()
         conn.close()
         return lastrowid
-    else:
-        conn = get_db_connection()
+    except Exception as sqlite_err:
+        print(f"[DB] SQLite execute_db error ({sqlite_err}). Initializing SQLite tables...")
+        init_database()
+        conn = get_sqlite_connection()
         cursor = conn.cursor()
-        cursor.execute(sql, params or ())
+        converted_sql = sql.replace("%s", "?")
+        cursor.execute(converted_sql, params or ())
         conn.commit()
         lastrowid = cursor.lastrowid
         cursor.close()
@@ -1179,15 +1236,18 @@ init_database()
 
 @app.route("/")
 def home():
-    """Serves the main NoteLense frontend page."""
-    return render_template("index.html", user=current_user(), db_ready=db_ready)
+    """Serves the main NoteLense frontend page, or redirects logged-in students directly to their Study Studio."""
+    user = current_user()
+    if user and request.args.get("view") != "landing":
+        return redirect(url_for("studio"))
+    return render_template("index.html", user=user, db_ready=db_ready)
 
 
 @app.route("/signup", methods=["GET", "POST"])
 def signup():
     """Create a NoteLense account."""
     if session.get("user_id"):
-        return redirect(url_for("profile"))
+        return redirect(url_for("studio"))
 
     if request.method == "POST":
         if not db_ready:
@@ -1220,8 +1280,8 @@ def signup():
             (name, email, password_hash),
         )
         session["user_id"] = user_id
-        flash("Account created successfully.", "success")
-        return redirect(url_for("profile"))
+        flash("Account created successfully. Welcome to NoteLense Studio!", "success")
+        return redirect(request.args.get("next") or url_for("studio"))
 
     return render_template("signup.html", user=None, db_ready=db_ready)
 
@@ -1230,7 +1290,7 @@ def signup():
 def login():
     """Authenticate an existing NoteLense user."""
     if session.get("user_id"):
-        return redirect(url_for("profile"))
+        return redirect(url_for("studio"))
 
     if request.method == "POST":
         if not db_ready:
@@ -1248,8 +1308,8 @@ def login():
             return render_template("login.html", user=None, db_ready=db_ready)
 
         session["user_id"] = user["id"]
-        flash("Logged in successfully.", "success")
-        return redirect(url_for("profile"))
+        flash("Logged in successfully. Welcome to your Study Studio!", "success")
+        return redirect(request.args.get("next") or url_for("studio"))
 
     return render_template("login.html", user=None, db_ready=db_ready)
 
@@ -1308,7 +1368,7 @@ def history():
 @app.route("/studio")
 def studio():
     """Serves the dedicated full-screen NoteLense Academic Study Studio."""
-    return render_template("index.html", user=current_user(), db_ready=db_ready, studio_mode=True)
+    return render_template("studio.html", user=current_user(), db_ready=db_ready)
 
 
 @app.route("/analyze", methods=["POST"])
