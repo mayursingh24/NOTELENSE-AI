@@ -5,8 +5,13 @@ Developer: Mayur Kumar Singh
 """
 
 import os
+import re
+import json
 import shutil
+import unicodedata
 from functools import wraps
+from urllib.request import Request, urlopen
+from urllib.parse import urlparse, unquote, quote
 
 from flask import Flask, render_template, request, jsonify, redirect, url_for, session, flash
 from werkzeug.utils import secure_filename
@@ -18,10 +23,11 @@ import PyPDF2
 import docx
 from pdf2image import convert_from_path
 import pytesseract
-from PIL import Image
+from PIL import Image, ImageOps, ImageFilter
 
 # ---- Gemini AI ----
 from google import genai
+from google.genai import types
 
 # ---- Database Engines (MySQL + SQLite Fallback) ----
 import sqlite3
@@ -618,11 +624,81 @@ def extract_text_from_pdf(filepath):
     return text
 
 
+def preprocess_image_for_ocr(image):
+    """Upscale, convert to grayscale, boost contrast, and sharpen before Tesseract OCR."""
+    try:
+        img = ImageOps.exif_transpose(image)
+        if img.mode != "L":
+            img = img.convert("L")
+        width, height = img.size
+        if width < 1400:
+            scale = 2 if width >= 700 else 3
+            img = img.resize((width * scale, height * scale), Image.Resampling.LANCZOS)
+        img = ImageOps.autocontrast(img, cutoff=1)
+        img = img.filter(ImageFilter.SHARPEN)
+        return img
+    except Exception:
+        return image
+
+
+def clean_extracted_text(raw_text):
+    """Normalize Unicode ligatures, whitespace, and stray OCR punctuation artifacts while keeping page markers."""
+    if not raw_text:
+        return ""
+    raw_text = unicodedata.normalize("NFKC", raw_text).replace("\u00a0", " ")
+    cleaned_lines = []
+    for line in raw_text.splitlines():
+        s = line.strip()
+        if not s:
+            cleaned_lines.append("")
+            continue
+        if s.startswith("--- [Page") and s.endswith("---"):
+            cleaned_lines.append(s)
+            continue
+        # Remove isolated stray vertical bars / weird OCR artifacts at line boundaries
+        s = re.sub(r'^[\|\[\]~`=_\\]+\s*', '', s)
+        s = re.sub(r'\s*[\|~`]+$', '', s)
+        s = re.sub(r'\s{2,}', ' ', s)
+        if len(s) == 1 and not s.isalnum():
+            continue
+        cleaned_lines.append(s)
+    return "\n".join(cleaned_lines).strip()
+
+
+def extract_with_gemini_vision(pil_image, page_label=None):
+    """Use Gemini Vision to accurately transcribe handwritten notes, diagrams, and formulas."""
+    active_client = client
+    if active_client is None:
+        current_key = os.getenv("GEMINI_API_KEY")
+        if current_key:
+            active_client = genai.Client(api_key=current_key)
+    if active_client is None:
+        return ""
+
+    prompt = (
+        "Transcribe ALL text, headings, bullet points, equations, and diagram labels from this study page accurately. "
+        "Fix obvious handwriting or spelling slips into proper academic English terms while keeping the original meaning. "
+        "Return clean plain text/markdown only without extra commentary."
+    )
+    try:
+        resp = active_client.models.generate_content(
+            model=resolve_model_name(),
+            contents=[prompt, pil_image],
+        )
+        text = (resp.text or "").strip() if resp else ""
+        if text and page_label:
+            return f"\n--- [{page_label}] ---\n{text}\n"
+        return text
+    except Exception as vis_err:
+        print(f"Gemini Vision transcription fallback ({vis_err}); using enhanced Tesseract OCR.")
+        return ""
+
+
 def extract_text_from_scanned_pdf(filepath):
-    """Convert PDF pages to images and run OCR on each page."""
+    """Convert PDF pages to images and run Gemini Vision / enhanced Tesseract OCR on each page."""
     ocr_text = ""
 
-    if not TESSERACT_PATH:
+    if not TESSERACT_PATH and not (client or os.getenv("GEMINI_API_KEY")):
         raise RuntimeError(
             "This PDF appears to be scanned, but Tesseract OCR is not installed. "
             "Install Tesseract or set TESSERACT_PATH to tesseract.exe."
@@ -635,7 +711,7 @@ def extract_text_from_scanned_pdf(filepath):
             r"C:\poppler\Library\bin."
         )
 
-    convert_kwargs = {"dpi": 130}
+    convert_kwargs = {"dpi": 240}
     if POPPLER_PATH and os.path.exists(POPPLER_PATH):
         convert_kwargs["poppler_path"] = POPPLER_PATH
 
@@ -646,7 +722,6 @@ def extract_text_from_scanned_pdf(filepath):
     except Exception:
         total_pages = 6
 
-    # Process up to 10 pages one-by-one to prevent container OOM (Out-of-Memory) crashes
     max_pages = min(total_pages, 10)
     for page_num in range(1, max_pages + 1):
         try:
@@ -657,56 +732,61 @@ def extract_text_from_scanned_pdf(filepath):
                 **convert_kwargs
             )
             for page_img in page_images:
-                page_text = pytesseract.image_to_string(page_img)
-                if page_text and page_text.strip():
-                    ocr_text += f"\n--- [Page {page_num}] ---\n" + page_text.strip() + "\n"
+                vision_text = extract_with_gemini_vision(page_img, page_label=f"Page {page_num}")
+                if vision_text:
+                    ocr_text += vision_text
+                elif TESSERACT_PATH:
+                    processed_img = preprocess_image_for_ocr(page_img)
+                    page_text = pytesseract.image_to_string(processed_img, config="--oem 3 --psm 6")
+                    if page_text and page_text.strip():
+                        ocr_text += f"\n--- [Page {page_num}] ---\n" + clean_extracted_text(page_text) + "\n"
                 del page_img
             del page_images
         except Exception as page_err:
             print(f"OCR warning on page {page_num}: {page_err}")
             break
 
-    return ocr_text
-
+    return clean_extracted_text(ocr_text)
 
 
 def extract_text_from_docx(filepath):
     """Extract text from a DOCX file."""
     text = ""
-
     try:
         doc = docx.Document(filepath)
         for para in doc.paragraphs:
             text += para.text + "\n"
     except Exception as e:
         print("DOCX extraction error:", e)
-
     return text
 
 
 def extract_text_from_txt(filepath):
     """Read text from a plain TXT file."""
     text = ""
-
     try:
         with open(filepath, "r", encoding="utf-8", errors="ignore") as f:
             text = f.read()
     except Exception as e:
         print("TXT extraction error:", e)
-
     return text
 
 
 def extract_text_from_image(filepath):
-    """Run OCR on an image file (PNG/JPG/JPEG)."""
+    """Run Gemini Vision first, then enhanced preprocessed Tesseract OCR on an image file (PNG/JPG/JPEG)."""
+    image = Image.open(filepath)
+    vision_text = extract_with_gemini_vision(image, page_label="Page 1")
+    if vision_text:
+        return clean_extracted_text(vision_text)
+
     if not TESSERACT_PATH:
         raise RuntimeError(
             "Tesseract OCR is not installed. Install Tesseract or set TESSERACT_PATH to tesseract.exe."
         )
 
-    image = Image.open(filepath)
-    text = pytesseract.image_to_string(image)
-    return text
+    processed = preprocess_image_for_ocr(image)
+    text = pytesseract.image_to_string(processed, config="--oem 3 --psm 6")
+    return clean_extracted_text(f"--- [Page 1] ---\n{text}")
 
 
 def extract_text(filepath, ext):
@@ -719,17 +799,14 @@ def extract_text(filepath, ext):
 
     if ext == "pdf":
         extracted_text = extract_text_from_pdf(filepath)
-
     elif ext == "docx":
         extracted_text = extract_text_from_docx(filepath)
-
     elif ext == "txt":
         extracted_text = extract_text_from_txt(filepath)
-
     elif ext in ("png", "jpg", "jpeg"):
         extracted_text = extract_text_from_image(filepath)
 
-    return extracted_text
+    return clean_extracted_text(extracted_text)
 
 
 def build_gemini_prompt(notes_text, mode="full", level="university"):
@@ -913,8 +990,44 @@ def _extract_candidate_terms(text, sentences):
     return unique_terms, pairs
 
 
+def enrich_topics_from_web(terms, max_topics=3):
+    """Analyze candidate terms and fetch verified A-to-Z academic summaries from Wikipedia."""
+    enriched = {}
+    headers = {"User-Agent": "NoteLenseAcademicStudio/1.0 (https://github.com/mayursingh24/NOTELENSE-AI)"}
+
+    for raw_term in (terms or [])[:max_topics]:
+        term = re.sub(r'[^A-Za-z0-9\s\-+]', ' ', str(raw_term)).strip()
+        if len(term) < 3 or term.lower() in ("primary concept", "core principle", "process flow", "section 1 topic"):
+            continue
+        try:
+            search_url = f"https://en.wikipedia.org/w/api.php?action=opensearch&search={quote(term)}&limit=1&namespace=0&format=json"
+            req = Request(search_url, headers=headers)
+            with urlopen(req, timeout=2.5) as resp:
+                search_data = json.loads(resp.read().decode("utf-8", errors="ignore"))
+            if isinstance(search_data, list) and len(search_data) >= 2 and search_data[1]:
+                canonical_title = search_data[1][0]
+            else:
+                canonical_title = term
+
+            summary_url = f"https://en.wikipedia.org/api/rest_v1/page/summary/{quote(canonical_title.replace(' ', '_'))}"
+            req2 = Request(summary_url, headers=headers)
+            with urlopen(req2, timeout=2.5) as resp2:
+                summary_data = json.loads(resp2.read().decode("utf-8", errors="ignore"))
+            extract = (summary_data.get("extract") or "").strip()
+            if extract and len(extract) > 40:
+                enriched[raw_term] = {
+                    "title": canonical_title,
+                    "summary": extract,
+                    "url": summary_data.get("content_urls", {}).get("desktop", {}).get("page", ""),
+                }
+        except Exception:
+            continue
+
+    return enriched
+
+
 def build_local_study_material(notes_text, mode="full", level="university"):
-    """Generate a structured study guide locally from the actual uploaded notes when Gemini is unavailable."""
+    """Analyze notes, enrich with web knowledge, and generate an A-to-Z structured study guide."""
     text = (notes_text or "").strip()
     if not text:
         return "## Summary\nNo readable text was found in the uploaded document."
@@ -925,147 +1038,184 @@ def build_local_study_material(notes_text, mode="full", level="university"):
         if len(s.strip()) > 15 and not s.strip().startswith("--- [Page")
     ]
     terms, pairs = _extract_candidate_terms(text, clean_sentences)
-
-    summary_excerpt = ". ".join(clean_sentences[:3]) if clean_sentences else text[:350].rstrip()
-    key_points = [f"- {s}." for s in clean_sentences[:6]] if clean_sentences else ["- Review the source notes directly."]
+    web_facts = enrich_topics_from_web(terms, max_topics=3)
 
     t1, t2, t3 = terms[0], terms[1], terms[2]
-    d1 = pairs[0][1] if len(pairs) > 0 else (clean_sentences[0] + "." if clean_sentences else f"Core subject introduced as {t1} in the notes.")
-    d2 = pairs[1][1] if len(pairs) > 1 else (clean_sentences[1] + "." if len(clean_sentences) > 1 else f"Supporting mechanism related to {t2}.")
-    d3 = pairs[2][1] if len(pairs) > 2 else (clean_sentences[2] + "." if len(clean_sentences) > 2 else f"Operational component covered under {t3}.")
+    w1 = web_facts.get(t1)
+    w2 = web_facts.get(t2)
+    w3 = web_facts.get(t3)
+
+    name1 = w1["title"] if w1 else t1
+    name2 = w2["title"] if w2 else t2
+    name3 = w3["title"] if w3 else t3
+
+    d1 = w1["summary"] if w1 else (pairs[0][1] if len(pairs) > 0 else (clean_sentences[0] + "." if clean_sentences else f"{name1} as introduced in the notes."))
+    d2 = w2["summary"] if w2 else (pairs[1][1] if len(pairs) > 1 else (clean_sentences[1] + "." if len(clean_sentences) > 1 else f"{name2} as explained in the notes."))
+    d3 = w3["summary"] if w3 else (pairs[2][1] if len(pairs) > 2 else (clean_sentences[2] + "." if len(clean_sentences) > 2 else f"{name3} as covered in the document."))
+
+    summary_parts = []
+    if clean_sentences:
+        summary_parts.append(". ".join(clean_sentences[:3]) + ".")
+    if w1:
+        summary_parts.append(f"**{name1}:** {w1['summary']}")
+    if w2:
+        summary_parts.append(f"**{name2}:** {w2['summary']}")
+    summary_body = "\n\n".join(summary_parts) if summary_parts else text[:400]
+
+    key_points = [f"- {s}." for s in clean_sentences[:6]] if clean_sentences else []
+    if w1:
+        key_points.append(f"- **{name1}:** {w1['summary'].split('.')[0]}.")
+    if w2:
+        key_points.append(f"- **{name2}:** {w2['summary'].split('.')[0]}.")
+    if not key_points:
+        key_points = ["- Review the core definitions and mechanisms in the uploaded document."]
 
     if mode == "aktu":
-        return f"""## AKTU Semester Examination Guide (Local Extraction)
+        return f"""## AKTU Semester Examination Guide
 
 ### Section A: 2-Mark Compulsory Questions (Direct Definitions & Concepts)
-1. **Define {t1}.**
-   - **Answer:** {d1} [Page 1]
-2. **Explain the role of {t2} concisely.**
-   - **Answer:** {d2} [Page 1]
-3. **What is {t3}?**
-   - **Answer:** {d3}
+1. **Define {name1}.**
+   - **Answer:** {d1.split('.')[0]}. [Page 1]
+2. **State the core principle of {name2}.**
+   - **Answer:** {d2.split('.')[0]}. [Page 1]
+3. **Briefly explain {name3}.**
+   - **Answer:** {d3.split('.')[0]}.
 
-### Section B: 7-Mark Conceptual Questions (Structured Answers)
-1. **Explain {t1} and its core properties with a structured block diagram.**
-   - **Definition:** {d1}
-   - **Key Notes Extracted:**
+### Section B: 7-Mark Conceptual Questions (Detailed Answers & Block Diagram)
+1. **Explain {name1} in detail, including its mechanism, key characteristics, and architectural flow.**
+   - **Answer:** {d1}
+   - **Key Characteristics:**
 {chr(10).join("     " + kp for kp in key_points[:3])}
    - **Block Diagram:**
-     `[Input Notes] --> [{t1}] --> [{t2}] --> [Verified Output]`
+     `[Input / Initial State] --> [{name1} Process] --> [{name2} Interaction] --> [Resulting Output]`
 
-### Section C: 10-Mark Comprehensive Questions
-1. **Describe the complete working relationship between {t1}, {t2}, and {t3}.**
-   - **Foundation:** {d1}
-   - **Supporting Detail:** {d2}
-   - **Extended Mechanism:** {d3}
+### Section C: 10-Mark Comprehensive Questions (A-to-Z Analysis)
+1. **Provide a complete A-to-Z technical explanation of {name1} and its relationship with {name2} and {name3}.**
+   - **Theoretical Foundation:** {d1}
+   - **Supporting Mechanism ({name2}):** {d2}
+   - **Extended Application ({name3}):** {d3}
 
 ### Predicted Exam Topics
-- **[High Emphasis]**: {t1} — directly referenced at the start of the uploaded notes.
-- **[Core Definition]**: {t2} — key supporting concept identified in your document.
-- **[Conceptual Focus]**: {t3} — recommended for structured block-diagram revision.
+- **[High Emphasis]**: {name1} — primary subject analyzed from your notes.
+- **[Core Definition]**: {name2} — essential supporting concept.
+- **[Conceptual Focus]**: {name3} — recommended for diagram-based 7-mark and 10-mark answers.
 """
 
-    s_a1 = d1
-    s_a2 = d2
-    mcq_correct_1 = d1[:110].rstrip(".")
-    mcq_correct_2 = d2[:110].rstrip(".")
+    s_a1 = d1.split(".")[0].strip() + "."
+    s_a2 = d2.split(".")[0].strip() + "."
+    s_a3 = d3.split(".")[0].strip() + "."
 
     return f"""## Summary
-{summary_excerpt} [Page 1]
+{summary_body} [Page 1]
 
 ## Important Key Points
 {chr(10).join(key_points)}
 
 ## Short Notes
-- **{t1}:** {d1}
-- **{t2}:** {d2}
-- **{t3}:** {d3}
+- **{name1}:** {s_a1}
+- **{name2}:** {s_a2}
+- **{name3}:** {s_a3}
 
 ## Detailed Explanation
-{(" ".join(s + "." for s in clean_sentences[:5])) if clean_sentences else text[:600]}
+### 1. {name1}
+{d1}
+
+### 2. {name2}
+{d2}
+
+### 3. {name3}
+{d3}
 
 ## AKTU Exam Mode Questions
 ### Section A (2-Mark Direct Answers)
-1. **What is {t1}?**  
+1. **Define {name1}.**  
    **Answer:** {s_a1} [Page 1]
-2. **State the significance of {t2}.**  
+2. **Explain {name2} concisely.**  
    **Answer:** {s_a2} [Page 1]
+3. **What is {name3}?**  
+   **Answer:** {s_a3}
 
 ### Section B (7-Mark Conceptual Questions)
-1. **Explain the working principles and key elements of {t1}.**  
-   **Answer:** Combine the core definition ({s_a1}) with step-by-step properties and a labeled block diagram of {t2}.
+1. **Explain the working principle, key properties, and structure of {name1}.**  
+   **Answer:** {d1} Draw a clear block diagram showing inputs, governing laws or steps, and outputs.
 
 ### Section C (10-Mark Comprehensive Answers)
-1. **Provide a complete walkthrough of {t1}, {t2}, and {t3} from the notes.**  
-   **Answer:** Cover foundational definitions, flow diagram between components, and practical use cases highlighted across the pages.
+1. **Discuss {name1}, {name2}, and {name3} from A to Z with definitions, working mechanisms, and practical applications.**  
+   **Answer:** Begin with the formal definition of {name1} ({s_a1}), connect it to {name2} ({d2}), and conclude with {name3} ({d3}) and a labeled block diagram.
 
 ### Predicted Exam Topics
-- **[High Emphasis]**: {t1} and core definitions from Page 1
-- **[Core Concept]**: Relationship between {t2} and {t3}
+- **[High Emphasis]**: {name1} — primary concept in your notes
+- **[Core Concept]**: {name2} and {name3}
 
 ## MCQs with Answers
-1. **Based on the notes, what does {t1} describe?**  
-   - A) {mcq_correct_1}  
-   - B) Unrelated manual formatting outside the syllabus  
-   - C) Physical printer calibration steps  
-   - D) None of the concepts in this unit  
+1. **Which description accurately defines {name1}?**  
+   - A) {s_a1[:120]}  
+   - B) It is strictly an unrelated administrative rule outside science and engineering  
+   - C) It occurs only when all physical and logical interactions cease permanently  
+   - D) It refers exclusively to blank formatting headers in text editors  
    **Correct Option: A**  
-   **Explanation:** As stated in the uploaded notes: {s_a1}
+   **Explanation:** {d1}
 
-2. **Which statement accurately reflects {t2} in the document?**  
-   - A) It has no effect on {t1}  
-   - B) {mcq_correct_2}  
-   - C) It applies strictly to blank documents  
-   - D) All other terms are excluded  
+2. **What is true regarding {name2}?**  
+   - A) It plays no role in {name1}  
+   - B) {s_a2[:120]}  
+   - C) It can never be observed or measured in practice  
+   - D) It is identical to an empty null placeholder  
    **Correct Option: B**  
-   **Explanation:** Directly verified from the notes context: {s_a2}
+   **Explanation:** {d2}
+
+3. **How does {name3} relate to the study unit?**  
+   - A) {s_a3[:120]}  
+   - B) It has zero connection to the concepts in this document  
+   - C) It applies only to manual paper margins  
+   - D) None of the concepts above  
+   **Correct Option: A**  
+   **Explanation:** {d3}
 
 ## Viva Questions
-1. **How would you briefly define {t1}?**  
+1. **Explain {name1} concisely to an examiner.**  
    **Answer:** {s_a1}
-2. **Why is {t2} important in this topic?**  
+2. **How does {name2} work in practice?**  
    **Answer:** {s_a2}
 
 ## Flashcards
-### Card 1: {t1}
-**Definition:** {s_a1}  
-**Exam Importance:** Core definition for 2-mark questions and viva recall.
+### Card 1: {name1}
+**Definition:** {d1}  
+**Exam Importance:** Core definition and foundation for 2-mark and 7-mark answers.
 
-### Card 2: {t2}
-**Definition:** {s_a2}  
-**Exam Importance:** Key supporting principle for structured answers.
+### Card 2: {name2}
+**Definition:** {d2}  
+**Exam Importance:** Essential supporting concept for conceptual questions and viva defense.
 
-### Card 3: {t3}
+### Card 3: {name3}
 **Definition:** {d3}  
-**Exam Importance:** Essential term in the uploaded unit notes.
+**Exam Importance:** Key unit topic referenced in your notes.
 
 ## Quick Revision Sheet
-- **{t1}:** {s_a1}
-- **{t2}:** {s_a2}
-- **Revision Strategy:** Write the core definition first, sketch a neat block diagram, and verify page references.
+- **{name1}:** {s_a1}
+- **{name2}:** {s_a2}
+- **{name3}:** {s_a3}
 
 ## Study Plan
-- **Day 1:** Read the Summary, Important Key Points, and Flashcards.
-- **Day 3:** Practice Section A and Section B written answers without notes.
-- **Day 7:** Complete the timed MCQ self-test and review any missed topics.
+- **Day 1:** Read the Summary, Detailed Explanation, and Flashcards.
+- **Day 3:** Practice writing Section A, B, and C answers with block diagrams.
+- **Day 7:** Complete the timed MCQ quiz and review flagged topics.
 
 ## Important Definitions
-- **{t1}:** {s_a1} [Page 1]
-- **{t2}:** {s_a2}
+- **{name1}:** {s_a1} [Page 1]
+- **{name2}:** {s_a2}
 
 ## Formulas / Concepts
-- Core relationship: {t1} connects directly to {t2} as covered in the notes.
+- Core framework connecting **{name1}**, **{name2}**, and **{name3}** as analyzed from your notes and verified references.
 
 ## Frequently Asked Questions
-- **Q: Which concepts should I revise first from this document?**  
-  **A:** Begin with {t1} and {t2}, then practice sketching the structured explanation.
+- **Q: How should I structure a full-mark answer on {name1}?**  
+  **A:** Start with the direct definition ({s_a1}), add the block diagram, and walk through the detailed explanation step by step.
 """
 
 
 def generate_interactive_study_data(extracted_text, result_markdown, filename="notes"):
     """Parses Gemini or local markdown output into real structured JSON for Flashcards, Quiz, Exam Mode, and Voice Tutor."""
-    import re
-
     page_matches = re.findall(r'\[Page\s+(\d+)\]', extracted_text or "")
     unique_pages = sorted(list(set(int(p) for p in page_matches))) if page_matches else [1]
     total_pages = max(unique_pages) if unique_pages else 1
@@ -1076,8 +1226,8 @@ def generate_interactive_study_data(extracted_text, result_markdown, filename="n
         if len(s.strip()) > 15 and not s.strip().startswith("--- [Page")
     ]
     terms, pairs = _extract_candidate_terms(extracted_text, clean_sentences)
+    web_facts = enrich_topics_from_web(terms, max_topics=3)
 
-    # Extract chapters / headings
     chapters = []
     for line in (result_markdown or "").split("\n"):
         if line.startswith("## ") or line.startswith("### "):
@@ -1085,9 +1235,9 @@ def generate_interactive_study_data(extracted_text, result_markdown, filename="n
             if len(cleaned_title) > 3 and cleaned_title not in chapters:
                 chapters.append(cleaned_title)
     if not chapters:
-        chapters = [t for t in terms[:4]]
+        chapters = [web_facts[t]["title"] if t in web_facts else t for t in terms[:4]]
 
-    # 1. Parse real flashcards from markdown (Card X blocks, falling back to extracted term/sentence pairs)
+    # 1. Flashcards
     flashcards = []
     card_blocks = re.findall(
         r'### Card \d+:\s*(.+?)\n\*\*Definition:\*\*\s*(.+?)(?=\n###|\n##|\Z)',
@@ -1109,23 +1259,25 @@ def generate_interactive_study_data(extracted_text, result_markdown, filename="n
 
     if len(flashcards) < 4:
         existing_terms = {c["term"].lower() for c in flashcards}
-        for term, defn in pairs:
-            if term.lower() in existing_terms:
+        for t in terms:
+            title = web_facts[t]["title"] if t in web_facts else t
+            if title.lower() in existing_terms:
                 continue
+            defn = web_facts[t]["summary"] if t in web_facts else next((p[1] for p in pairs if p[0] == t), f"Concept covered in {filename}.")
             flashcards.append({
                 "id": card_id,
-                "term": term,
+                "term": title,
                 "definition": defn,
                 "topic": chapters[0] if chapters else "Notes Review",
                 "page": unique_pages[min(card_id - 1, len(unique_pages) - 1)],
-                "difficulty": "Extracted Term",
+                "difficulty": "Verified Concept",
             })
-            existing_terms.add(term.lower())
+            existing_terms.add(title.lower())
             card_id += 1
             if len(flashcards) >= 6:
                 break
 
-    # 2. Parse real MCQs generated under "## MCQs with Answers" in result_markdown
+    # 2. Quiz MCQs
     quiz = []
     mcq_section_match = re.search(
         r'##\s*(?:\d+\.\s*)?\**MCQs with Answers\**(.*?)(?=\n##\s|\Z)',
@@ -1152,39 +1304,39 @@ def generate_interactive_study_data(extracted_text, result_markdown, filename="n
             expl_match = re.search(r'Explanation:\*?\*?\s*(.+)', rest, re.IGNORECASE)
 
             if opt_matches:
-                options = [f"{letter}) {opt.strip()}" for letter, opt in opt_matches[:4]]
+                options = [f"{letter.upper()}) {opt.strip()}" for letter, opt in opt_matches[:4]]
                 quiz.append({
                     "id": q_idx,
                     "question": q_text,
                     "options": options,
                     "answer": ans_match.group(1).upper() if ans_match else "A",
                     "explanation": expl_match.group(1).strip() if expl_match else f"Verified from {filename}.",
-                    "topic": terms[min(q_idx - 1, len(terms) - 1)],
+                    "topic": web_facts[terms[min(q_idx - 1, len(terms) - 1)]]["title"] if terms[min(q_idx - 1, len(terms) - 1)] in web_facts else terms[min(q_idx - 1, len(terms) - 1)],
                 })
                 q_idx += 1
 
-    # Derive real note-grounded quiz items if markdown MCQ parsing yielded fewer than 2 items
     if len(quiz) < 2:
         for idx in range(min(3, len(terms))):
-            term = terms[idx]
-            fact = pairs[idx][1] if idx < len(pairs) else (
-                clean_sentences[idx] + "." if idx < len(clean_sentences) else f"{term} as defined in {filename}."
-            )
+            raw_t = terms[idx]
+            w = web_facts.get(raw_t)
+            title = w["title"] if w else raw_t
+            fact = w["summary"] if w else (pairs[idx][1] if idx < len(pairs) else f"{title} as covered in {filename}.")
+            short_fact = fact.split(".")[0].strip() + "."
             quiz.append({
                 "id": len(quiz) + 1,
-                "question": f"According to your notes, what is accurate regarding {term}?",
+                "question": f"Which statement best explains {title}?",
                 "options": [
-                    f"A) {fact[:100]}",
-                    f"B) {term} is explicitly omitted from the syllabus document",
-                    "C) It relates exclusively to external archival indexes",
-                    "D) None of the statements in the uploaded notes apply",
+                    f"A) {short_fact[:120]}",
+                    f"B) {title} operates without any physical, logical, or mathematical rules",
+                    f"C) {title} contradicts every fundamental principle in this subject",
+                    "D) None of the statements above",
                 ],
                 "answer": "A",
                 "explanation": fact,
-                "topic": term,
+                "topic": title,
             })
 
-    # 3. Parse real Section A / B / C Exam Mode answers from result_markdown
+    # 3. Section A / B / C Exam Mode
     sec_a_list = []
     sec_a_block = re.search(
         r'###\s*Section A.*?\n(.*?)(?=\n###\s*Section B|\n##\s|\Z)',
@@ -1202,8 +1354,10 @@ def generate_interactive_study_data(extracted_text, result_markdown, filename="n
 
     if not sec_a_list:
         for idx in range(min(3, len(terms))):
-            fact = pairs[idx][1] if idx < len(pairs) else f"Core topic covered under {terms[idx]} in {filename}."
-            sec_a_list.append({"q": f"Define {terms[idx]}.", "a": f"{fact} [Page 1]"})
+            w = web_facts.get(terms[idx])
+            title = w["title"] if w else terms[idx]
+            fact = w["summary"].split(".")[0] + "." if w else (pairs[idx][1] if idx < len(pairs) else f"Core concept under {title}.")
+            sec_a_list.append({"q": f"Define {title}.", "a": f"{fact} [Page 1]"})
 
     sec_b_list = []
     sec_b_block = re.search(
@@ -1217,16 +1371,24 @@ def generate_interactive_study_data(extracted_text, result_markdown, filename="n
             m = re.match(r'^\d+\.\s+\**(.+?)\**\s*\n(.*)', chunk.strip(), re.DOTALL)
             if m:
                 q_title = m.group(1).strip().strip("*")
-                bullets = [line.strip().lstrip("-* ").strip() for line in m.group(2).split("\n") if line.strip()]
+                body = m.group(2).strip()
+                bullets = [line.strip().lstrip("-* ").strip() for line in body.split("\n") if line.strip()]
+                w0 = web_facts.get(terms[0])
                 sec_b_list.append({
                     "q": q_title,
-                    "points": bullets[:5] if bullets else [pairs[0][1] if pairs else "Structured explanation with diagram"],
+                    "answer": w0["summary"] if w0 else " ".join(bullets[:2]),
+                    "points": bullets[:5] if bullets else ["Structured explanation with block diagram"],
+                    "diagram": f"[Input] --> [{w0['title'] if w0 else terms[0]}] --> [Output]",
                 })
 
     if not sec_b_list:
+        w0 = web_facts.get(terms[0])
+        title0 = w0["title"] if w0 else terms[0]
         sec_b_list.append({
-            "q": f"Explain {terms[0]} and its key mechanisms from the uploaded notes.",
-            "points": [s + "." for s in clean_sentences[:4]] if clean_sentences else [f"Core definition of {terms[0]}", "Structural block diagram", "Key example"],
+            "q": f"Explain {title0} and its core working mechanism with a block diagram.",
+            "answer": w0["summary"] if w0 else " ".join(clean_sentences[:3]),
+            "points": [s + "." for s in clean_sentences[:4]] if clean_sentences else [f"Core definition of {title0}", "Mechanism and properties", "Practical application"],
+            "diagram": f"[Input] --> [{title0}] --> [Verified Output]",
         })
 
     sec_c_list = []
@@ -1241,24 +1403,35 @@ def generate_interactive_study_data(extracted_text, result_markdown, filename="n
             m = re.match(r'^\d+\.\s+\**(.+?)\**\s*\n(.*)', chunk.strip(), re.DOTALL)
             if m:
                 q_title = m.group(1).strip().strip("*")
-                bullets = [line.strip().lstrip("-* ").strip() for line in m.group(2).split("\n") if line.strip()]
+                body = m.group(2).strip()
+                bullets = [line.strip().lstrip("-* ").strip() for line in body.split("\n") if line.strip()]
+                w0 = web_facts.get(terms[0])
+                w1 = web_facts.get(terms[1])
+                full_ans = " ".join(x for x in [w0["summary"] if w0 else "", w1["summary"] if w1 else ""] if x) or " ".join(bullets)
                 sec_c_list.append({
                     "q": q_title,
-                    "points": bullets[:5] if bullets else ["Theoretical basis", "System architecture diagram", "Detailed mechanism"],
+                    "answer": full_ans,
+                    "points": bullets[:6] if bullets else ["Theoretical foundations", "Step-by-step working", "Applications and limitations"],
+                    "diagram": f"[Stage 1: {terms[0]}] --> [Stage 2: {terms[1]}] --> [Final State]",
                 })
 
     if not sec_c_list:
+        w0 = web_facts.get(terms[0])
+        w1 = web_facts.get(terms[1])
         sec_c_list.append({
-            "q": f"Discuss {terms[0]} and {terms[1]} in detail based on the unit notes.",
-            "points": [s + "." for s in clean_sentences[:4]] if clean_sentences else ["Foundational concepts", "Component interaction diagram", "Worked example"],
+            "q": f"Provide an A-to-Z explanation of {w0['title'] if w0 else terms[0]} and {w1['title'] if w1 else terms[1]}.",
+            "answer": " ".join(x for x in [w0["summary"] if w0 else "", w1["summary"] if w1 else ""] if x) or " ".join(clean_sentences[:4]),
+            "points": [s + "." for s in clean_sentences[:4]] if clean_sentences else ["Foundational theory", "Working flow", "Applications"],
+            "diagram": f"[{terms[0]}] --> [{terms[1]}] --> [Output]",
         })
 
     predicted_topics = []
     for idx, t in enumerate(terms[:3]):
+        title = web_facts[t]["title"] if t in web_facts else t
         predicted_topics.append({
-            "topic": t,
+            "topic": title,
             "probability": "High Emphasis" if idx == 0 else "Core Topic",
-            "frequency": f"Sourced directly from {filename}",
+            "frequency": f"Analyzed from {filename}" + (" & verified web reference" if t in web_facts else ""),
         })
 
     aktu_data = {
@@ -1269,10 +1442,10 @@ def generate_interactive_study_data(extracted_text, result_markdown, filename="n
     }
 
     top_term = flashcards[0]["term"] if flashcards else terms[0]
-    summary_line = clean_sentences[0] if clean_sentences else f"{top_term} covered in {filename}"
+    summary_line = (web_facts[terms[0]]["summary"].split(".")[0] if terms[0] in web_facts else (clean_sentences[0] if clean_sentences else f"{top_term} covered in {filename}"))
     voice_script = {
-        "english": f"Here is a voice summary of {top_term} from {filename}. {summary_line}. For semester answers, state the direct definition first, include a labeled diagram, and verify supporting details on the cited pages.",
-        "hinglish": f"Sunho dhyan se. Aaj hum {filename} mein se {top_term} samajh rahe hain. {summary_line}. Exam mein sabse pehle direct definition likhna, phir ek saaf diagram banana, aur page references zaroor check kar lena.",
+        "english": f"Here is a voice summary of {top_term} from {filename}. {summary_line}. For semester answers, state the direct definition first, include a labeled diagram, and review the full explanation in the summary tab.",
+        "hinglish": f"Sunho dhyan se. Aaj hum {filename} mein se {top_term} samajh rahe hain. {summary_line}. Exam mein sabse pehle direct definition likhna, phir ek saaf block diagram banana, aur poora detailed explanation zaroor revise karna.",
     }
 
     return {
@@ -1285,6 +1458,172 @@ def generate_interactive_study_data(extracted_text, result_markdown, filename="n
         "voice_script": voice_script,
         "citations": [f"Page {p}" for p in unique_pages],
     }
+
+
+def generate_structured_study_kit_with_gemini(active_client, active_model, notes_text, result_markdown, filename="notes", level="university"):
+    """Use Gemini Structured JSON Output to build detailed A-to-Z Exam Mode, Quiz, Flashcards, and Voice Scripts."""
+    schema = {
+        "type": "OBJECT",
+        "properties": {
+            "flashcards": {
+                "type": "ARRAY",
+                "items": {
+                    "type": "OBJECT",
+                    "properties": {
+                        "term": {"type": "STRING"},
+                        "definition": {"type": "STRING"},
+                        "topic": {"type": "STRING"},
+                        "page": {"type": "INTEGER"},
+                    },
+                    "required": ["term", "definition", "topic", "page"],
+                },
+            },
+            "quiz": {
+                "type": "ARRAY",
+                "items": {
+                    "type": "OBJECT",
+                    "properties": {
+                        "question": {"type": "STRING"},
+                        "options": {"type": "ARRAY", "items": {"type": "STRING"}},
+                        "answer": {"type": "STRING"},
+                        "explanation": {"type": "STRING"},
+                        "topic": {"type": "STRING"},
+                    },
+                    "required": ["question", "options", "answer", "explanation", "topic"],
+                },
+            },
+            "section_a_2m": {
+                "type": "ARRAY",
+                "items": {
+                    "type": "OBJECT",
+                    "properties": {
+                        "q": {"type": "STRING"},
+                        "a": {"type": "STRING"},
+                    },
+                    "required": ["q", "a"],
+                },
+            },
+            "section_b_7m": {
+                "type": "ARRAY",
+                "items": {
+                    "type": "OBJECT",
+                    "properties": {
+                        "q": {"type": "STRING"},
+                        "answer": {"type": "STRING"},
+                        "points": {"type": "ARRAY", "items": {"type": "STRING"}},
+                        "diagram": {"type": "STRING"},
+                    },
+                    "required": ["q", "answer", "points", "diagram"],
+                },
+            },
+            "section_c_10m": {
+                "type": "ARRAY",
+                "items": {
+                    "type": "OBJECT",
+                    "properties": {
+                        "q": {"type": "STRING"},
+                        "answer": {"type": "STRING"},
+                        "points": {"type": "ARRAY", "items": {"type": "STRING"}},
+                        "diagram": {"type": "STRING"},
+                    },
+                    "required": ["q", "answer", "points", "diagram"],
+                },
+            },
+            "predicted_topics": {
+                "type": "ARRAY",
+                "items": {
+                    "type": "OBJECT",
+                    "properties": {
+                        "topic": {"type": "STRING"},
+                        "priority": {"type": "STRING"},
+                        "reason": {"type": "STRING"},
+                    },
+                    "required": ["topic", "priority", "reason"],
+                },
+            },
+            "voice_english": {"type": "STRING"},
+            "voice_hinglish": {"type": "STRING"},
+        },
+        "required": [
+            "flashcards", "quiz", "section_a_2m", "section_b_7m",
+            "section_c_10m", "predicted_topics", "voice_english", "voice_hinglish",
+        ],
+    }
+
+    prompt = f"""Analyze the uploaded study notes ({filename}, target level: {level}) and the synthesized study guide below.
+Produce a complete, accurate, A-to-Z structured study kit:
+- flashcards: 6 detailed active-recall cards covering all key concepts and formulas.
+- quiz: 5 realistic exam MCQs with 4 plausible options prefixed "A) ", "B) ", "C) ", "D) ", single uppercase answer letter ("A"-"D"), and a clear 2-sentence explanation.
+- section_a_2m: 4 direct 2-mark exam questions with crisp, accurate answers and formulas.
+- section_b_7m: 3 detailed 7-mark conceptual questions, each with a complete paragraph answer, 4-5 structured points, and a clean ASCII block diagram.
+- section_c_10m: 2 comprehensive 10-mark answers covering theory, step-by-step working, applications, and ASCII diagram.
+- predicted_topics: 3 core topics emphasized in these notes (use qualitative priority like "High Emphasis" or "Core Concept", no fabricated percentages).
+- voice_english & voice_hinglish: 90-word natural spoken revision scripts without markdown symbols.
+
+NOTES:
+{notes_text[:8000]}
+
+GUIDE CONTEXT:
+{result_markdown[:6000]}
+"""
+    try:
+        resp = active_client.models.generate_content(
+            model=active_model,
+            contents=prompt,
+            config=types.GenerateContentConfig(
+                response_mime_type="application/json",
+                response_json_schema=schema,
+            ),
+        )
+        parsed = json.loads(resp.text)
+        base = generate_interactive_study_data(notes_text, result_markdown, filename)
+
+        if parsed.get("flashcards"):
+            base["flashcards"] = [
+                {
+                    "id": i + 1,
+                    "term": c["term"],
+                    "definition": c["definition"],
+                    "topic": c.get("topic", "Study Deck"),
+                    "page": c.get("page", 1),
+                    "difficulty": "Key Concept",
+                }
+                for i, c in enumerate(parsed["flashcards"])
+            ]
+        if parsed.get("quiz"):
+            base["quiz"] = [
+                {
+                    "id": i + 1,
+                    "question": q["question"],
+                    "options": q["options"][:4],
+                    "answer": q["answer"].strip().upper()[:1],
+                    "explanation": q["explanation"],
+                    "topic": q.get("topic", "Syllabus"),
+                }
+                for i, q in enumerate(parsed["quiz"])
+            ]
+        base["aktu"] = {
+            "section_a_2m": parsed.get("section_a_2m") or base["aktu"]["section_a_2m"],
+            "section_b_7m": parsed.get("section_b_7m") or base["aktu"]["section_b_7m"],
+            "section_c_10m": parsed.get("section_c_10m") or base["aktu"]["section_c_10m"],
+            "predicted_topics": [
+                {
+                    "topic": p["topic"],
+                    "probability": p["priority"],
+                    "frequency": p["reason"],
+                }
+                for p in parsed.get("predicted_topics", [])
+            ] or base["aktu"]["predicted_topics"],
+        }
+        if parsed.get("voice_english") and parsed.get("voice_hinglish"):
+            base["voice_script"] = {
+                "english": parsed["voice_english"],
+                "hinglish": parsed["voice_hinglish"],
+            }
+        return base
+    except Exception as json_err:
+        print(f"Structured JSON kit fallback ({json_err}); using markdown + web-enriched parser.")
+        return generate_interactive_study_data(notes_text, result_markdown, filename)
 
 
 def format_gemini_error(error):
@@ -1552,18 +1891,27 @@ def analyze():
         prompt = build_gemini_prompt(combined_extracted_text, mode=mode, level=level)
         active_model = resolve_model_name()
 
+        response = None
         try:
-            print(f"Generating content with model: {active_model} (mode: {mode}, level: {level})")
+            print(f"Generating web-grounded content with model: {active_model} (mode: {mode}, level: {level})")
             response = active_client.models.generate_content(
                 model=active_model,
                 contents=prompt,
+                config=types.GenerateContentConfig(tools=[{"google_search": {}}]),
             )
-        except Exception as primary_err:
-            print(f"Model {active_model} error: {primary_err}. Trying backup gemini-3.1-flash-lite...")
-            response = active_client.models.generate_content(
-                model="gemini-3.1-flash-lite",
-                contents=prompt,
-            )
+        except Exception as grounded_err:
+            print(f"Web-grounded call fallback ({grounded_err}). Trying direct generation on {active_model}...")
+            try:
+                response = active_client.models.generate_content(
+                    model=active_model,
+                    contents=prompt,
+                )
+            except Exception as primary_err:
+                print(f"Model {active_model} error: {primary_err}. Trying backup gemini-3.1-flash-lite...")
+                response = active_client.models.generate_content(
+                    model="gemini-3.1-flash-lite",
+                    contents=prompt,
+                )
 
         result_text = response.text if response else ""
         if not result_text or not result_text.strip():
@@ -1571,8 +1919,10 @@ def analyze():
 
         save_analysis_history(primary_filename, primary_ext, combined_extracted_text, result_text)
 
-        # Build structured interactive study kit
-        study_kit = generate_interactive_study_data(combined_extracted_text, result_text, primary_filename)
+        # Build structured interactive study kit via Gemini JSON schema (with markdown/web fallback)
+        study_kit = generate_structured_study_kit_with_gemini(
+            active_client, active_model, combined_extracted_text, result_text, primary_filename, level
+        )
 
         return jsonify({
             "result": result_text,

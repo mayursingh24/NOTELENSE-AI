@@ -804,12 +804,17 @@ header {
   background-color: var(--bg-canvas);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
-  padding: 10px 12px;
+  padding: 12px 14px;
   font-family: var(--font-mono);
   font-size: 12px;
+  line-height: 1.5;
   color: var(--text-primary);
   overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  width: 100%;
   max-width: 100%;
+  margin-top: 12px;
 }
 
 /* Interactive 3D Flashcard Preview (Flat, Matte Ink, No Neon Beams) */
@@ -2492,12 +2497,28 @@ footer {
 
 .aktu-card-ans {
   font-size: 14px;
-  color: var(--text-secondary);
-  line-height: 1.6;
+  color: var(--text-primary);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  max-width: 100%;
+}
+
+.aktu-answer-para {
+  margin: 0 0 10px 0;
+  color: var(--text-primary);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .aktu-points-list {
   margin: 8px 0 0 18px;
+  color: var(--text-secondary);
+}
+
+.aktu-points-list li {
+  margin-bottom: 4px;
 }
 
 .prediction-badge {
@@ -2731,7 +2752,12 @@ footer {
   border: 1px solid var(--border-subtle);
   background-color: var(--bg-surface);
   font-size: 14px;
+  line-height: 1.5;
   color: var(--text-primary);
+  width: 100%;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .quiz-option-btn:hover:not(:disabled) {
@@ -2759,7 +2785,10 @@ footer {
   border-left: 3px solid var(--accent-primary);
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
   font-size: 13px;
-  color: var(--text-secondary);
+  line-height: 1.6;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .weak-topics-tray {

@@ -513,10 +513,14 @@ document.addEventListener("DOMContentLoaded", function () {
                         <span class="prediction-badge">7 Marks</span>
                     </div>
                     <div class="aktu-card-ans">
-                        <strong>Answer structure:</strong>
-                        <ul class="aktu-points-list">
-                            ${(item.points || []).map(p => `<li>${escapeHtml(p)}</li>`).join("")}
-                        </ul>
+                        ${item.answer ? `<p class="aktu-answer-para">${escapeHtml(item.answer).replace(/\n/g, "<br>")}</p>` : ""}
+                        ${(item.points && item.points.length) ? `
+                            <strong>Key Points &amp; Structure:</strong>
+                            <ul class="aktu-points-list">
+                                ${item.points.map(p => `<li>${escapeHtml(p)}</li>`).join("")}
+                            </ul>
+                        ` : ""}
+                        ${item.diagram ? `<pre class="preview-diagram">${escapeHtml(item.diagram)}</pre>` : ""}
                     </div>
                 </div>
             `).join("");
@@ -529,10 +533,14 @@ document.addEventListener("DOMContentLoaded", function () {
                         <span class="prediction-badge badge-crimson">10 Marks</span>
                     </div>
                     <div class="aktu-card-ans">
-                        <strong>Long-answer outline:</strong>
-                        <ul class="aktu-points-list">
-                            ${(item.points || []).map(p => `<li>${escapeHtml(p)}</li>`).join("")}
-                        </ul>
+                        ${item.answer ? `<p class="aktu-answer-para">${escapeHtml(item.answer).replace(/\n/g, "<br>")}</p>` : ""}
+                        ${(item.points && item.points.length) ? `
+                            <strong>Detailed Step-by-Step Breakdown:</strong>
+                            <ul class="aktu-points-list">
+                                ${item.points.map(p => `<li>${escapeHtml(p)}</li>`).join("")}
+                            </ul>
+                        ` : ""}
+                        ${item.diagram ? `<pre class="preview-diagram">${escapeHtml(item.diagram)}</pre>` : ""}
                     </div>
                 </div>
             `).join("");
@@ -554,6 +562,15 @@ document.addEventListener("DOMContentLoaded", function () {
                     </div>
                 `).join("")}
             `;
+        }
+
+        if (typeof renderMathInElement === "function") {
+            renderMathInElement(aktuSubContent, {
+                delimiters: [
+                    { left: "$$", right: "$$", display: true },
+                    { left: "$", right: "$", display: false }
+                ]
+            });
         }
     }
 
@@ -593,6 +610,17 @@ document.addEventListener("DOMContentLoaded", function () {
         if (fcFrontTag) fcFrontTag.textContent = `${card.difficulty || "Key Term"} · Page ${card.page || 1}`;
         if (fcFrontTerm) fcFrontTerm.textContent = card.term;
         if (fcBackDef) fcBackDef.innerHTML = escapeHtml(card.definition).replace(/\n/g, "<br>");
+
+        if (typeof renderMathInElement === "function") {
+            const mathOpts = {
+                delimiters: [
+                    { left: "$$", right: "$$", display: true },
+                    { left: "$", right: "$", display: false }
+                ]
+            };
+            if (fcFrontTerm) renderMathInElement(fcFrontTerm, mathOpts);
+            if (fcBackDef) renderMathInElement(fcBackDef, mathOpts);
+        }
     }
 
     document.addEventListener("keydown", function (e) {
@@ -655,6 +683,14 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (quizScoreTracker) quizScoreTracker.textContent = `Score: 0 / ${questions.length}`;
         if (weakTopicsTray) weakTopicsTray.style.display = "none";
+        if (typeof renderMathInElement === "function") {
+            renderMathInElement(quizQuestionsContainer, {
+                delimiters: [
+                    { left: "$$", right: "$$", display: true },
+                    { left: "$", right: "$", display: false }
+                ]
+            });
+        }
         startQuizTimer();
     }
 

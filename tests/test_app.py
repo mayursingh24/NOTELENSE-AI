@@ -4,7 +4,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from app import app, build_local_study_material, generate_interactive_study_data
+from app import app, build_local_study_material, clean_extracted_text, generate_interactive_study_data
 
 
 class StudyMaterialFallbackTests(unittest.TestCase):
@@ -38,6 +38,37 @@ class StudyMaterialFallbackTests(unittest.TestCase):
         preds_text = " ".join(p["frequency"] + p["probability"] for p in kit["aktu"]["predicted_topics"])
         self.assertNotIn("Asked in 3 previous", preds_text)
         self.assertNotIn("94%", preds_text)
+
+    def test_clean_extracted_text_and_detailed_study_kit(self):
+        raw = "Page   1\n\nQuantim mechanics   governs  atomic\ufb01les  and\u00a0energy.\n\n\n"
+        cleaned = clean_extracted_text(raw)
+        self.assertIn("files", cleaned)
+        self.assertNotIn("\u00a0", cleaned)
+
+        notes = (
+            "Nuclear Fission: Heavy nucleus splits into lighter nuclei releasing binding energy.\n"
+            "Quantum Tunneling: Particles pass through potential barriers despite classical energy limits."
+        )
+        result_md = build_local_study_material(notes, mode="aktu")
+        kit = generate_interactive_study_data(notes, result_md, "physics.pdf")
+
+        self.assertNotIn("external archival indexes", result_md.lower())
+        self.assertNotIn("omitted from the syllabus", result_md.lower())
+
+        sec_b = kit["aktu"]["section_b_7m"]
+        sec_c = kit["aktu"]["section_c_10m"]
+        self.assertTrue(len(sec_b) >= 1)
+        self.assertTrue(len(sec_c) >= 1)
+        self.assertTrue(bool(sec_b[0].get("answer", "").strip()))
+        self.assertTrue(bool(sec_c[0].get("answer", "").strip()))
+        self.assertTrue(bool(sec_b[0].get("diagram", "").strip()))
+        self.assertTrue(bool(sec_c[0].get("diagram", "").strip()))
+
+        quiz_payload = " ".join(
+            " ".join(q["options"]) + " " + q["explanation"] for q in kit["quiz"]
+        ).lower()
+        self.assertNotIn("external archival indexes", quiz_payload)
+        self.assertNotIn("omitted from the syllabus", quiz_payload)
 
 
 class RouteTests(unittest.TestCase):
