@@ -6,27 +6,34 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Create Account — NoteLense Study Studio</title>
     <link rel="icon" href="{{ url_for('static', filename='images/favicon.png') }}">
-    
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=10.0">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=14.0">
 </head>
 
 <body>
 <header>
     <nav class="navbar">
-        <a href="{{ url_for('home') }}#home" class="logo-brand">
-            <img src="{{ url_for('static', filename='images/logo-dark.png') }}" alt="NoteLense AI">
+        <a href="{{ url_for('home') }}" class="logo-brand">
+            <img src="{{ url_for('static', filename='images/logo-dark.png') }}" alt="NoteLense">
         </a>
-        <div class="nav-links">
+        <div class="nav-links" id="primaryNavLinks">
             <a href="{{ url_for('home') }}#home">Overview</a>
             <a href="{{ url_for('home') }}#features">Capabilities</a>
-            <a href="{{ url_for('home') }}#upload">Upload Studio</a>
+            <a href="{{ url_for('studio') }}">Study Studio</a>
+            <div class="mobile-only-menu-auth">
+                <a href="{{ url_for('studio') }}" class="btn-primary mobile-auth-btn">Open Study Studio</a>
+                <a href="{{ url_for('login') }}" class="btn-ghost mobile-auth-btn">Log in</a>
+            </div>
         </div>
         <div class="nav-actions">
-            <a href="{{ url_for('login') }}" class="btn-ghost">Log In</a>
+            <a href="{{ url_for('login') }}" class="btn-ghost nav-desktop-only">Log in</a>
+            <button class="mobile-menu-btn" id="mobileMenuToggle" aria-label="Toggle menu" aria-expanded="false">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="18" x2="20" y2="18"></line></svg>
+            </button>
         </div>
     </nav>
 </header>
@@ -34,9 +41,9 @@
 <div class="auth-page-wrapper">
     <div class="auth-card">
         <div class="auth-header">
-            <img src="{{ url_for('static', filename='images/logo-dark.png') }}" alt="NoteLense AI">
-            <h2 class="auth-title">Create Free Account</h2>
-            <p class="auth-subtitle">Save your generated study packs, flashcards, and exam roadmaps.</p>
+            <img src="{{ url_for('static', filename='images/logo-dark.png') }}" alt="NoteLense">
+            <h2 class="auth-title">Create account</h2>
+            <p class="auth-subtitle">Save generated study guides and history across sessions</p>
         </div>
 
         {% with messages = get_flashed_messages(with_categories=true) %}
@@ -49,13 +56,13 @@
 
         <form method="POST" class="auth-form">
             <div class="form-group">
-                <label class="form-label" for="signupName">Full Name</label>
-                <input type="text" id="signupName" name="name" class="form-input" placeholder="Mayur Kumar Singh" required autocomplete="name">
+                <label class="form-label" for="signupName">Full name</label>
+                <input type="text" id="signupName" name="name" class="form-input" placeholder="Your full name" required autocomplete="name">
             </div>
 
             <div class="form-group">
-                <label class="form-label" for="signupEmail">Email Address</label>
-                <input type="email" id="signupEmail" name="email" class="form-input" placeholder="student@srmcem.ac.in" required autocomplete="email">
+                <label class="form-label" for="signupEmail">Email address</label>
+                <input type="email" id="signupEmail" name="email" class="form-input" placeholder="you@example.com" required autocomplete="email">
             </div>
 
             <div class="form-group">
@@ -64,25 +71,26 @@
             </div>
 
             <div class="form-group">
-                <label class="form-label" for="signupConfirmPassword">Confirm Password</label>
+                <label class="form-label" for="signupConfirmPassword">Confirm password</label>
                 <input type="password" id="signupConfirmPassword" name="confirm_password" class="form-input" placeholder="Re-enter password" required autocomplete="new-password">
             </div>
 
-            <button type="submit" class="auth-submit-btn">Create Free Account ↗</button>
+            <button type="submit" class="auth-submit-btn">Create account</button>
         </form>
 
         <p class="auth-footer-link">
-            Already have an account? <a href="{{ url_for('login') }}">Log In</a>
+            Already registered? <a href="{{ url_for('login') }}">Log in</a>
         </p>
     </div>
 </div>
 
 <footer>
     <div class="container footer-bottom" style="border:none;padding-top:0;">
-        <span>© 2026 NoteLense. Academic Notes & Exam Studio.</span>
+        <span>© 2026 NoteLense · Academic Notes & Study Workspace</span>
         <span>SRMCEM Lucknow</span>
     </div>
 </footer>
 
+<script src="{{ url_for('static', filename='js/app.js') }}?v=14.0"></script>
 </body>
 </html>

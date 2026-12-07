@@ -1,8 +1,7 @@
 // =======================================================
-//   NOTELENSE AI — STUDY STUDIO JAVASCRIPT WORKSPACE (v7.0)
-//   Features: Scroll Progress, Border Trail, Animated Tabs,
-//   Multi-PDF Ingestion, Ask Your PDF, AKTU Exam Mode,
-//   3D Flashcards, Real-time Quiz, and AI Voice Tutor
+//   NOTELENSE — STUDY STUDIO & INTERACTIVE WORKSPACE
+//   Scroll Progress, Sliding Tabs, Multi-PDF Ingestion,
+//   Ask Your PDF, Exam Mode, 3D Flashcards, Quiz & Voice Tutor
 // =======================================================
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -36,10 +35,15 @@ document.addEventListener("DOMContentLoaded", function () {
     let quizTimerInterval = null;
     let quizRemainingSeconds = 480; // 8 minutes
     let userQuizAnswers = {};
-    let speechSynthUtterance = null;
+
+    function escapeHtml(text) {
+        const div = document.createElement("div");
+        div.textContent = text == null ? "" : String(text);
+        return div.innerHTML;
+    }
 
     // =======================================================
-    // 1. SCROLL PROGRESS TOP BAR (FROM USER SNIPPET)
+    // 1. SCROLL PROGRESS TOP BAR
     // =======================================================
     window.addEventListener("scroll", function () {
         if (!scrollProgressBar) return;
@@ -49,7 +53,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }, { passive: true });
 
     // =======================================================
-    // 2. SLIDING ANIMATED TAB PILL (FROM USER SNIPPET)
+    // 2. SLIDING TAB PILL (offsetLeft works inside scrolled rows)
     // =======================================================
     const tabsNav = document.getElementById("studioTabsNav");
     const tabPill = document.getElementById("slidingTabPill");
@@ -57,10 +61,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function updateSlidingPill(activeBtn) {
         if (!tabsNav || !tabPill || !activeBtn) return;
-        const navRect = tabsNav.getBoundingClientRect();
-        const btnRect = activeBtn.getBoundingClientRect();
-        tabPill.style.left = (btnRect.left - navRect.left) + "px";
-        tabPill.style.width = btnRect.width + "px";
+        tabPill.style.left = activeBtn.offsetLeft + "px";
+        tabPill.style.width = activeBtn.offsetWidth + "px";
     }
 
     tabButtons.forEach(btn => {
@@ -68,16 +70,14 @@ document.addEventListener("DOMContentLoaded", function () {
             tabButtons.forEach(b => b.classList.remove("active"));
             this.classList.add("active");
             updateSlidingPill(this);
-            const viewTarget = this.dataset.view;
-            switchStudioView(viewTarget);
+            switchStudioView(this.dataset.view);
         });
     });
 
-    // Initialize pill position
     setTimeout(() => {
         const initialActive = tabsNav ? tabsNav.querySelector(".tab-btn.active") : null;
         if (initialActive) updateSlidingPill(initialActive);
-    }, 150);
+    }, 120);
 
     window.addEventListener("resize", () => {
         const currentActive = tabsNav ? tabsNav.querySelector(".tab-btn.active") : null;
@@ -97,15 +97,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
         Object.keys(views).forEach(key => {
             if (views[key]) {
-                if (key === targetView) {
-                    views[key].classList.add("active-view");
-                } else {
-                    views[key].classList.remove("active-view");
-                }
+                views[key].classList.toggle("active-view", key === targetView);
             }
         });
 
-        // Initialize view specific logic
         if (targetView === "flashcards" && currentStudyKit) {
             renderFlashcard(currentFlashcardIndex);
         } else if (targetView === "quiz" && currentStudyKit && !quizTimerInterval) {
@@ -114,7 +109,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // =======================================================
-    // 3. LEVEL SWITCHER (ELI5, BEGINNER, UNIVERSITY, AKTU)
+    // 3. LEVEL SWITCHER
     // =======================================================
     const levelButtons = document.querySelectorAll("#levelSwitcher .level-btn");
     levelButtons.forEach(btn => {
@@ -145,25 +140,22 @@ document.addEventListener("DOMContentLoaded", function () {
         const primaryFile = files[0];
         const ext = primaryFile.name.split(".").pop().toLowerCase();
         if (fileNameText) {
-            if (files.length > 1) {
-                fileNameText.textContent = `${primaryFile.name} (+${files.length - 1} more documents)`;
-            } else {
-                fileNameText.textContent = primaryFile.name;
-            }
+            fileNameText.textContent = files.length > 1
+                ? `${primaryFile.name} (+${files.length - 1} more)`
+                : primaryFile.name;
         }
         if (fileSizeText) fileSizeText.textContent = formatFileSize(primaryFile.size);
         if (fileTypeIcon) fileTypeIcon.textContent = ext.toUpperCase();
         if (selectedFilePreview) selectedFilePreview.style.display = "flex";
 
-        // Multi-PDF drawer
         const multiDrawer = document.getElementById("multiPdfDrawer");
         const multiList = document.getElementById("multiPdfList");
         if (multiDrawer && multiList) {
             if (files.length > 1) {
-                multiList.innerHTML = Array.from(files).map((f, i) => `
-                    <div style="font-size:12px;font-family:var(--font-mono);background:var(--bg-surface);padding:4px 8px;border-radius:4px;border:1px solid var(--border-subtle);display:flex;justify-content:space-between;">
-                        <span>📄 ${f.name}</span>
-                        <span style="color:var(--text-muted);">${formatFileSize(f.size)}</span>
+                multiList.innerHTML = Array.from(files).map(f => `
+                    <div class="multi-pdf-item">
+                        <span class="multi-pdf-name">${escapeHtml(f.name)}</span>
+                        <span class="multi-pdf-size">${formatFileSize(f.size)}</span>
                     </div>
                 `).join("");
                 multiDrawer.style.display = "block";
@@ -222,7 +214,7 @@ document.addEventListener("DOMContentLoaded", function () {
             e.preventDefault();
 
             if (!fileInput.files || fileInput.files.length === 0) {
-                alert("Please select at least one study notes file (PDF, DOCX, TXT, PNG, JPG).");
+                alert("Select at least one study notes file (PDF, DOCX, TXT, PNG, or JPG).");
                 return;
             }
 
@@ -232,24 +224,24 @@ document.addEventListener("DOMContentLoaded", function () {
             if (analyzeBtn) {
                 analyzeBtn.disabled = true;
                 analyzeBtn.innerHTML = `
-                    <div class="spinner-clean" style="border-top-color:#ffffff;width:14px;height:14px;"></div>
-                    <span>Analyzing Notes...</span>
+                    <div class="spinner-clean spinner-light"></div>
+                    <span>Analyzing notes...</span>
                 `;
             }
 
             if (loadingElem) {
                 loadingElem.style.display = "block";
                 if (progressStatusText) {
-                    progressStatusText.textContent = "1. Reading pages and executing OCR for scanned notes...";
+                    progressStatusText.textContent = "Reading pages and running OCR where needed...";
                 }
             }
 
             const t1 = setTimeout(() => {
-                if (progressStatusText) progressStatusText.textContent = "2. Indexing formulas, key terms, and citations...";
+                if (progressStatusText) progressStatusText.textContent = "Indexing key terms, formulas, and page boundaries...";
             }, 1800);
 
             const t2 = setTimeout(() => {
-                if (progressStatusText) progressStatusText.textContent = "3. Synthesizing AKTU exam guide, flashcards, quiz & voice tutor...";
+                if (progressStatusText) progressStatusText.textContent = "Generating summaries, flashcards, quiz, and voice scripts...";
             }, 4000);
 
             const formData = new FormData();
@@ -269,7 +261,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 clearTimeout(t2);
 
                 if (response.status === 401) {
-                    alert("Please login or create an account to analyze your study documents.");
+                    alert("Please log in or create an account before analyzing study documents.");
                     window.location.href = "/login";
                     return;
                 }
@@ -281,37 +273,28 @@ document.addEventListener("DOMContentLoaded", function () {
                     return;
                 }
 
-                // Store study kit
                 currentStudyKit = data;
                 currentMarkdownResult = data.result || "";
 
-                // Update Cockpit Topbar
                 if (activeDocName) activeDocName.textContent = data.filename || currentPrimaryFileName;
-                if (activePageBadge) activePageBadge.textContent = `${data.page_count || 1} Pages Indexed`;
+                if (activePageBadge) activePageBadge.textContent = `${data.page_count || 1} Pages`;
 
-                // Render Smart Summary
                 renderSmartSummary(currentMarkdownResult, data.warning, data.warning_detail);
-
-                // Render AKTU Exam Mode
                 renderAktuExamMode(data.aktu);
 
-                // Render Flashcards Deck
                 if (data.flashcards && data.flashcards.length > 0) {
                     currentFlashcardIndex = 0;
                     renderFlashcard(0);
                 }
 
-                // Render Quiz Mock Test
                 if (data.quiz && data.quiz.length > 0) {
                     renderQuiz(data.quiz);
                 }
 
-                // Render Voice Tutor Script
                 if (data.voice_script) {
                     renderVoiceScript(data.voice_script);
                 }
 
-                // Scroll to studio cockpit
                 const studioSection = document.getElementById("studio");
                 if (studioSection) {
                     studioSection.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -321,13 +304,13 @@ document.addEventListener("DOMContentLoaded", function () {
                 clearTimeout(t1);
                 clearTimeout(t2);
                 console.error("Analysis request failed:", err);
-                alert("Connection failed. Please check your internet connection or server status.");
+                alert("Connection failed. Check your internet connection or server status.");
             } finally {
                 if (loadingElem) loadingElem.style.display = "none";
                 if (analyzeBtn) {
                     analyzeBtn.disabled = false;
                     analyzeBtn.innerHTML = `
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
                         Analyze With Gemini
                     `;
                 }
@@ -336,19 +319,15 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // =======================================================
-    // 6. RENDER VIEW 1: SMART SUMMARY & CITATIONS
+    // 6. SMART SUMMARY & CITATIONS
     // =======================================================
     function renderSmartSummary(markdownText, warning, warningDetail) {
         if (!resultContainer) return;
 
-        let renderedHtml = "";
-        if (typeof marked !== "undefined") {
-            renderedHtml = marked.parse(markdownText);
-        } else {
-            renderedHtml = markdownText.replace(/\n/g, "<br>");
-        }
+        let renderedHtml = typeof marked !== "undefined"
+            ? marked.parse(markdownText)
+            : escapeHtml(markdownText).replace(/\n/g, "<br>");
 
-        // Make citations [Page X] clickable pills
         renderedHtml = renderedHtml.replace(/\[Page\s+(\d+)\]/gi, (match, pageNum) => {
             return `<span class="citation-pill" onclick="inspectCitation('${pageNum}')">[Page ${pageNum}]</span>`;
         });
@@ -357,8 +336,8 @@ document.addEventListener("DOMContentLoaded", function () {
         if (warning) {
             warningHtml = `
                 <div class="callout-warning">
-                    <strong>Notice: ${warning}</strong>
-                    ${warningDetail || ""}
+                    <strong>Notice: ${escapeHtml(warning)}</strong>
+                    ${escapeHtml(warningDetail || "")}
                 </div>
             `;
         }
@@ -381,11 +360,11 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     window.inspectCitation = function (pageNum) {
-        alert(`Source Citation: Verified from Page ${pageNum} of ${activeDocName ? activeDocName.textContent : 'the uploaded notes'}.`);
+        alert(`Source reference: Page ${pageNum} in ${activeDocName ? activeDocName.textContent : "your uploaded notes"}.`);
     };
 
     // =======================================================
-    // 7. RENDER VIEW 2: ASK YOUR PDF
+    // 7. ASK YOUR PDF
     // =======================================================
     const askForm = document.getElementById("askForm");
     const askInput = document.getElementById("askInput");
@@ -405,7 +384,6 @@ document.addEventListener("DOMContentLoaded", function () {
             const question = (askInput.value || "").trim();
             if (!question) return;
 
-            // Append user message
             if (chatHistoryStream) {
                 const userBubble = document.createElement("div");
                 userBubble.className = "chat-msg user-msg";
@@ -417,14 +395,13 @@ document.addEventListener("DOMContentLoaded", function () {
             askInput.value = "";
             if (btnSendChat) btnSendChat.disabled = true;
 
-            // Loading AI bubble
             const loadingBubble = document.createElement("div");
             loadingBubble.className = "chat-msg ai-msg";
             loadingBubble.id = "chatAiLoading";
             loadingBubble.innerHTML = `
                 <div class="chat-bubble" style="display:flex;align-items:center;gap:8px;">
                     <div class="spinner-clean" style="width:14px;height:14px;"></div>
-                    <span>Finding verified answer with page citations...</span>
+                    <span>Searching notes for cited answer...</span>
                 </div>
             `;
             if (chatHistoryStream) {
@@ -452,15 +429,11 @@ document.addEventListener("DOMContentLoaded", function () {
                     const aiBubble = document.createElement("div");
                     aiBubble.className = "chat-msg ai-msg";
 
-                    let answerHtml = typeof marked !== "undefined" ? marked.parse(data.answer || "") : data.answer;
-                    // Format citation badges
+                    const rawAnswer = data.error ? `Error: ${data.error}` : (data.answer || "");
+                    let answerHtml = typeof marked !== "undefined" ? marked.parse(rawAnswer) : escapeHtml(rawAnswer);
                     answerHtml = answerHtml.replace(/\[Page\s+(\d+)\]/gi, (m, p) => `<span class="citation-pill" onclick="inspectCitation('${p}')">[Page ${p}]</span>`);
 
-                    aiBubble.innerHTML = `
-                        <div class="chat-bubble">
-                            ${answerHtml}
-                        </div>
-                    `;
+                    aiBubble.innerHTML = `<div class="chat-bubble">${answerHtml}</div>`;
                     chatHistoryStream.appendChild(aiBubble);
                     chatHistoryStream.scrollTop = chatHistoryStream.scrollHeight;
 
@@ -477,21 +450,15 @@ document.addEventListener("DOMContentLoaded", function () {
                 if (loadingBubble && loadingBubble.parentNode) {
                     loadingBubble.parentNode.removeChild(loadingBubble);
                 }
-                alert("Could not complete question request. Make sure you are logged in.");
+                alert("Could not send question. Ensure you are logged in and notes are uploaded.");
             } finally {
                 if (btnSendChat) btnSendChat.disabled = false;
             }
         });
     }
 
-    function escapeHtml(text) {
-        const div = document.createElement("div");
-        div.textContent = text;
-        return div.innerHTML;
-    }
-
     // =======================================================
-    // 8. RENDER VIEW 3: AKTU EXAM MODE
+    // 8. EXAM MODE
     // =======================================================
     const aktuSubContent = document.getElementById("aktuSubContent");
     const aktuSubtabBtns = document.querySelectorAll(".aktu-subtab-btn");
@@ -500,8 +467,7 @@ document.addEventListener("DOMContentLoaded", function () {
         btn.addEventListener("click", function () {
             aktuSubtabBtns.forEach(b => b.classList.remove("active"));
             this.classList.add("active");
-            const subtab = this.dataset.subtab;
-            displayAktuSubtab(subtab);
+            displayAktuSubtab(this.dataset.subtab);
         });
     });
 
@@ -517,9 +483,11 @@ document.addEventListener("DOMContentLoaded", function () {
         if (!currentAktuData) {
             aktuSubContent.innerHTML = `
                 <div class="dashboard-empty-state">
-                    <div class="empty-state-icon">🎓</div>
-                    <h4 class="empty-state-heading">AKTU Exam Mode</h4>
-                    <p class="empty-state-sub">Upload your notes and click Analyze to generate university-targeted 2-mark, 7-mark, and 10-mark answers.</p>
+                    <div class="empty-state-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
+                    </div>
+                    <h4 class="empty-state-heading">Exam Format Mode</h4>
+                    <p class="empty-state-sub">Upload notes and click Analyze With Gemini to generate 2-mark, 7-mark, and 10-mark answers.</p>
                 </div>
             `;
             return;
@@ -530,10 +498,10 @@ document.addEventListener("DOMContentLoaded", function () {
             aktuSubContent.innerHTML = list.map((item, idx) => `
                 <div class="aktu-card-item">
                     <div class="aktu-card-q">
-                        <span>Q${idx + 1}: ${item.q}</span>
+                        <span>Q${idx + 1}: ${escapeHtml(item.q)}</span>
                         <span class="prediction-badge">2 Marks</span>
                     </div>
-                    <div class="aktu-card-ans">${item.a}</div>
+                    <div class="aktu-card-ans">${escapeHtml(item.a)}</div>
                 </div>
             `).join("");
         } else if (subtab === "secB") {
@@ -541,13 +509,13 @@ document.addEventListener("DOMContentLoaded", function () {
             aktuSubContent.innerHTML = list.map((item, idx) => `
                 <div class="aktu-card-item">
                     <div class="aktu-card-q">
-                        <span>Q${idx + 1}: ${item.q}</span>
+                        <span>Q${idx + 1}: ${escapeHtml(item.q)}</span>
                         <span class="prediction-badge">7 Marks</span>
                     </div>
                     <div class="aktu-card-ans">
-                        <strong>Structural Answer Blueprint:</strong>
-                        <ul style="margin:8px 0 0 18px;">
-                            ${(item.points || []).map(p => `<li>${p}</li>`).join("")}
+                        <strong>Answer structure:</strong>
+                        <ul class="aktu-points-list">
+                            ${(item.points || []).map(p => `<li>${escapeHtml(p)}</li>`).join("")}
                         </ul>
                     </div>
                 </div>
@@ -557,13 +525,13 @@ document.addEventListener("DOMContentLoaded", function () {
             aktuSubContent.innerHTML = list.map((item, idx) => `
                 <div class="aktu-card-item">
                     <div class="aktu-card-q">
-                        <span>Q${idx + 1}: ${item.q}</span>
-                        <span class="prediction-badge" style="background:#fef2f2;border-color:#fecaca;color:#991b1b;">10 Marks Comprehensive</span>
+                        <span>Q${idx + 1}: ${escapeHtml(item.q)}</span>
+                        <span class="prediction-badge badge-crimson">10 Marks</span>
                     </div>
                     <div class="aktu-card-ans">
-                        <strong>Exhaustive Answer Blueprint & Diagram:</strong>
-                        <ul style="margin:8px 0 0 18px;">
-                            ${(item.points || []).map(p => `<li>${p}</li>`).join("")}
+                        <strong>Long-answer outline:</strong>
+                        <ul class="aktu-points-list">
+                            ${(item.points || []).map(p => `<li>${escapeHtml(p)}</li>`).join("")}
                         </ul>
                     </div>
                 </div>
@@ -571,17 +539,17 @@ document.addEventListener("DOMContentLoaded", function () {
         } else if (subtab === "secPred") {
             const preds = currentAktuData.predicted_topics || [];
             aktuSubContent.innerHTML = `
-                <div style="margin-bottom:18px;font-size:14px;color:var(--text-secondary);">
-                    These high-yield topics are predicted based on historical AKTU syllabus frequency and core fundamental weightage:
+                <div class="aktu-intro-note">
+                    Core topics highlighted directly from your uploaded document:
                 </div>
                 ${preds.map(p => `
-                    <div class="aktu-card-item" style="display:flex;justify-content:space-between;align-items:center;">
+                    <div class="aktu-card-item aktu-topic-row">
                         <div>
-                            <strong style="font-size:15px;color:var(--text-primary);">${p.topic}</strong>
-                            <div style="font-size:12px;color:var(--text-muted);">${p.frequency}</div>
+                            <strong class="aktu-topic-title">${escapeHtml(p.topic)}</strong>
+                            <div class="aktu-topic-source">${escapeHtml(p.frequency)}</div>
                         </div>
-                        <div class="prediction-badge" style="font-size:13px;padding:5px 12px;">
-                            ${p.probability} Probability
+                        <div class="prediction-badge">
+                            ${escapeHtml(p.probability)}
                         </div>
                     </div>
                 `).join("")}
@@ -590,7 +558,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // =======================================================
-    // 9. RENDER VIEW 4: INTERACTIVE 3D FLASHCARDS
+    // 9. INTERACTIVE 3D FLASHCARDS
     // =======================================================
     const flashcardInner = document.getElementById("flashcardInner");
     const flashcardCounter = document.getElementById("flashcardCounter");
@@ -605,14 +573,14 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     };
 
-    window.nextFlashcard = function (rating) {
+    window.nextFlashcard = function () {
         if (!currentStudyKit || !currentStudyKit.flashcards) return;
         const cards = currentStudyKit.flashcards;
         currentFlashcardIndex = (currentFlashcardIndex + 1) % cards.length;
         if (flashcardInner) flashcardInner.classList.remove("is-flipped");
         setTimeout(() => {
             renderFlashcard(currentFlashcardIndex);
-        }, 150);
+        }, 140);
     };
 
     function renderFlashcard(index) {
@@ -621,22 +589,23 @@ document.addEventListener("DOMContentLoaded", function () {
         const card = cards[index];
 
         if (flashcardCounter) flashcardCounter.textContent = `Card ${index + 1} of ${cards.length}`;
-        if (flashcardTopicTag) flashcardTopicTag.textContent = card.topic || "Fundamentals";
-        if (fcFrontTag) fcFrontTag.textContent = `${card.difficulty || 'High Yield'} • Page ${card.page || 1}`;
+        if (flashcardTopicTag) flashcardTopicTag.textContent = card.topic || "Study Deck";
+        if (fcFrontTag) fcFrontTag.textContent = `${card.difficulty || "Key Term"} · Page ${card.page || 1}`;
         if (fcFrontTerm) fcFrontTerm.textContent = card.term;
-        if (fcBackDef) fcBackDef.innerHTML = card.definition.replace(/\n/g, "<br>");
+        if (fcBackDef) fcBackDef.innerHTML = escapeHtml(card.definition).replace(/\n/g, "<br>");
     }
 
-    // Keyboard Spacebar flip
     document.addEventListener("keydown", function (e) {
         if (activeView === "flashcards" && (e.code === "Space" || e.key === " ")) {
+            const tag = e.target && e.target.tagName;
+            if (tag === "INPUT" || tag === "TEXTAREA") return;
             e.preventDefault();
             toggleFlashcardFlip();
         }
     });
 
     // =======================================================
-    // 10. RENDER VIEW 5: AI QUIZ & MOCK TEST
+    // 10. AI QUIZ & MOCK TEST
     // =======================================================
     const quizQuestionsContainer = document.getElementById("quizQuestionsContainer");
     const quizTimerText = document.getElementById("quizTimerText");
@@ -650,7 +619,7 @@ document.addEventListener("DOMContentLoaded", function () {
         quizTimerInterval = setInterval(() => {
             if (quizRemainingSeconds <= 0) {
                 clearInterval(quizTimerInterval);
-                if (quizTimerText) quizTimerText.textContent = "00:00 (Time Up)";
+                if (quizTimerText) quizTimerText.textContent = "00:00 (Done)";
                 return;
             }
             quizRemainingSeconds--;
@@ -666,30 +635,31 @@ document.addEventListener("DOMContentLoaded", function () {
 
         quizQuestionsContainer.innerHTML = questions.map((q, idx) => `
             <div class="quiz-question-card" id="qCard_${q.id}">
-                <div class="quiz-q-num">Question ${idx + 1} • ${q.topic || 'Exam Focus'}</div>
-                <div class="quiz-q-title">${q.question}</div>
+                <div class="quiz-q-num">Question ${idx + 1} · ${escapeHtml(q.topic || "Notes Review")}</div>
+                <div class="quiz-q-title">${escapeHtml(q.question)}</div>
                 <div class="quiz-options-list">
                     ${q.options.map(opt => {
                         const optLetter = opt.trim().charAt(0);
                         return `
-                            <button type="button" class="quiz-option-btn" onclick="selectQuizAnswer('${q.id}', '${optLetter}', '${q.answer}', this)">
-                                ${opt}
+                            <button type="button" class="quiz-option-btn" onclick="selectQuizAnswer('${q.id}', '${optLetter}', '${escapeHtml(q.answer)}', this)">
+                                ${escapeHtml(opt)}
                             </button>
                         `;
                     }).join("")}
                 </div>
                 <div class="quiz-explanation-box" id="qExpl_${q.id}" style="display:none;">
-                    <strong>Explanation:</strong> ${q.explanation}
+                    <strong>Explanation:</strong> ${escapeHtml(q.explanation)}
                 </div>
             </div>
         `).join("");
 
         if (quizScoreTracker) quizScoreTracker.textContent = `Score: 0 / ${questions.length}`;
+        if (weakTopicsTray) weakTopicsTray.style.display = "none";
         startQuizTimer();
     }
 
-    window.selectQuizAnswer = function (qid, chosenOpt, correctOpt, btnElem) {
-        if (userQuizAnswers[qid]) return; // already answered
+    window.selectQuizAnswer = function (qid, chosenOpt, correctOpt) {
+        if (userQuizAnswers[qid]) return;
         userQuizAnswers[qid] = chosenOpt;
 
         const parentCard = document.getElementById(`qCard_${qid}`);
@@ -710,11 +680,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (explBox) explBox.style.display = "block";
 
-        // Update score
         if (!currentStudyKit || !currentStudyKit.quiz) return;
         const total = currentStudyKit.quiz.length;
         let correctCount = 0;
-        let mistakes = [];
+        const mistakes = [];
 
         currentStudyKit.quiz.forEach(q => {
             const ans = userQuizAnswers[q.id];
@@ -729,16 +698,15 @@ document.addEventListener("DOMContentLoaded", function () {
             quizScoreTracker.textContent = `Score: ${correctCount} / ${total}`;
         }
 
-        // Show Weak Topics
         if (mistakes.length > 0 && weakTopicsTray && weakTopicsList) {
             weakTopicsTray.style.display = "block";
             const uniqueWeak = Array.from(new Set(mistakes));
-            weakTopicsList.innerHTML = uniqueWeak.map(w => `<span class="weak-tag">⚠️ Revise: ${w}</span>`).join("");
+            weakTopicsList.innerHTML = uniqueWeak.map(w => `<span class="weak-tag">Review: ${escapeHtml(w)}</span>`).join("");
         }
     };
 
     // =======================================================
-    // 11. RENDER VIEW 6: AI VOICE TUTOR (WEB SPEECH API)
+    // 11. VOICE TUTOR (WEB SPEECH API)
     // =======================================================
     const voiceWave = document.getElementById("voiceWave");
     const voiceScriptBox = document.getElementById("voiceScriptBox");
@@ -749,8 +717,8 @@ document.addEventListener("DOMContentLoaded", function () {
     const voiceStatusBadge = document.getElementById("voiceStatusBadge");
 
     const DEFAULT_VOICE_SCRIPTS = {
-        hinglish: "Namaste! NoteLense AI Voice Tutor mein aapka swagat hai. Jab aap apne notes upload karte hain, toh main chapter-wise lecture Hinglish mein explain karta hoon. Exam se pehle fast revision ke liye bas play dabao, ya mic se seedha sawaal poocho!",
-        english: "Welcome to NoteLense AI Voice Tutor. When you upload your study notes, I synthesize chapter-by-chapter audio lectures in crisp, collegiate English. Tap play to listen to your exam revision, or speak into the microphone to ask questions!"
+        hinglish: "Sunho dhyan se. Notes upload karne ke baad main aapke syllabus topics Hinglish mein explain karunga. Sunne ke liye Play dabayein ya neeche question type karke Send karein.",
+        english: "Upload your study notes on the left to generate a spoken study script, or enter any topic question below and click Send to listen."
     };
 
     function getBestVoice(targetLang) {
@@ -764,32 +732,26 @@ document.addEventListener("DOMContentLoaded", function () {
                    voices.find(v => v.lang.startsWith("hi")) ||
                    voices.find(v => v.lang.startsWith("en-IN")) ||
                    voices[0];
-        } else {
-            return voices.find(v => (v.lang === "en-US" || v.lang === "en_US") && (v.name.includes("Google") || v.name.includes("Natural") || v.name.includes("Samantha"))) ||
-                   voices.find(v => v.lang.startsWith("en-US")) ||
-                   voices.find(v => v.lang.startsWith("en")) ||
-                   voices[0];
         }
+        return voices.find(v => (v.lang === "en-US" || v.lang === "en_US") && (v.name.includes("Google") || v.name.includes("Natural") || v.name.includes("Samantha"))) ||
+               voices.find(v => v.lang.startsWith("en-US")) ||
+               voices.find(v => v.lang.startsWith("en")) ||
+               voices[0];
     }
 
     if ('speechSynthesis' in window) {
-        window.speechSynthesis.onvoiceschanged = function() {
+        window.speechSynthesis.onvoiceschanged = function () {
             window.speechSynthesis.getVoices();
         };
     }
 
     window.switchVoiceLang = function (lang) {
         voiceLanguage = lang;
-        if (lang === "english") {
-            if (btnVoiceEnglish) btnVoiceEnglish.classList.add("active");
-            if (btnVoiceHinglish) btnVoiceHinglish.classList.remove("active");
-        } else {
-            if (btnVoiceEnglish) btnVoiceEnglish.classList.remove("active");
-            if (btnVoiceHinglish) btnVoiceHinglish.classList.add("active");
-        }
+        if (btnVoiceEnglish) btnVoiceEnglish.classList.toggle("active", lang === "english");
+        if (btnVoiceHinglish) btnVoiceHinglish.classList.toggle("active", lang !== "english");
 
         renderVoiceScript(currentStudyKit && currentStudyKit.voice_script ? currentStudyKit.voice_script : null);
-        
+
         if (window.speechSynthesis && window.speechSynthesis.speaking) {
             window.speechSynthesis.cancel();
             resetVoiceUI();
@@ -798,16 +760,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function renderVoiceScript(voiceScript) {
         if (!voiceScriptBox) return;
-        let script = "";
-        if (voiceScript) {
-            script = voiceLanguage === "hinglish" ? voiceScript.hinglish : voiceScript.english;
-        } else {
-            script = DEFAULT_VOICE_SCRIPTS[voiceLanguage] || DEFAULT_VOICE_SCRIPTS.hinglish;
-        }
-        voiceScriptBox.textContent = script || DEFAULT_VOICE_SCRIPTS.hinglish;
+        const script = voiceScript
+            ? (voiceLanguage === "hinglish" ? voiceScript.hinglish : voiceScript.english)
+            : (DEFAULT_VOICE_SCRIPTS[voiceLanguage] || DEFAULT_VOICE_SCRIPTS.english);
+        voiceScriptBox.textContent = script || DEFAULT_VOICE_SCRIPTS.english;
     }
 
-    // Initialize with default helpful script
     renderVoiceScript(null);
 
     function resetVoiceUI() {
@@ -818,11 +776,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
     window.playVoiceNarration = function (textOverride) {
         if (!('speechSynthesis' in window)) {
-            alert("Web Speech API is not supported in this browser. Please use Google Chrome, Microsoft Edge, or Safari.");
+            alert("Web Speech API is not supported in this browser. Try Chrome, Edge, or Safari.");
             return;
         }
 
-        // Toggle pause if already speaking
         if (window.speechSynthesis.speaking && !textOverride) {
             window.speechSynthesis.cancel();
             resetVoiceUI();
@@ -840,23 +797,17 @@ document.addEventListener("DOMContentLoaded", function () {
         const utterance = new SpeechSynthesisUtterance(textToSpeak);
         const targetLang = voiceLanguage === "hinglish" ? "hi-IN" : "en-US";
         utterance.lang = targetLang;
-        
-        const matchedVoice = getBestVoice(targetLang);
-        if (matchedVoice) {
-            utterance.voice = matchedVoice;
-        }
 
+        const matchedVoice = getBestVoice(targetLang);
+        if (matchedVoice) utterance.voice = matchedVoice;
         utterance.rate = 0.95;
         utterance.pitch = 1.0;
 
         if (voiceWave) voiceWave.classList.add("playing");
         if (btnPlayVoiceIcon) btnPlayVoiceIcon.textContent = "⏸";
-        if (voiceStatusBadge) voiceStatusBadge.textContent = "🔊 Speaking verbal lecture...";
+        if (voiceStatusBadge) voiceStatusBadge.textContent = "Speaking lecture explanation";
 
-        utterance.onend = function () {
-            resetVoiceUI();
-        };
-
+        utterance.onend = resetVoiceUI;
         utterance.onerror = function (e) {
             console.warn("Speech error:", e);
             resetVoiceUI();
@@ -873,8 +824,7 @@ document.addEventListener("DOMContentLoaded", function () {
         resetVoiceUI();
     };
 
-    // Voice Tutor Send Question Handler
-    window.quickVoiceAsk = function(query) {
+    window.quickVoiceAsk = function (query) {
         const input = document.getElementById("voiceQuestionInput");
         if (input) {
             input.value = query;
@@ -882,7 +832,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     };
 
-    window.handleVoiceSubmit = function(event) {
+    window.handleVoiceSubmit = function (event) {
         if (event) event.preventDefault();
         const input = document.getElementById("voiceQuestionInput");
         const query = input ? input.value.trim() : "";
@@ -890,18 +840,15 @@ document.addEventListener("DOMContentLoaded", function () {
         window.submitVoiceQuery(query);
     };
 
-    window.submitVoiceQuery = async function(query) {
-        const voiceScriptBox = document.getElementById("voiceScriptBox");
-        const voiceStatusBadge = document.getElementById("voiceStatusBadge");
+    window.submitVoiceQuery = async function (query) {
         const btnVoiceSend = document.getElementById("btnVoiceSend");
 
         if (voiceStatusBadge) {
-            voiceStatusBadge.textContent = "🎙️ AI Voice Tutor is preparing your verbal lecture...";
-            voiceStatusBadge.style.color = "#2563eb";
+            voiceStatusBadge.textContent = "Preparing spoken explanation...";
         }
         if (btnVoiceSend) {
             btnVoiceSend.disabled = true;
-            btnVoiceSend.innerHTML = `<span>Thinking...</span>`;
+            btnVoiceSend.innerHTML = `<span>Sending...</span>`;
         }
 
         try {
@@ -924,50 +871,41 @@ document.addEventListener("DOMContentLoaded", function () {
             if (data && data.script) {
                 if (voiceScriptBox) {
                     voiceScriptBox.innerHTML = `
-                        <div style="font-size:12px; font-weight:700; color:#2563eb; margin-bottom:6px;">
-                            Topic: ${escapeHtml(query)}
-                        </div>
-                        <div style="font-size:13.5px; line-height:1.6; color:var(--text-primary);">
-                            ${escapeHtml(data.script)}
-                        </div>
+                        <div class="voice-topic-heading">Topic: ${escapeHtml(query)}</div>
+                        <div>${escapeHtml(data.script)}</div>
                     `;
                 }
                 if (voiceStatusBadge) {
-                    voiceStatusBadge.textContent = "🔊 Speaking verbal answer...";
+                    voiceStatusBadge.textContent = "Speaking response";
                 }
                 window.playVoiceNarration(data.script);
             }
         } catch (err) {
             console.warn("Voice tutor fetch fallback:", err);
             const fallback = voiceLanguage === "hinglish"
-                ? `Sunho dhyan se. ${query} ke baare mein aapke notes mein main point yeh hai ki system ki efficiency aur correct output maintain rahe. Exam ke liye iska definition aur Section B ka block diagram zaroor prepare kar lena!`
-                : `Listen carefully. Regarding ${query}, your notes emphasize this as a foundational topic. Make sure to memorize the core definition and draw the block diagram for full semester exam marks.`;
+                ? `Sunho dhyan se. ${query} samajhne ke liye sabse pehle iski main definition likhein aur phir ek simple diagram aur example add karein.`
+                : `Regarding ${query}, focus first on stating a precise definition followed by a structured example and key steps from your notes.`;
             if (voiceScriptBox) {
                 voiceScriptBox.innerHTML = `
-                    <div style="font-size:12px; font-weight:700; color:#2563eb; margin-bottom:6px;">
-                        Topic: ${escapeHtml(query)}
-                    </div>
-                    <div style="font-size:13.5px; line-height:1.6; color:var(--text-primary);">
-                        ${escapeHtml(fallback)}
-                    </div>
+                    <div class="voice-topic-heading">Topic: ${escapeHtml(query)}</div>
+                    <div>${escapeHtml(fallback)}</div>
                 `;
             }
             window.playVoiceNarration(fallback);
         } finally {
             if (btnVoiceSend) {
                 btnVoiceSend.disabled = false;
-                btnVoiceSend.innerHTML = `<span>Send</span> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>`;
+                btnVoiceSend.innerHTML = `<span>Send</span> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>`;
             }
             const input = document.getElementById("voiceQuestionInput");
             if (input) input.value = "";
         }
     };
 
-    // Voice Speech Recognition (Speech-to-Text for student verbal questions)
     window.startVoiceInput = function () {
         const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (!SpeechRecognition) {
-            alert("Speech recognition is not supported in this browser. Please use Google Chrome or Microsoft Edge.");
+            alert("Speech recognition is not supported in this browser. Try Chrome or Edge.");
             return;
         }
 
@@ -977,13 +915,13 @@ document.addEventListener("DOMContentLoaded", function () {
         recognition.maxAlternatives = 1;
 
         if (btnMicVoice) btnMicVoice.classList.add("speaking");
-        if (voiceStatusBadge) voiceStatusBadge.textContent = "🎙️ Listening... Bolye apna question!";
+        if (voiceStatusBadge) voiceStatusBadge.textContent = "Listening for your question...";
 
         recognition.onresult = function (event) {
             if (btnMicVoice) btnMicVoice.classList.remove("speaking");
-            if (voiceStatusBadge) voiceStatusBadge.textContent = "✓ Question received! Answering...";
+            if (voiceStatusBadge) voiceStatusBadge.textContent = "Question captured, generating answer...";
             const spokenQuery = event.results[0][0].transcript;
-            
+
             const voiceInput = document.getElementById("voiceQuestionInput");
             if (voiceInput) {
                 voiceInput.value = spokenQuery;
@@ -991,12 +929,6 @@ document.addEventListener("DOMContentLoaded", function () {
             } else if (askInput) {
                 askInput.value = spokenQuery;
                 switchStudioView("ask");
-                const askBtn = document.querySelector(".tab-btn[data-view='ask']");
-                if (askBtn) {
-                    tabButtons.forEach(b => b.classList.remove("active"));
-                    askBtn.classList.add("active");
-                    updateSlidingPill(askBtn);
-                }
                 if (askForm) askForm.dispatchEvent(new Event("submit"));
             }
         };
@@ -1004,7 +936,7 @@ document.addEventListener("DOMContentLoaded", function () {
         recognition.onerror = function (err) {
             console.warn("Speech recognition error:", err);
             if (btnMicVoice) btnMicVoice.classList.remove("speaking");
-            if (voiceStatusBadge) voiceStatusBadge.textContent = "Mic check: tap to try again.";
+            if (voiceStatusBadge) voiceStatusBadge.textContent = "Microphone unavailable; try typing your question.";
             setTimeout(() => { if (voiceStatusBadge) voiceStatusBadge.textContent = ""; }, 3000);
         };
 
@@ -1025,18 +957,18 @@ document.addEventListener("DOMContentLoaded", function () {
     if (copyBtn) {
         copyBtn.addEventListener("click", function () {
             if (!currentMarkdownResult) {
-                alert("Upload and analyze notes first before copying.");
+                alert("Upload and analyze notes before copying.");
                 return;
             }
 
             navigator.clipboard.writeText(currentMarkdownResult).then(() => {
                 const originalHtml = copyBtn.innerHTML;
-                copyBtn.innerHTML = `<span>✓ Copied!</span>`;
+                copyBtn.innerHTML = `<span>Copied</span>`;
                 setTimeout(() => {
                     copyBtn.innerHTML = originalHtml;
                 }, 2000);
             }).catch(() => {
-                alert("Failed to copy to clipboard.");
+                alert("Failed to copy text to clipboard.");
             });
         });
     }
@@ -1044,7 +976,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (downloadBtn) {
         downloadBtn.addEventListener("click", function () {
             if (!currentMarkdownResult) {
-                alert("Upload and analyze notes first before downloading.");
+                alert("Upload and analyze notes before downloading.");
                 return;
             }
 
@@ -1058,50 +990,65 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
+    // Mobile Menu Toggle with Clean SVG Swap
     const mobileMenuToggle = document.getElementById("mobileMenuToggle");
-    const navLinks = document.querySelector(".nav-links");
+    const navLinks = document.getElementById("primaryNavLinks") || document.querySelector(".nav-links");
+    const MENU_ICON_SVG = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="18" x2="20" y2="18"></line></svg>`;
+    const CLOSE_ICON_SVG = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`;
+
     if (mobileMenuToggle && navLinks) {
         mobileMenuToggle.addEventListener("click", function () {
             const isOpen = navLinks.classList.toggle("mobile-open");
-            mobileMenuToggle.textContent = isOpen ? "✕" : "☰";
+            mobileMenuToggle.innerHTML = isOpen ? CLOSE_ICON_SVG : MENU_ICON_SVG;
             mobileMenuToggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
         });
 
         navLinks.querySelectorAll("a").forEach(link => {
             link.addEventListener("click", function () {
                 navLinks.classList.remove("mobile-open");
-                mobileMenuToggle.textContent = "☰";
+                mobileMenuToggle.innerHTML = MENU_ICON_SVG;
                 mobileMenuToggle.setAttribute("aria-expanded", "false");
             });
         });
     }
 
     // ==========================================
-    // CAPABILITIES SHOWCASE TABS SWITCHER
+    // CAPABILITIES SHOWCASE TABS & FOOTER DEEP LINKS
     // ==========================================
     const showcaseTabBtns = document.querySelectorAll(".showcase-tab-btn");
     const showcasePanels = document.querySelectorAll(".showcase-panel");
 
+    function activateShowcaseTab(targetId) {
+        if (!targetId) return;
+        showcaseTabBtns.forEach(b => b.classList.toggle("active", b.getAttribute("data-target") === targetId));
+        showcasePanels.forEach(p => p.classList.toggle("active", p.id === targetId));
+    }
+
     if (showcaseTabBtns.length > 0 && showcasePanels.length > 0) {
         showcaseTabBtns.forEach(btn => {
             btn.addEventListener("click", function () {
-                const targetId = this.getAttribute("data-target");
-                if (!targetId) return;
-
-                showcaseTabBtns.forEach(b => b.classList.remove("active"));
-                showcasePanels.forEach(p => p.classList.remove("active"));
-
-                this.classList.add("active");
-                const targetPanel = document.getElementById(targetId);
-                if (targetPanel) {
-                    targetPanel.classList.add("active");
-                }
+                activateShowcaseTab(this.getAttribute("data-target"));
             });
         });
     }
 
+    // Wire footer links targeting specific capability panels
+    document.querySelectorAll('.footer-nav a[data-target]').forEach(link => {
+        link.addEventListener("click", function (e) {
+            const targetId = this.getAttribute("data-target");
+            if (targetId) {
+                e.preventDefault();
+                activateShowcaseTab(targetId);
+                const featuresEl = document.getElementById("features");
+                if (featuresEl) {
+                    featuresEl.scrollIntoView({ behavior: "smooth", block: "start" });
+                }
+            }
+        });
+    });
+
     // ==========================================
-    // MOTION-PRIMITIVES FAQ ACCORDION
+    // FAQ ACCORDION
     // ==========================================
     const faqAccordionTriggers = document.querySelectorAll(".faq-accordion-trigger");
     if (faqAccordionTriggers.length > 0) {
@@ -1112,7 +1059,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 const isOpen = item.classList.contains("is-open");
 
-                // Smoothly close any other open items
                 document.querySelectorAll(".faq-accordion-item.is-open").forEach(openItem => {
                     if (openItem !== item) {
                         openItem.classList.remove("is-open");
@@ -1121,13 +1067,8 @@ document.addEventListener("DOMContentLoaded", function () {
                     }
                 });
 
-                if (isOpen) {
-                    item.classList.remove("is-open");
-                    this.setAttribute("aria-expanded", "false");
-                } else {
-                    item.classList.add("is-open");
-                    this.setAttribute("aria-expanded", "true");
-                }
+                item.classList.toggle("is-open", !isOpen);
+                this.setAttribute("aria-expanded", !isOpen ? "true" : "false");
             });
         });
     }
@@ -1143,7 +1084,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // ==========================================
-    // VOICE TUTOR INTERACTIVE SHOWCASE PREVIEW
+    // VOICE TUTOR SHOWCASE PREVIEW
     // ==========================================
     const showcaseVoicePlayBtn = document.getElementById("showcaseVoicePlayBtn");
     const showcaseVoiceIcon = document.getElementById("showcaseVoiceIcon");
@@ -1154,8 +1095,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
     let showcaseLang = "hinglish";
     const SHOWCASE_QUOTES = {
-        hinglish: "Sunho dhyan se! Deadlock se bachne ke liye chaaro me se bas ek condition tod do: Mutual Exclusion, Hold and Wait, No Preemption, ya Circular Wait!",
-        english: "Listen carefully! To prevent a deadlock in operating systems, simply eliminate any one of the four Coffman conditions: Mutual Exclusion, Hold and Wait, No Preemption, or Circular Wait."
+        hinglish: "Sunho dhyan se. Deadlock se bachne ke liye chaar conditions me se ek ko tod do: Mutual Exclusion, Hold and Wait, No Preemption, ya Circular Wait.",
+        english: "To prevent a deadlock in operating systems, break any one of the four Coffman conditions: mutual exclusion, hold and wait, no preemption, or circular wait."
     };
 
     function resetShowcaseVoice() {
@@ -1170,17 +1111,9 @@ document.addEventListener("DOMContentLoaded", function () {
     if (showcaseVoiceEn && showcaseVoiceHi && showcaseVoiceQuote) {
         showcaseVoiceEn.addEventListener("click", function () {
             showcaseLang = "english";
-            showcaseVoiceEn.style.background = "#dbeafe";
-            showcaseVoiceEn.style.borderColor = "#93c5fd";
-            showcaseVoiceEn.style.color = "#1d4ed8";
-            showcaseVoiceEn.style.fontWeight = "700";
-
-            showcaseVoiceHi.style.background = "#f1f5f9";
-            showcaseVoiceHi.style.borderColor = "var(--border-subtle)";
-            showcaseVoiceHi.style.color = "#334155";
-            showcaseVoiceHi.style.fontWeight = "600";
-
-            showcaseVoiceQuote.innerHTML = `&ldquo;${SHOWCASE_QUOTES.english}&rdquo;`;
+            showcaseVoiceEn.classList.add("active");
+            showcaseVoiceHi.classList.remove("active");
+            showcaseVoiceQuote.textContent = `"${SHOWCASE_QUOTES.english}"`;
             if (window.speechSynthesis && window.speechSynthesis.speaking) {
                 window.speechSynthesis.cancel();
                 resetShowcaseVoice();
@@ -1189,17 +1122,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
         showcaseVoiceHi.addEventListener("click", function () {
             showcaseLang = "hinglish";
-            showcaseVoiceHi.style.background = "#dbeafe";
-            showcaseVoiceHi.style.borderColor = "#93c5fd";
-            showcaseVoiceHi.style.color = "#1d4ed8";
-            showcaseVoiceHi.style.fontWeight = "700";
-
-            showcaseVoiceEn.style.background = "#f1f5f9";
-            showcaseVoiceEn.style.borderColor = "var(--border-subtle)";
-            showcaseVoiceEn.style.color = "#334155";
-            showcaseVoiceEn.style.fontWeight = "600";
-
-            showcaseVoiceQuote.innerHTML = `&ldquo;${SHOWCASE_QUOTES.hinglish}&rdquo;`;
+            showcaseVoiceHi.classList.add("active");
+            showcaseVoiceEn.classList.remove("active");
+            showcaseVoiceQuote.textContent = `"${SHOWCASE_QUOTES.hinglish}"`;
             if (window.speechSynthesis && window.speechSynthesis.speaking) {
                 window.speechSynthesis.cancel();
                 resetShowcaseVoice();
@@ -1207,7 +1132,6 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    // Initialize paused state on showcase equalizer
     if (showcaseVoiceEq) {
         showcaseVoiceEq.querySelectorAll("div").forEach(bar => {
             bar.style.animationPlayState = "paused";
@@ -1231,11 +1155,9 @@ document.addEventListener("DOMContentLoaded", function () {
             const targetLang = showcaseLang === "hinglish" ? "hi-IN" : "en-US";
             const utterance = new SpeechSynthesisUtterance(text);
             utterance.lang = targetLang;
-            
+
             const matchedVoice = getBestVoice(targetLang);
-            if (matchedVoice) {
-                utterance.voice = matchedVoice;
-            }
+            if (matchedVoice) utterance.voice = matchedVoice;
             utterance.rate = 0.95;
 
             if (showcaseVoiceIcon) showcaseVoiceIcon.textContent = "⏸";
@@ -1245,10 +1167,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 });
             }
 
-            utterance.onend = function () {
-                resetShowcaseVoice();
-            };
-
+            utterance.onend = resetShowcaseVoice;
             utterance.onerror = function (e) {
                 console.warn("Showcase voice error:", e);
                 resetShowcaseVoice();
@@ -1259,24 +1178,19 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    // Showcase Voice Submit (User Types Topic and Clicks Send)
     window.handleShowcaseVoiceSubmit = function (event) {
         if (event) event.preventDefault();
         const input = document.getElementById("showcaseVoiceInput");
         const query = input ? input.value.trim() : "";
         if (!query) return;
 
-        const quoteElem = document.getElementById("showcaseVoiceQuote");
-        const iconElem = document.getElementById("showcaseVoiceIcon");
-        const eqElem = document.getElementById("showcaseVoiceEq");
-
         const targetLang = showcaseLang === "hinglish" ? "hi-IN" : "en-US";
         const spokenText = showcaseLang === "hinglish"
-            ? `Sunho dhyan se! ${query} ke baare mein sabse zaroori concept yeh hai ki iska core definition aur formula exam ke liye bohot critical hai. Iska Section B block diagram zaroor prepare kar lena!`
-            : `Listen carefully! Regarding ${query}, this is an essential exam topic. Ensure you memorize the core definition and practice drawing the structural block diagram!`;
+            ? `Sunho dhyan se. ${query} ke liye sabse pehle direct definition likho, aur phir ek simple diagram ke saath example explain karo.`
+            : `For ${query}, begin with a concise two-mark definition and then explain the structural workflow with a labeled block diagram.`;
 
-        if (quoteElem) {
-            quoteElem.innerHTML = `&ldquo;${escapeHtml(spokenText)}&rdquo;`;
+        if (showcaseVoiceQuote) {
+            showcaseVoiceQuote.textContent = `"${spokenText}"`;
         }
 
         if ('speechSynthesis' in window) {
@@ -1291,19 +1205,15 @@ document.addEventListener("DOMContentLoaded", function () {
             if (matchedVoice) utterance.voice = matchedVoice;
             utterance.rate = 0.95;
 
-            if (iconElem) iconElem.textContent = "⏸";
-            if (eqElem) {
-                eqElem.querySelectorAll("div").forEach(bar => {
+            if (showcaseVoiceIcon) showcaseVoiceIcon.textContent = "⏸";
+            if (showcaseVoiceEq) {
+                showcaseVoiceEq.querySelectorAll("div").forEach(bar => {
                     bar.style.animationPlayState = "running";
                 });
             }
 
-            utterance.onend = function () {
-                resetShowcaseVoice();
-            };
-            utterance.onerror = function () {
-                resetShowcaseVoice();
-            };
+            utterance.onend = resetShowcaseVoice;
+            utterance.onerror = resetShowcaseVoice;
 
             window._showcaseUtterance = utterance;
             window.speechSynthesis.speak(utterance);
@@ -1311,64 +1221,4 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (input) input.value = "";
     };
-
-    // ==========================================
-    // FLOATING APPLE-STYLE DOCK INTERACTIVE NAVIGATION
-    // ==========================================
-    const dockItems = document.querySelectorAll(".dock-item");
-    if (dockItems.length > 0) {
-        dockItems.forEach(item => {
-            item.addEventListener("click", function (e) {
-                const targetPanelId = this.getAttribute("data-target");
-                const href = this.getAttribute("href");
-
-                if (href && href.includes("/studio")) {
-                    return; // Normal link to study studio
-                }
-
-                if (this.getAttribute("data-action") === "home" || (href && href === "#home")) {
-                    e.preventDefault();
-                    window.scrollTo({ top: 0, behavior: "smooth" });
-                    dockItems.forEach(d => d.classList.remove("active"));
-                    this.classList.add("active");
-                    return;
-                }
-
-                if (targetPanelId) {
-                    e.preventDefault();
-
-                    // Activate the corresponding showcase tab button
-                    const matchingTabBtn = document.querySelector(`.showcase-tab-btn[data-target="${targetPanelId}"]`);
-                    if (matchingTabBtn) {
-                        matchingTabBtn.click();
-                    }
-
-                    dockItems.forEach(d => d.classList.remove("active"));
-                    this.classList.add("active");
-
-                    // Smooth scroll directly to the features capabilities section
-                    const featuresSection = document.getElementById("features");
-                    if (featuresSection) {
-                        const topPos = featuresSection.getBoundingClientRect().top + window.pageYOffset - 75;
-                        window.scrollTo({ top: topPos, behavior: "smooth" });
-                    }
-                }
-            });
-        });
-
-        // Keep dock highlighted in sync when tabs are clicked directly
-        showcaseTabBtns.forEach(btn => {
-            btn.addEventListener("click", function () {
-                const targetId = this.getAttribute("data-target");
-                if (!targetId) return;
-                dockItems.forEach(d => {
-                    if (d.getAttribute("data-target") === targetId) {
-                        d.classList.add("active");
-                    } else if (d.getAttribute("data-target")) {
-                        d.classList.remove("active");
-                    }
-                });
-            });
-        });
-    }
 });

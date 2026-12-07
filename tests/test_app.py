@@ -4,7 +4,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from app import app, build_local_study_material
+from app import app, build_local_study_material, generate_interactive_study_data
 
 
 class StudyMaterialFallbackTests(unittest.TestCase):
@@ -24,6 +24,20 @@ class StudyMaterialFallbackTests(unittest.TestCase):
         self.assertIn("Section B: 7-Mark", result)
         self.assertIn("Section C: 10-Mark", result)
         self.assertIn("Predicted Exam Topics", result)
+        self.assertNotIn("92%", result)
+
+    def test_interactive_study_data_parses_real_notes_without_fake_trivia(self):
+        notes = "Binary Search: Splits a sorted array in half each step to locate targets in O(log n) time."
+        result_md = build_local_study_material(notes)
+        kit = generate_interactive_study_data(notes, result_md, "algorithms.pdf")
+
+        self.assertTrue(len(kit["flashcards"]) >= 1)
+        self.assertTrue(len(kit["quiz"]) >= 1)
+        quiz_text = " ".join(q["question"] for q in kit["quiz"])
+        self.assertNotIn("NoteLense study framework", quiz_text)
+        preds_text = " ".join(p["frequency"] + p["probability"] for p in kit["aktu"]["predicted_topics"])
+        self.assertNotIn("Asked in 3 previous", preds_text)
+        self.assertNotIn("94%", preds_text)
 
 
 class RouteTests(unittest.TestCase):
@@ -37,6 +51,9 @@ class RouteTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn(b"NoteLense", response.data)
         self.assertIn(b"/studio", response.data)
+        self.assertNotIn(b"Join thousands of students", response.data)
+        self.assertNotIn(b"94% Probability", response.data)
+        self.assertNotIn(b"load_workspace", response.data)
 
     def test_studio_page_renders_successfully(self):
         response = self.client.get("/studio")
@@ -45,6 +62,8 @@ class RouteTests(unittest.TestCase):
         self.assertIn(b'Study Cockpit', response.data)
         self.assertIn(b'Analyze With Gemini', response.data)
         self.assertIn(b'id="uploadForm"', response.data)
+        self.assertIn(b'id="mobileMenuToggle"', response.data)
+        self.assertIn(b'id="voiceAskForm"', response.data)
 
     def test_logged_in_user_redirects_from_home_to_studio(self):
         with self.client.session_transaction() as sess:

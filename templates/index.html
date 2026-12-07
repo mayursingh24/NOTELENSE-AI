@@ -5,20 +5,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>NoteLense — Academic Notes & Exam Studio | Zoom into what matters</title>
-    <meta name="description" content="Turn chaotic lecture notes, slides, and handwritten scans into structured exam-ready study formats using Google Gemini AI and OCR. Built for school, college, and university students.">
+    <title>NoteLense — Academic Notes & Exam Study Workspace</title>
+    <meta name="description" content="Convert lecture PDFs, Word handouts, and handwritten note scans into page-cited summaries, structured exam answers, flashcards, practice quizzes, and voice explanations.">
 
     <link rel="icon" href="{{ url_for('static', filename='images/favicon.png') }}">
 
-    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+    <!-- Typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
     <!-- Stylesheet -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=10.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=14.0">
 
-    <!-- Markdown & Math Rendering Libraries -->
+    <!-- Markdown & Math Rendering -->
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
@@ -36,195 +36,157 @@
 <header>
     <nav class="navbar">
         <a href="#home" class="logo-brand">
-            <img src="{{ url_for('static', filename='images/logo-dark.png') }}" alt="NoteLense AI">
+            <img src="{{ url_for('static', filename='images/logo-dark.png') }}" alt="NoteLense">
         </a>
 
-        <div class="nav-links">
+        <div class="nav-links" id="primaryNavLinks">
             <a href="#home" class="active">Overview</a>
+            <a href="#workflow">Workflow</a>
             <a href="#features">Capabilities</a>
-            <a href="#workflow">How It Works</a>
-            <a href="#academics">For All Academics</a>
-            <a href="{{ url_for('studio') }}">Study Studio</a>
+            <a href="#academics">Academics</a>
+            <a href="{{ url_for('studio') }}">Studio</a>
             <a href="#faq">FAQ</a>
             <a href="#about">Team</a>
-            <div class="mobile-only-menu-auth" style="display:none;">
+            <div class="mobile-only-menu-auth">
                 {% if user %}
-                <a href="{{ url_for('studio') }}" class="btn-primary" style="text-align:center; justify-content:center;">Open Study Studio ↗</a>
-                <a href="{{ url_for('history') }}" class="btn-ghost" style="text-align:center; justify-content:center;">Study History</a>
-                <a href="{{ url_for('profile') }}" class="btn-ghost" style="text-align:center; justify-content:center;">Profile ({{ user.name }})</a>
-                <a href="{{ url_for('logout') }}" class="btn-ghost" style="color:var(--accent-crimson); text-align:center; justify-content:center;">Logout</a>
+                <a href="{{ url_for('studio') }}" class="btn-primary mobile-auth-btn">Open Study Studio</a>
+                <a href="{{ url_for('history') }}" class="btn-ghost mobile-auth-btn">Study History</a>
+                <a href="{{ url_for('profile') }}" class="btn-ghost mobile-auth-btn">Profile ({{ user.name }})</a>
+                <a href="{{ url_for('logout') }}" class="btn-ghost mobile-auth-btn nav-logout-link">Logout</a>
                 {% else %}
-                <a href="{{ url_for('studio') }}" class="btn-primary" style="text-align:center; justify-content:center;">Launch Studio ↗</a>
-                <a href="{{ url_for('login') }}" class="btn-ghost" style="text-align:center; justify-content:center;">Log In</a>
-                <a href="{{ url_for('signup') }}" class="btn-ghost" style="text-align:center; justify-content:center;">Sign Up Free</a>
+                <a href="{{ url_for('studio') }}" class="btn-primary mobile-auth-btn">Open Study Studio</a>
+                <a href="{{ url_for('login') }}" class="btn-ghost mobile-auth-btn">Log in</a>
+                <a href="{{ url_for('signup') }}" class="btn-ghost mobile-auth-btn">Create account</a>
                 {% endif %}
             </div>
         </div>
 
         <div class="nav-actions">
             {% if user %}
-            <a href="{{ url_for('history') }}" class="btn-ghost">History</a>
-            <a href="{{ url_for('profile') }}" class="btn-ghost">Profile</a>
-            <a href="{{ url_for('logout') }}" class="btn-ghost" style="color:var(--accent-crimson);">Logout</a>
-            <a href="{{ url_for('studio') }}" class="btn-primary">Studio ↗</a>
+            <a href="{{ url_for('history') }}" class="btn-quiet-link nav-desktop-only">History</a>
+            <a href="{{ url_for('profile') }}" class="btn-quiet-link nav-desktop-only">Profile</a>
+            <a href="{{ url_for('logout') }}" class="btn-quiet-link nav-logout-link nav-desktop-only">Logout</a>
+            <a href="{{ url_for('studio') }}" class="btn-primary">Open Studio</a>
             {% else %}
-            <a href="{{ url_for('login') }}" class="btn-ghost">Log In</a>
-            <a href="{{ url_for('studio') }}" class="btn-primary">Studio ↗</a>
+            <a href="{{ url_for('login') }}" class="btn-quiet-link nav-desktop-only">Log in</a>
+            <a href="{{ url_for('studio') }}" class="btn-primary">Open Studio</a>
             {% endif %}
-            <button class="mobile-menu-btn" id="mobileMenuToggle" aria-label="Toggle menu">☰</button>
+            <button class="mobile-menu-btn" id="mobileMenuToggle" aria-label="Toggle menu" aria-expanded="false">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="18" x2="20" y2="18"></line></svg>
+            </button>
         </div>
     </nav>
 </header>
 
-<!-- ================= HERO SECTION (REFERENCE BLUEPRINT) ================= -->
+<!-- ================= HERO SECTION ================= -->
 <section class="hero" id="home">
     <div class="container">
         <div class="hero-grid">
-            <!-- Hero Left Column -->
             <div class="hero-left">
-                <div class="hero-pill-badge">
-                    <span class="badge-indicator-dot"></span>
-                    <span>AI Study Studio for School, College & University Exams</span>
-                </div>
-
                 <h1 class="hero-headline">
-                    Master Every 
-                    <span class="inline-avatar-pill">
-                        <img src="{{ url_for('static', filename='images/avatar-1.jpg') }}" alt="Student">
-                        <img src="{{ url_for('static', filename='images/avatar-2.jpg') }}" alt="Student">
-                        <img src="{{ url_for('static', filename='images/avatar-3.jpg') }}" alt="Student">
-                    </span>
-                    Exam<br>
-                    From <span class="highlight-accent">Raw Notes.</span>
+                    Turn raw lecture notes into structured <span class="highlight-accent">exam study</span>
                 </h1>
 
                 <p class="hero-subhead">
-                    Upload lecture slides, handwritten notebook scans, textbook PDFs, or DOCX handouts. NoteLense converts unorganized material into high-retention study assets — chapter summaries, viva defenses, 3D flip flashcards, timed mock tests, and voice tutor lectures.
+                    Upload lecture slides, handwritten notebook scans, textbook PDFs, or Word handouts. NoteLense extracts page-cited text and builds structured summaries, Q&A answers, exam outlines, flashcards, mock quizzes, and voice explanations.
                 </p>
 
                 <div class="hero-actions">
-                    <div class="glow-effect-wrapper">
-                        <div class="glow-effect-bg"></div>
-                        <a href="{{ url_for('studio') }}" class="glow-button">
-                            Open Study Studio ↗
-                        </a>
-                    </div>
-                    <a href="#features" class="btn-ghost">
-                        Explore All Features
+                    <a href="{{ url_for('studio') }}" class="btn-primary btn-lg">
+                        <span>Open Study Studio</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
+                    </a>
+                    <a href="#features" class="btn-ghost btn-lg">
+                        Explore capabilities
                     </a>
                 </div>
 
                 <div class="trust-strip">
-                    <div class="avatar-stack">
-                        <img src="{{ url_for('static', filename='images/avatar-1.jpg') }}" alt="Student">
-                        <img src="{{ url_for('static', filename='images/avatar-2.jpg') }}" alt="Student">
-                        <img src="{{ url_for('static', filename='images/avatar-3.jpg') }}" alt="Student">
-                    </div>
                     <div class="trust-text">
-                        <strong>TRUSTED BY SRMCEM STUDENTS</strong>
-                        <span>Open Academic Study Studio for All Colleges & Schools • 100% Free</span>
+                        <strong>Built at SRMCEM Lucknow for college and university study</strong>
+                        <span>Supports PDF, DOCX, TXT, and scanned notebook pages with local history</span>
                     </div>
                 </div>
             </div>
 
-            <!-- Hero Right Column (Authentic Student Visual Card) -->
             <div class="hero-right">
-                <div class="hero-card-frame">
-                    <img src="{{ url_for('static', filename='images/hero-student.jpg') }}" alt="Student studying with NoteLense" class="hero-main-photo">
-                    
-                    <div class="floating-badge badge-top-left">
-                        <span class="badge-icon">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-                        </span>
-                        <span>Multi-Format OCR (PDF, DOCX, Scans)</span>
-                    </div>
-
-                    <div class="floating-badge badge-top-right">
-                        <span class="badge-indicator-dot"></span>
-                        <span>13 Exam Sections Ready</span>
-                    </div>
-
-                    <div class="floating-badge badge-bottom-left">
-                        <span class="badge-icon">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg>
-                        </span>
-                        <span>Source Citations & Exact Page Tags</span>
-                    </div>
-
-                    <div class="badge-floating-circle" title="Academic Excellence">
-                        🎓
-                    </div>
-                </div>
+                <figure class="hero-card-frame">
+                    <img src="{{ url_for('static', filename='images/hero-student.jpg') }}" alt="Student studying handwritten notes beside a laptop in a library" class="hero-main-photo">
+                    <figcaption class="hero-photo-caption">
+                        <span>Combines scanned handwritten notebooks and typed handouts with page citations</span>
+                        <span class="citation-pill-static">[Page 4]</span>
+                    </figcaption>
+                </figure>
             </div>
         </div>
     </div>
 </section>
 
-<!-- ================= HOW IT WORKS (3 SIMPLE STEPS) ================= -->
+<!-- ================= HOW IT WORKS (3 STEPS) ================= -->
 <section class="how-it-works-section" id="workflow">
     <div class="container">
         <div class="section-header">
-            <span class="section-eyebrow">Seamless Workflow</span>
-            <h2 class="section-title">How NoteLense Works</h2>
-            <p class="section-desc">From raw lecture material to complete exam mastery in three simple steps.</p>
+            <span class="section-eyebrow">Workflow</span>
+            <h2 class="section-title">From uploaded notes to focused revision</h2>
+            <p class="section-desc">Upload your documents once and work across summaries, targeted questions, flashcards, and timed self-tests.</p>
         </div>
 
         <div class="steps-grid">
             <div class="step-card">
                 <div class="step-number-badge">01</div>
-                <h3 class="step-title">Upload Raw Study Material</h3>
-                <p class="step-desc">Drop your lecture slides, handwritten notes, textbook chapters, or DOCX assignments. Multi-document upload allows combining multiple syllabus units at once.</p>
+                <h3 class="step-title">Upload source files</h3>
+                <p class="step-desc">Add single or multiple PDFs, Word documents, plain text files, or photos of handwritten pages up to 20 MB per session.</p>
             </div>
 
             <div class="step-card">
                 <div class="step-number-badge">02</div>
-                <h3 class="step-title">OCR & Document Intelligence</h3>
-                <p class="step-desc">Tesseract OCR extracts clear text from scans. NoteLense maps exact page boundaries [Page 1], [Page 2], and analyzes core concepts using Google Gemini AI.</p>
+                <h3 class="step-title">Extract text and page tags</h3>
+                <p class="step-desc">PyPDF2 reads digital text while Tesseract OCR and Poppler process scanned images, preserving markers such as [Page 1] and [Page 2].</p>
             </div>
 
             <div class="step-card">
                 <div class="step-number-badge">03</div>
-                <h3 class="step-title">Interactive Study & Retention</h3>
-                <p class="step-desc">Engage with your generated study kit: read chapter-wise summaries, practice 3D flip flashcards, test yourself with timed quizzes, or listen to voice lectures in English or Hinglish.</p>
+                <h3 class="step-title">Revise across six views</h3>
+                <p class="step-desc">Switch between structured summaries, Q&A with quotes, exam mark breakdowns, flip cards, an 8-minute quiz, and spoken narration.</p>
             </div>
         </div>
     </div>
 </section>
 
-<!-- ================= INTERACTIVE STUDY CAPABILITIES SHOWCASE ================= -->
+<!-- ================= INTERACTIVE CAPABILITIES SHOWCASE ================= -->
 <section class="section" id="features">
     <div class="container">
-        <div class="section-header" style="text-align:center; max-width:680px; margin:0 auto 36px;">
-            <span class="section-eyebrow">Academic Study Engine</span>
-            <h2 class="section-title">Engineered For High-Retention Mastery</h2>
-            <p class="section-desc">Interact with any capability below to explore how NoteLense turns unorganized notes into verified exam-ready assets.</p>
+        <div class="section-header">
+            <span class="section-eyebrow">Capabilities</span>
+            <h2 class="section-title">Six study tools in one workspace</h2>
+            <p class="section-desc">Select any tab below to inspect how NoteLense organizes uploaded course material for exam preparation.</p>
         </div>
 
-        <!-- Dynamic Horizontal Showcase Tabs -->
+        <!-- Horizontal Showcase Tabs -->
         <div class="showcase-tabs-nav" id="showcaseTabs">
             <button type="button" class="showcase-tab-btn active" data-target="panelSummary">
-                <span>📑</span>
-                <span>Smart Summary & Citations</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                <span>Smart Summary</span>
             </button>
             <button type="button" class="showcase-tab-btn" data-target="panelAsk">
-                <span>💬</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
                 <span>Ask Your PDF</span>
             </button>
             <button type="button" class="showcase-tab-btn" data-target="panelExam">
-                <span>🎓</span>
-                <span>AKTU Exam Mode</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
+                <span>Exam Mode</span>
             </button>
             <button type="button" class="showcase-tab-btn" data-target="panelCards">
-                <span>🃏</span>
-                <span>3D Active Recall Flashcards</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"></rect><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                <span>Flashcards</span>
             </button>
             <button type="button" class="showcase-tab-btn" data-target="panelQuiz">
-                <span>📝</span>
-                <span>Timed Mock Quiz</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                <span>Timed Quiz</span>
             </button>
             <button type="button" class="showcase-tab-btn" data-target="panelVoice">
-                <span>🎙️</span>
-                <span>AI Voice Tutor</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+                <span>Voice Tutor</span>
             </button>
         </div>
 
@@ -234,45 +196,49 @@
             <div class="showcase-panel active" id="panelSummary">
                 <div class="deepdive-split">
                     <div class="deepdive-content">
-                        <span class="deepdive-tag">📑 Chapter-Wise & Topic-Wise</span>
-                        <h3 class="deepdive-title" style="font-size:1.9rem;">Verified Summaries With Exact Page Citations</h3>
+                        <span class="deepdive-tag">Chapter summaries & citations</span>
+                        <h3 class="deepdive-title">Summaries traced back to exact source pages</h3>
                         <p class="deepdive-desc">
-                            Never wonder where an answer came from. NoteLense breaks dense coursebooks, professor lecture slides, and scanned notes into structured chapters with clickable source citations <span class="citation-badge-demo">[Page X]</span> linking directly to your original document.
+                            NoteLense breaks long lecture slides and scanned pages into structured summaries with clickable page references such as <span class="citation-pill-static">[Page 4]</span> so you can cross-check any definition against your notes.
                         </p>
                         <div class="deepdive-highlights">
                             <div class="deepdive-highlight-item">
-                                <div class="deepdive-highlight-icon">✓</div>
-                                <div class="deepdive-highlight-text"><strong>Exact Page Numbers:</strong> Citations link directly to original document page boundaries.</div>
+                                <div class="deepdive-highlight-icon">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                </div>
+                                <div class="deepdive-highlight-text"><strong>Page citations:</strong> Every summary references original page boundaries preserved during extraction.</div>
                             </div>
                             <div class="deepdive-highlight-item">
-                                <div class="deepdive-highlight-icon">✓</div>
-                                <div class="deepdive-highlight-text"><strong>Adaptive Levels:</strong> Switch between ELI5 analogies, high school basics, and university depth.</div>
+                                <div class="deepdive-highlight-icon">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                </div>
+                                <div class="deepdive-highlight-text"><strong>Four explanation levels:</strong> Switch between ELI5 analogies, beginner explanations, university depth, and exam format.</div>
                             </div>
                         </div>
-                        <div style="margin-top:10px;">
-                            <a href="{{ url_for('studio') }}" class="btn-primary">Try Summarizer In Cockpit ↗</a>
+                        <div class="deepdive-cta-row">
+                            <a href="{{ url_for('studio') }}" class="btn-primary">Open Summarizer in Studio</a>
                         </div>
                     </div>
                     <div class="deepdive-card">
                         <div class="deepdive-card-header">
                             <div class="deepdive-card-title">
-                                <span>📄</span>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
                                 <span>Operating_Systems_Unit3.pdf</span>
                             </div>
-                            <span class="citation-badge-demo">Page 4 of 32 ↗</span>
+                            <span class="citation-badge-demo">Page 4 of 32</span>
                         </div>
-                        <div style="font-size:12px; color:var(--text-muted); margin-bottom:10px; text-transform:uppercase; font-weight:600;">
-                            Chapter Summary • Concurrency & Deadlocks
+                        <div class="preview-meta-label">
+                            Chapter Summary · Concurrency & Deadlocks
                         </div>
-                        <h4 style="font-size:14px; font-weight:700; color:var(--text-primary); margin-bottom:6px;">
+                        <h4 class="preview-subheading">
                             1. Coffman Conditions for Deadlock
                         </h4>
-                        <p style="font-size:13px; line-height:1.5; color:var(--text-secondary); margin-bottom:10px;">
-                            Deadlock occurs if all four conditions hold simultaneously: Mutual Exclusion, Hold & Wait, No Preemption, and Circular Wait <span class="citation-badge-demo">[Page 4]</span>.
+                        <p class="preview-body">
+                            Deadlock arises when four conditions hold simultaneously: mutual exclusion, hold and wait, no preemption, and circular wait <span class="citation-pill-static">[Page 4]</span>.
                         </p>
                         <div class="quote-verify-box">
-                            <strong>🔍 Verified Textbook Quote (Page 4):</strong><br>
-                            <em>"A deadlock situation on a resource can arise if and only if four conditions hold simultaneously..."</em>
+                            <strong>Source quote (Page 4):</strong>
+                            <div>"A deadlock situation on a resource can arise if and only if four conditions hold simultaneously."</div>
                         </div>
                     </div>
                 </div>
@@ -283,99 +249,107 @@
                 <div class="deepdive-split reverse">
                     <div class="deepdive-card">
                         <div class="deepdive-card-header">
-                            <div class="deepdive-card-title"><span>💬</span><span>Ask Your PDF • Interactive Q&A</span></div>
-                            <span style="font-size:11px; background:#e0f2fe; color:#0369a1; padding:2px 8px; border-radius:4px; font-weight:600;">Multi-PDF Active</span>
-                        </div>
-                        <div style="display:flex; flex-direction:column; gap:10px;">
-                            <div style="align-self:flex-end; background:#2563eb; color:#ffffff; padding:8px 12px; border-radius:12px 12px 2px 12px; font-size:12px; max-width:85%;">
-                                Explain Banker's Algorithm safety state simply.
+                            <div class="deepdive-card-title">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                                <span>Ask Your PDF · Document Q&A</span>
                             </div>
-                            <div style="align-self:flex-start; background:#ffffff; border:1px solid var(--border-subtle); padding:10px 14px; border-radius:12px 12px 12px 2px; font-size:12px; line-height:1.5; color:var(--text-primary); max-width:92%; box-shadow:var(--shadow-sm);">
-                                <div style="font-weight:600; margin-bottom:4px; color:#2563eb; display:flex; align-items:center; gap:6px;">
-                                    <span>✨ NoteLense AI</span>
-                                    <span class="citation-badge-demo">[Page 12: Section 3.4]</span>
+                            <span class="doc-badge-pill">Multi-PDF Context</span>
+                        </div>
+                        <div class="preview-chat-stack">
+                            <div class="preview-chat-user">
+                                Explain the Banker's Algorithm safety check in simple steps
+                            </div>
+                            <div class="preview-chat-ai">
+                                <div class="preview-chat-ai-head">
+                                    <strong>NoteLense</strong>
+                                    <span class="citation-pill-static">[Page 12]</span>
                                 </div>
-                                A system is in a <strong>safe state</strong> if there exists a safe sequence of processes such that remaining resource requests can be satisfied without deadlock.
-                                <div class="quote-verify-box" style="margin-top:6px; font-size:11px;">
-                                    <strong>Source Citation:</strong> <em>"Safety algorithm checks if Need ≤ Work for allocation."</em>
+                                <p>A system stays in a safe state if at least one execution sequence lets every process satisfy its remaining Need within currently available Work resources.</p>
+                                <div class="quote-verify-box">
+                                    <strong>Citation:</strong> "Safety algorithm checks whether Need ≤ Work for allocation."
                                 </div>
                             </div>
                         </div>
                     </div>
                     <div class="deepdive-content">
-                        <span class="deepdive-tag">💬 Live Document Q&A</span>
-                        <h3 class="deepdive-title" style="font-size:1.9rem;">Ask Your Notes Anything — With Proof</h3>
+                        <span class="deepdive-tag">Document Q&A</span>
+                        <h3 class="deepdive-title">Query single or multiple uploaded files directly</h3>
                         <p class="deepdive-desc">
-                            Stuck on a tricky concept before exams? Ask your syllabus anything. NoteLense searches your single or multi-page documents simultaneously and pinpoints the exact reference paragraph.
+                            Ask conceptual or formula questions across uploaded PDFs and slides. NoteLense searches the active text context and points back to matching page citations.
                         </p>
                         <div class="deepdive-highlights">
                             <div class="deepdive-highlight-item">
-                                <div class="deepdive-highlight-icon">✓</div>
-                                <div class="deepdive-highlight-text"><strong>Click-to-Verify Quotes:</strong> View original verbatim textbook sentences instantly.</div>
+                                <div class="deepdive-highlight-icon">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                </div>
+                                <div class="deepdive-highlight-text"><strong>Combined PDF context:</strong> Upload lecture handouts alongside lab notes in one analysis batch.</div>
                             </div>
                             <div class="deepdive-highlight-item">
-                                <div class="deepdive-highlight-icon">✓</div>
-                                <div class="deepdive-highlight-text"><strong>Multi-PDF Knowledge:</strong> Upload notes, PYQs, and textbooks in one workspace.</div>
+                                <div class="deepdive-highlight-icon">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                </div>
+                                <div class="deepdive-highlight-text"><strong>Level-aware replies:</strong> Answers adjust automatically to the active difficulty toggle.</div>
                             </div>
                         </div>
-                        <div style="margin-top:10px;">
-                            <a href="{{ url_for('studio') }}" class="btn-primary">Ask Doubts in Cockpit ↗</a>
+                        <div class="deepdive-cta-row">
+                            <a href="{{ url_for('studio') }}" class="btn-primary">Ask Notes in Studio</a>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- PANEL 3: AKTU EXAM MODE -->
+            <!-- PANEL 3: EXAM MODE -->
             <div class="showcase-panel" id="panelExam">
                 <div class="deepdive-split">
                     <div class="deepdive-content">
-                        <span class="deepdive-tag">🎓 Semester Exam Format</span>
-                        <h3 class="deepdive-title" style="font-size:1.9rem;">Calibrated For Semester Marking Schemes</h3>
+                        <span class="deepdive-tag">Semester exam formatting</span>
+                        <h3 class="deepdive-title">Formatted for 2-mark, 7-mark, and 10-mark answers</h3>
                         <p class="deepdive-desc">
-                            Stop writing generic essays that lose marks. NoteLense structures notes directly into university exam patterns: 2-Mark definitions with formulas, 7-Mark conceptual answers with ASCII block diagrams, and 10-Mark comprehensive answers.
+                            Organizes dense theory into direct exam structures tailored to university marking schemes, separating concise definitions from diagram-backed conceptual questions.
                         </p>
                         <div class="deepdive-highlights">
                             <div class="deepdive-highlight-item">
-                                <div class="deepdive-highlight-icon">✓</div>
-                                <div class="deepdive-highlight-text"><strong>Section A (2-Mark):</strong> Laser-focused definitions and direct formulas.</div>
+                                <div class="deepdive-highlight-icon">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                </div>
+                                <div class="deepdive-highlight-text"><strong>Section A (2-Mark):</strong> Short definitions and essential formulas.</div>
                             </div>
                             <div class="deepdive-highlight-item">
-                                <div class="deepdive-highlight-icon">✓</div>
-                                <div class="deepdive-highlight-text"><strong>Section B (7-Mark):</strong> Structured concepts with ASCII architectural block diagrams.</div>
-                            </div>
-                            <div class="deepdive-highlight-item">
-                                <div class="deepdive-highlight-icon">✓</div>
-                                <div class="deepdive-highlight-text"><strong>Predicted Topics:</strong> Recurrence probability tags (e.g. <em>🔥 94% Probability</em>).</div>
+                                <div class="deepdive-highlight-icon">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                </div>
+                                <div class="deepdive-highlight-text"><strong>Section B (7-Mark) & C (10-Mark):</strong> Structured bullet points, working mechanisms, and text block diagrams.</div>
                             </div>
                         </div>
-                        <div style="margin-top:10px;">
-                            <a href="{{ url_for('studio') }}" class="btn-primary">Generate Exam Pack ↗</a>
+                        <div class="deepdive-cta-row">
+                            <a href="{{ url_for('studio') }}" class="btn-primary">Open Exam Mode</a>
                         </div>
                     </div>
                     <div class="deepdive-card">
                         <div class="deepdive-card-header">
-                            <div class="deepdive-card-title"><span>🎓</span><span>AKTU Engineering Exam Blueprint</span></div>
-                            <span class="exam-tier-badge tier-pred">🔥 94% Probability</span>
+                            <div class="deepdive-card-title">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
+                                <span>Semester Exam Breakdown</span>
+                            </div>
+                            <span class="doc-badge-pill">Unit 3 · High Emphasis</span>
                         </div>
                         <div class="exam-tier-grid">
                             <div class="exam-tier-card">
                                 <div class="exam-tier-header">
-                                    <span class="exam-tier-badge tier-2m">Section A • 2 Marks</span>
-                                    <span style="font-size:11px; color:var(--text-muted);">Direct Definition</span>
+                                    <span class="exam-tier-badge tier-2m">Section A · 2 Marks</span>
+                                    <span class="preview-meta-sub">Direct Definition</span>
                                 </div>
-                                <p style="font-size:12px; color:var(--text-secondary); margin:0;">
-                                    <strong>Q: Define Thrashing in OS.</strong><br>
-                                    A state where the CPU spends more time paging than executing actual processes, dropping throughput to near zero.
+                                <p class="preview-body-sm">
+                                    <strong>Q: Define thrashing in operating systems.</strong><br>
+                                    A state where excessive paging keeps the CPU busy swapping frames rather than executing process instructions.
                                 </p>
                             </div>
                             <div class="exam-tier-card">
                                 <div class="exam-tier-header">
-                                    <span class="exam-tier-badge tier-7m">Section B • 7 Marks</span>
-                                    <span style="font-size:11px; color:var(--text-muted);">Concepts + Diagram</span>
+                                    <span class="exam-tier-badge tier-7m">Section B · 7 Marks</span>
+                                    <span class="preview-meta-sub">Architecture Diagram</span>
                                 </div>
-                                <pre style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:6px; font-size:10px; color:#0f172a; margin:0; overflow-x:auto;">
-[Logical Address] ➔ [Page Table Map] ➔ [Frame # | Offset] ➔ [Physical RAM]
-                                </pre>
+                                <pre class="preview-diagram">[Logical Address] -> [Page Table Map] -> [Frame # | Offset] -> [Physical RAM]</pre>
                             </div>
                         </div>
                     </div>
@@ -386,62 +360,64 @@
             <div class="showcase-panel" id="panelCards">
                 <div class="deepdive-split reverse">
                     <div class="uiverse-flip-container">
-                        <div class="uiverse-card" id="demoFlipCard" title="Click or hover to flip card">
+                        <div class="uiverse-card" id="demoFlipCard" title="Click to flip card">
                             <div class="uiverse-card-inner">
                                 <div class="uiverse-front">
                                     <div class="uiverse-front-content">
                                         <div>
-                                            <span class="uiverse-badge">Flashcard #04 • Active Recall</span>
-                                            <h3 class="uiverse-q-title">What are the 4 essential conditions for a Deadlock?</h3>
+                                            <span class="uiverse-badge">Flashcard 04 · Active recall</span>
+                                            <h3 class="uiverse-q-title">What are the four conditions required for a deadlock?</h3>
                                         </div>
                                         <div class="uiverse-hint">
-                                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4"/></svg>
-                                            <span>Hover or click to flip answer</span>
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+                                            <span>Click to flip card</span>
                                         </div>
                                     </div>
                                 </div>
                                 <div class="uiverse-back">
                                     <div class="uiverse-back-header">
-                                        <span class="uiverse-badge" style="background:rgba(16,185,129,0.2); color:#34d399; border-color:rgba(52,211,153,0.3);">Verified Answer</span>
+                                        <span class="uiverse-badge uiverse-badge-verified">Answer · Page 4</span>
                                     </div>
                                     <div class="uiverse-answer-body">
-                                        <ol style="padding-left:16px; margin:0; font-size:11.5px; line-height:1.5;">
-                                            <li><strong>Mutual Exclusion:</strong> Non-shareable resource.</li>
-                                            <li><strong>Hold and Wait:</strong> Holding resource, waiting for more.</li>
-                                            <li><strong>No Preemption:</strong> Released only voluntarily.</li>
-                                            <li><strong>Circular Wait:</strong> Closed chain of waiting.</li>
+                                        <ol class="uiverse-answer-list">
+                                            <li><strong>Mutual exclusion:</strong> Resource cannot be shared at once.</li>
+                                            <li><strong>Hold and wait:</strong> Process holds one resource while waiting.</li>
+                                            <li><strong>No preemption:</strong> Released only voluntarily by the process.</li>
+                                            <li><strong>Circular wait:</strong> Closed chain of waiting processes.</li>
                                         </ol>
                                     </div>
-                                    <div>
-                                        <div class="uiverse-recall-actions">
-                                            <button class="uiverse-recall-btn again">Again 10m</button>
-                                            <button class="uiverse-recall-btn hard">Hard 1d</button>
-                                            <button class="uiverse-recall-btn good">Good 3d</button>
-                                            <button class="uiverse-recall-btn easy">Easy 7d</button>
-                                        </div>
+                                    <div class="uiverse-recall-actions">
+                                        <button type="button" class="uiverse-recall-btn again">Again 10m</button>
+                                        <button type="button" class="uiverse-recall-btn hard">Hard 1d</button>
+                                        <button type="button" class="uiverse-recall-btn good">Good 3d</button>
+                                        <button type="button" class="uiverse-recall-btn easy">Easy 7d</button>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
                     <div class="deepdive-content">
-                        <span class="deepdive-tag">🃏 Active Recall</span>
-                        <h3 class="deepdive-title" style="font-size:1.9rem;">Tactile 3D Flip Flashcards & Spaced Repetition</h3>
+                        <span class="deepdive-tag">Active recall deck</span>
+                        <h3 class="deepdive-title">Interactive 3D flip cards built from your terms</h3>
                         <p class="deepdive-desc">
-                            Active recall doubles exam retention. NoteLense extracts question-answer cards automatically, renders tactile 3D cards that flip with smooth physics, and schedules spaced repetition intervals.
+                            Key definitions extracted from your notes are organized into flip cards supporting click and Spacebar controls alongside self-rating recall intervals.
                         </p>
                         <div class="deepdive-highlights">
                             <div class="deepdive-highlight-item">
-                                <div class="deepdive-highlight-icon">✓</div>
-                                <div class="deepdive-highlight-text"><strong>Tactile 3D Mechanics:</strong> Rotating border gradient and keyboard flip support.</div>
+                                <div class="deepdive-highlight-icon">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                </div>
+                                <div class="deepdive-highlight-text"><strong>Keyboard navigation:</strong> Flip cards quickly using click or Spacebar.</div>
                             </div>
                             <div class="deepdive-highlight-item">
-                                <div class="deepdive-highlight-icon">✓</div>
-                                <div class="deepdive-highlight-text"><strong>Spaced Repetition:</strong> Interval rating buttons (Again, Hard, Good, Easy).</div>
+                                <div class="deepdive-highlight-icon">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                </div>
+                                <div class="deepdive-highlight-text"><strong>Difficulty ratings:</strong> Mark cards as Again, Hard, Good, or Easy during review.</div>
                             </div>
                         </div>
-                        <div style="margin-top:10px;">
-                            <a href="{{ url_for('studio') }}" class="btn-primary">Practice Flashcards ↗</a>
+                        <div class="deepdive-cta-row">
+                            <a href="{{ url_for('studio') }}" class="btn-primary">Practice Flashcards</a>
                         </div>
                     </div>
                 </div>
@@ -451,44 +427,51 @@
             <div class="showcase-panel" id="panelQuiz">
                 <div class="deepdive-split">
                     <div class="deepdive-content">
-                        <span class="deepdive-tag">📝 Timed Exam Simulation</span>
-                        <h3 class="deepdive-title" style="font-size:1.9rem;">AI Quiz Generator & Mistake Notebook</h3>
+                        <span class="deepdive-tag">Mock self-test</span>
+                        <h3 class="deepdive-title">Timed practice MCQs and mistake tracking</h3>
                         <p class="deepdive-desc">
-                            Simulate real exam pressure with timed mock tests. NoteLense scores answers instantly, detects weak topics scoring under 60%, and automatically saves wrong answers for one-click revision.
+                            Test recall under an 8-minute countdown timer. Incorrect choices automatically log the topic so you know which concepts need another review pass.
                         </p>
                         <div class="deepdive-highlights">
                             <div class="deepdive-highlight-item">
-                                <div class="deepdive-highlight-icon">✓</div>
-                                <div class="deepdive-highlight-text"><strong>8-Minute Countdown:</strong> Real test simulation to build calm exam pace.</div>
+                                <div class="deepdive-highlight-icon">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                </div>
+                                <div class="deepdive-highlight-text"><strong>8-minute timer:</strong> Tracks pace across generated multiple-choice questions.</div>
                             </div>
                             <div class="deepdive-highlight-item">
-                                <div class="deepdive-highlight-icon">✓</div>
-                                <div class="deepdive-highlight-text"><strong>Mistake Notebook:</strong> Incorrect answers auto-saved for targeted revision.</div>
+                                <div class="deepdive-highlight-icon">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                </div>
+                                <div class="deepdive-highlight-text"><strong>Weak topic list:</strong> Flags topics scoring below 60% with saved explanations.</div>
                             </div>
                         </div>
-                        <div style="margin-top:10px;">
-                            <a href="{{ url_for('studio') }}" class="btn-primary">Take Timed Quiz ↗</a>
+                        <div class="deepdive-cta-row">
+                            <a href="{{ url_for('studio') }}" class="btn-primary">Start Quiz in Studio</a>
                         </div>
                     </div>
                     <div class="deepdive-card">
                         <div class="deepdive-card-header">
-                            <div class="deepdive-card-title"><span>📝</span><span>Mock Test • Question 3 of 5</span></div>
-                            <span style="font-family:monospace; font-weight:700; color:#ef4444; background:#fef2f2; border:1px solid #fee2e2; padding:2px 8px; border-radius:4px; font-size:11px;">⏱ 06:42</span>
+                            <div class="deepdive-card-title">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                                <span>Sample MCQ · Question 3 of 5</span>
+                            </div>
+                            <span class="quiz-timer-demo">06:42</span>
                         </div>
-                        <div style="font-size:13px; font-weight:600; color:var(--text-primary); margin-bottom:10px;">
-                            Which page replacement algorithm suffers from Belady's Anomaly?
+                        <div class="preview-subheading" style="margin-bottom:12px;">
+                            Which page replacement algorithm exhibits Belady's anomaly?
                         </div>
-                        <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:12px;">
-                            <div style="padding:8px 12px; border:1px solid #10b981; background:#ecfdf5; border-radius:6px; font-size:12px; color:#065f46; display:flex; justify-content:space-between;">
+                        <div class="preview-mcq-options">
+                            <div class="preview-mcq-opt correct">
                                 <span>A. FIFO (First In First Out)</span>
-                                <span style="font-weight:700;">✓ Correct</span>
+                                <span>Correct</span>
                             </div>
-                            <div style="padding:8px 12px; border:1px solid var(--border-subtle); background:#ffffff; border-radius:6px; font-size:12px; color:var(--text-secondary);">
-                                B. LRU (Least Recently Used)
+                            <div class="preview-mcq-opt">
+                                <span>B. LRU (Least Recently Used)</span>
                             </div>
                         </div>
-                        <div style="background:#fff7ed; border:1px solid #ffedd5; border-radius:6px; padding:10px; font-size:11px; color:#9a3412;">
-                            <strong>⚠️ Weak Topic Detected:</strong> Virtual Memory (Score: 40%). Auto-saved to Mistake Notebook.
+                        <div class="quote-verify-box" style="margin-top:12px;">
+                            <strong>Topic flagged for review:</strong> Virtual Memory saved to revision tray
                         </div>
                     </div>
                 </div>
@@ -499,58 +482,64 @@
                 <div class="deepdive-split reverse">
                     <div class="deepdive-card">
                         <div class="deepdive-card-header">
-                            <div class="deepdive-card-title"><span>🎙️</span><span>AI Voice Tutor & Audio Lab</span></div>
-                            <span style="font-size:11px; color:#10b981; font-weight:600;">● Engine Ready</span>
+                            <div class="deepdive-card-title">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path></svg>
+                                <span>Voice Tutor · Web Speech API</span>
+                            </div>
+                            <span class="doc-badge-pill">English / Hinglish</span>
                         </div>
-                        <div style="background:#0f172a; border-radius:10px; padding:18px; text-align:center; color:#ffffff; margin-bottom:12px;">
-                            <div class="voice-equalizer" id="showcaseVoiceEq" style="display:flex; align-items:flex-end; justify-content:center; gap:5px; height:40px; margin-bottom:10px;">
-                                <div style="width:5px; height:16px; background:#38bdf8; border-radius:2px; animation:eqBar 0.8s ease-in-out infinite alternate;"></div>
-                                <div style="width:5px; height:32px; background:#38bdf8; border-radius:2px; animation:eqBar 0.6s ease-in-out infinite alternate; animation-delay:0.1s;"></div>
-                                <div style="width:5px; height:40px; background:#60a5fa; border-radius:2px; animation:eqBar 0.7s ease-in-out infinite alternate; animation-delay:0.2s;"></div>
-                                <div style="width:5px; height:20px; background:#38bdf8; border-radius:2px; animation:eqBar 0.5s ease-in-out infinite alternate; animation-delay:0.3s;"></div>
-                                <div style="width:5px; height:36px; background:#818cf8; border-radius:2px; animation:eqBar 0.9s ease-in-out infinite alternate; animation-delay:0.15s;"></div>
+                        <div class="showcase-audio-deck">
+                            <div class="voice-equalizer" id="showcaseVoiceEq">
+                                <div style="height:16px; animation:eqBar 0.8s ease-in-out infinite alternate;"></div>
+                                <div style="height:30px; animation:eqBar 0.6s ease-in-out infinite alternate; animation-delay:0.1s;"></div>
+                                <div style="height:38px; animation:eqBar 0.7s ease-in-out infinite alternate; animation-delay:0.2s;"></div>
+                                <div style="height:20px; animation:eqBar 0.5s ease-in-out infinite alternate; animation-delay:0.3s;"></div>
+                                <div style="height:32px; animation:eqBar 0.9s ease-in-out infinite alternate; animation-delay:0.15s;"></div>
                             </div>
-                            <div id="showcaseVoiceQuote" style="font-size:12.5px; font-style:italic; color:#e2e8f0; line-height:1.5;">
-                                &ldquo;Sunho dhyan se! Deadlock se bachne ke liye chaaro me se bas ek condition tod do: Mutual Exclusion, Hold and Wait, ya Circular Wait!&rdquo;
+                            <div id="showcaseVoiceQuote" class="showcase-voice-quote">
+                                "Sunho dhyan se. Deadlock se bachne ke liye chaar conditions me se ek ko tod do: Mutual Exclusion, Hold and Wait, No Preemption, ya Circular Wait."
                             </div>
                         </div>
-                        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
-                            <div style="display:flex; gap:6px;">
-                                <button type="button" id="showcaseVoiceEn" style="font-size:11px; padding:4px 10px; background:#f1f5f9; border:1px solid var(--border-subtle); border-radius:14px; font-weight:600; color:#334155; cursor:pointer;">🗣️ English</button>
-                                <button type="button" id="showcaseVoiceHi" style="font-size:11px; padding:4px 10px; background:#dbeafe; border:1px solid #93c5fd; border-radius:14px; font-weight:700; color:#1d4ed8; cursor:pointer;">🇮🇳 Hinglish</button>
+                        <div class="showcase-voice-controls">
+                            <div class="showcase-lang-pills">
+                                <button type="button" id="showcaseVoiceEn" class="showcase-lang-btn">English</button>
+                                <button type="button" id="showcaseVoiceHi" class="showcase-lang-btn active">Hinglish</button>
                             </div>
-                            <button type="button" id="showcaseVoicePlayBtn" class="btn-voice-round" style="width:38px; height:38px; border-radius:50%; background:#2563eb; color:#ffffff; border:none; display:flex; align-items:center; justify-content:center; cursor:pointer;" title="Tap to listen or pause">
-                                <span id="showcaseVoiceIcon" style="font-size:14px;">▶</span>
+                            <button type="button" id="showcaseVoicePlayBtn" class="btn-voice-round btn-voice-sm" title="Play or pause audio sample">
+                                <span id="showcaseVoiceIcon">▶</span>
                             </button>
                         </div>
 
-                        <!-- Showcase Voice Send Form -->
-                        <form id="showcaseVoiceForm" onsubmit="handleShowcaseVoiceSubmit(event)" style="display:flex; gap:6px; margin-top:10px;">
-                            <input type="text" id="showcaseVoiceInput" placeholder="Type a topic to hear verbal lecture... (e.g. Mutual Exclusion)" style="flex:1; border:1px solid var(--border-subtle); border-radius:var(--radius-pill); padding:7px 14px; font-size:12px; outline:none; background:#ffffff;" required>
-                            <button type="submit" class="btn-primary" style="padding:7px 14px; font-size:12px; border-radius:var(--radius-pill); display:inline-flex; align-items:center; gap:4px; cursor:pointer; white-space:nowrap;">
+                        <form id="showcaseVoiceForm" onsubmit="handleShowcaseVoiceSubmit(event)" class="showcase-voice-form">
+                            <input type="text" id="showcaseVoiceInput" placeholder="Enter a topic to hear a sample explanation" class="showcase-voice-input" required>
+                            <button type="submit" class="btn-primary btn-sm-pill">
                                 <span>Send</span>
-                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
                             </button>
                         </form>
                     </div>
                     <div class="deepdive-content">
-                        <span class="deepdive-tag">🎙️ Verbal Study Companion</span>
-                        <h3 class="deepdive-title" style="font-size:1.9rem;">Listen, Speak & Revise With Voice Tutor</h3>
+                        <span class="deepdive-tag">Spoken revision</span>
+                        <h3 class="deepdive-title">Listen and ask questions in English or Hinglish</h3>
                         <p class="deepdive-desc">
-                            Listen to explanations in structured English or casual conversational Hinglish ("Sunho dhyan se..."). Speak questions directly into your microphone via Web Speech API speech recognition.
+                            Uses browser Web Speech synthesis to narrate study summaries in formal English or conversational Hinglish, paired with voice input and text follow-ups.
                         </p>
                         <div class="deepdive-highlights">
                             <div class="deepdive-highlight-item">
-                                <div class="deepdive-highlight-icon">✓</div>
-                                <div class="deepdive-highlight-text"><strong>Bilingual Narration:</strong> Formal English lecture and friendly Hinglish.</div>
+                                <div class="deepdive-highlight-icon">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                </div>
+                                <div class="deepdive-highlight-text"><strong>Bilingual voice modes:</strong> Switch cleanly between Indian Hinglish (`hi-IN`) and English (`en-US`).</div>
                             </div>
                             <div class="deepdive-highlight-item">
-                                <div class="deepdive-highlight-icon">✓</div>
-                                <div class="deepdive-highlight-text"><strong>Verbal Asking:</strong> Speak questions directly to AI using your microphone.</div>
+                                <div class="deepdive-highlight-icon">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                </div>
+                                <div class="deepdive-highlight-text"><strong>Type or speak:</strong> Send typed prompts directly or ask verbally using your microphone.</div>
                             </div>
                         </div>
-                        <div style="margin-top:10px;">
-                            <a href="{{ url_for('studio') }}" class="btn-primary">Try Voice Tutor ↗</a>
+                        <div class="deepdive-cta-row">
+                            <a href="{{ url_for('studio') }}" class="btn-primary">Open Voice Tutor</a>
                         </div>
                     </div>
                 </div>
@@ -558,118 +547,128 @@
         </div>
     </div>
 </section>
+
+<!-- ================= FOR ALL ACADEMIC STAGES ================= -->
 <section class="academic-stages-section" id="academics">
     <div class="container">
         <div class="section-header">
-            <span class="section-eyebrow">Universal Education Studio</span>
-            <h2 class="section-title">Designed for Every Academic Stage</h2>
-            <p class="section-desc">Whether preparing for school board examinations, engineering semester tests, or competitive entrance papers, NoteLense adapts to your syllabus.</p>
+            <span class="section-eyebrow">Academic coverage</span>
+            <h2 class="section-title">Structured across school and university courses</h2>
+            <p class="section-desc">Switch explanation depth between introductory analogies, board fundamentals, and technical university papers.</p>
         </div>
 
         <div class="stages-grid">
             <div class="stage-card">
-                <div class="stage-icon">🏫</div>
-                <h3 class="stage-name">School & Board Students</h3>
-                <span class="stage-target">CBSE • ICSE • State Boards</span>
-                <p class="stage-desc">Master textbook chapters quickly with crystal-clear summary digests, formula cheatsheets, and ELI5 analogies that eliminate confusion.</p>
+                <div class="stage-icon-box">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+                </div>
+                <h3 class="stage-name">School & Board Exams</h3>
+                <span class="stage-target">CBSE · ICSE · State Boards</span>
+                <p class="stage-desc">Turn textbook chapters into clear short notes, key definitions, and plain analogies for faster concept revision.</p>
                 <ul class="stage-features-list">
-                    <li>Quick chapter summaries</li>
-                    <li>Important definition lists</li>
-                    <li>Flashcards for rote recall</li>
-                    <li>Simple everyday analogies</li>
+                    <li>Chapter summary digests</li>
+                    <li>Key terminology definitions</li>
+                    <li>Flashcards for rapid review</li>
+                    <li>Plain-language explanations</li>
                 </ul>
             </div>
 
             <div class="stage-card">
-                <div class="stage-icon">🏛️</div>
-                <h3 class="stage-name">University & Colleges</h3>
-                <span class="stage-target">Engineering • Medical • Commerce • Sciences</span>
-                <p class="stage-desc">Ace semester exams with structured 2-mark definitions, 7-mark conceptual block diagrams, and 10-mark full derivations tailored to university marking schemes.</p>
+                <div class="stage-icon-box">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
+                </div>
+                <h3 class="stage-name">University & Engineering</h3>
+                <span class="stage-target">B.Tech · Sciences · Commerce</span>
+                <p class="stage-desc">Structure lecture notes directly around 2-mark definitions, 7-mark conceptual outlines with diagrams, and 10-mark derivations.</p>
                 <ul class="stage-features-list">
-                    <li>2-mark, 7-mark & 10-mark answers</li>
-                    <li>ASCII block diagrams & flowcharts</li>
-                    <li>Viva voce lab defense prep</li>
-                    <li>Predicted exam questions</li>
+                    <li>2-mark, 7-mark & 10-mark formats</li>
+                    <li>ASCII block diagrams</li>
+                    <li>Viva voce Q&A practice</li>
+                    <li>Unit-wise short notes</li>
                 </ul>
             </div>
 
             <div class="stage-card">
-                <div class="stage-icon">🎯</div>
-                <h3 class="stage-name">Competitive Exams</h3>
-                <span class="stage-target">GATE • JEE • NEET • UPSC • CUET</span>
-                <p class="stage-desc">High-speed active recall with timed mock tests, automated weak topic detection, and a Mistake Notebook to turn errors into exam confidence.</p>
+                <div class="stage-icon-box">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>
+                </div>
+                <h3 class="stage-name">Competitive Prep</h3>
+                <span class="stage-target">GATE · JEE · NEET · CUET</span>
+                <p class="stage-desc">Combine timed MCQ drills with weak-topic detection and active-recall flashcards to track gaps before test day.</p>
                 <ul class="stage-features-list">
-                    <li>Timed MCQ mock examinations</li>
-                    <li>Weak topic diagnostic detector</li>
-                    <li>Automated mistake notebook</li>
-                    <li>Spaced repetition schedules</li>
+                    <li>8-minute timed mock quizzes</li>
+                    <li>Topic-level error tracking</li>
+                    <li>Mistake revision queue</li>
+                    <li>Formula and rule sheets</li>
                 </ul>
             </div>
 
             <div class="stage-card">
-                <div class="stage-icon">📚</div>
-                <h3 class="stage-name">Grad & Research Studies</h3>
-                <span class="stage-target">Postgraduate • Masters • PhD</span>
-                <p class="stage-desc">Synthesize multiple research papers and complex handouts simultaneously with exact page citations and multi-document query indexing.</p>
+                <div class="stage-icon-box">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                </div>
+                <h3 class="stage-name">Research & Postgrad</h3>
+                <span class="stage-target">Papers · Thesis · Lab Notes</span>
+                <p class="stage-desc">Upload multiple documents together, render KaTeX formulas clearly, and trace summarized claims back to source pages.</p>
                 <ul class="stage-features-list">
-                    <li>Multi-PDF cross examination</li>
-                    <li>Verifiable source citations</li>
-                    <li>Mathematical proofs (KaTeX)</li>
-                    <li>Literature review summaries</li>
+                    <li>Multi-PDF upload support</li>
+                    <li>Page marker attribution</li>
+                    <li>KaTeX math rendering</li>
+                    <li>Exportable Markdown guides</li>
                 </ul>
             </div>
         </div>
     </div>
 </section>
 
-<!-- ================= WHY NOTELENSE / COMPARISON MATRIX ================= -->
+<!-- ================= COMPARISON MATRIX ================= -->
 <section class="comparison-section">
     <div class="container">
         <div class="section-header">
-            <span class="section-eyebrow">Academic Differentiation</span>
-            <h2 class="section-title">Why NoteLense Outperforms Generic AI Chatbots</h2>
-            <p class="section-desc">Generic AI chats hallucinate facts and give vague paragraphs. NoteLense is built specifically for academic retention and exam performance.</p>
+            <span class="section-eyebrow">Comparison</span>
+            <h2 class="section-title">Designed for study workflows, not open-ended chat</h2>
+            <p class="section-desc">General chat interfaces output unstructured text walls. NoteLense links answers to source pages and structured study modes.</p>
         </div>
 
         <div class="comparison-table-wrapper">
             <table class="comparison-table">
                 <thead>
                     <tr>
-                        <th style="width:30%;">Feature / Capability</th>
-                        <th class="highlight-col" style="width:35%;">🔬 NoteLense AI Studio</th>
-                        <th style="width:35%;">Generic AI Chatbots (ChatGPT / Claude)</th>
+                        <th style="width:30%;">Capability</th>
+                        <th class="highlight-col" style="width:35%;">NoteLense Studio</th>
+                        <th style="width:35%;">General AI chat tools</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr>
-                        <td><strong>Source Citations</strong></td>
-                        <td class="highlight-col"><span class="check-yes">✓ Exact Page Tags [Page X]</span></td>
-                        <td><span class="check-no">✕ Often hallucinates page numbers</span></td>
+                        <td><strong>Page citations</strong></td>
+                        <td class="highlight-col"><span class="check-yes">Preserves page boundary markers [Page 4]</span></td>
+                        <td><span class="check-no">Often omits or guesses page numbers</span></td>
                     </tr>
                     <tr>
-                        <td><strong>Handwritten Notes OCR</strong></td>
-                        <td class="highlight-col"><span class="check-yes">✓ Built-in Tesseract OCR Engine</span></td>
-                        <td><span class="check-no">✕ Struggles on low-contrast messy scans</span></td>
+                        <td><strong>Scanned note OCR</strong></td>
+                        <td class="highlight-col"><span class="check-yes">Integrated Tesseract OCR & Poppler pipeline</span></td>
+                        <td><span class="check-no">Requires manual prompting per image</span></td>
                     </tr>
                     <tr>
-                        <td><strong>Structured Exam Modes</strong></td>
-                        <td class="highlight-col"><span class="check-yes">✓ 2M, 7M, 10M & Marking Schemes</span></td>
-                        <td><span class="check-no">✕ Generic unstructured essay responses</span></td>
+                        <td><strong>Semester exam format</strong></td>
+                        <td class="highlight-col"><span class="check-yes">2-mark, 7-mark, and 10-mark sections</span></td>
+                        <td><span class="check-no">Unstructured long paragraphs by default</span></td>
                     </tr>
                     <tr>
-                        <td><strong>Interactive Flashcards</strong></td>
-                        <td class="highlight-col"><span class="check-yes">✓ 3D Flip Cards & Active Recall</span></td>
-                        <td><span class="check-no">✕ Static text bullet lists only</span></td>
+                        <td><strong>Active recall tools</strong></td>
+                        <td class="highlight-col"><span class="check-yes">Flip flashcards and 8-minute timed quiz</span></td>
+                        <td><span class="check-no">Static text lists only</span></td>
                     </tr>
                     <tr>
-                        <td><strong>Mock Tests & Weak Topics</strong></td>
-                        <td class="highlight-col"><span class="check-yes">✓ Live Timer, Weak Detector & Mistake Notebook</span></td>
-                        <td><span class="check-no">✕ No automated score tracking or diagnostics</span></td>
+                        <td><strong>Weak topic tracking</strong></td>
+                        <td class="highlight-col"><span class="check-yes">Flags quiz topics below 60% score</span></td>
+                        <td><span class="check-no">No built-in score tracking</span></td>
                     </tr>
                     <tr>
-                        <td><strong>AI Voice Tutor</strong></td>
-                        <td class="highlight-col"><span class="check-yes">✓ Spoken English & Conversational Hinglish</span></td>
-                        <td><span class="check-no">✕ Text-heavy, awkward speech cadence</span></td>
+                        <td><strong>Voice revision</strong></td>
+                        <td class="highlight-col"><span class="check-yes">English and Hinglish speech synthesis</span></td>
+                        <td><span class="check-no">No Hinglish exam study script mode</span></td>
                     </tr>
                 </tbody>
             </table>
@@ -677,163 +676,157 @@
     </div>
 </section>
 
-<!-- ================= STUDY STUDIO GATEWAY BANNER ================= -->
-<section class="section" id="studio-gateway" style="padding: 80px 0; background: var(--bg-surface-alt); border-top: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle);">
+<!-- ================= STUDIO WORKSPACE GATEWAY ================= -->
+<section class="section studio-gateway-section" id="studio-gateway">
     <div class="container">
-        <div style="background: #ffffff; border: 1px solid var(--border-subtle); border-radius: var(--radius-2xl); padding: 48px 40px; box-shadow: var(--shadow-sm); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 36px;">
-            <div style="flex: 1; min-width: 300px; max-width: 600px;">
-                <span class="section-eyebrow" style="color: #2563eb;">🚀 Dedicated Academic Workspace</span>
-                <h2 style="font-size: 2.2rem; font-weight: 800; color: var(--text-primary); margin: 10px 0 16px; letter-spacing: -0.02em; line-height: 1.2;">
-                    Ready to Study in the Full NoteLense Studio?
-                </h2>
-                <p style="font-size: 15px; color: var(--text-secondary); line-height: 1.65; margin-bottom: 24px;">
-                    Experience our distraction-free, full-screen Study Cockpit with Multi-PDF knowledge synthesis, 3D active recall flashcards, timed semester mock tests, and bilingual AI voice tutor.
+        <div class="studio-gateway-card">
+            <div class="studio-gateway-content">
+                <span class="section-eyebrow">Study workspace</span>
+                <h2 class="section-title">Open the full study workspace</h2>
+                <p class="section-desc">
+                    Use the dedicated Study Studio application view for distraction-free document uploads, multi-PDF synthesis, flip flashcards, timed mock quizzes, and saved history.
                 </p>
-                <div style="display: flex; flex-wrap: wrap; gap: 18px; font-size: 13.5px; font-weight: 600; color: #334155; margin-bottom: 28px;">
-                    <span style="display: flex; align-items: center; gap: 6px;"><strong style="color: #10b981;">✓</strong> Multi-PDF Knowledge</span>
-                    <span style="display: flex; align-items: center; gap: 6px;"><strong style="color: #10b981;">✓</strong> Exact Page Citations</span>
-                    <span style="display: flex; align-items: center; gap: 6px;"><strong style="color: #10b981;">✓</strong> AKTU & University Modes</span>
-                    <span style="display: flex; align-items: center; gap: 6px;"><strong style="color: #10b981;">✓</strong> Voice Tutor Narration</span>
+                <div class="gateway-checklist">
+                    <span>Multi-PDF upload</span>
+                    <span>Page citation tracking</span>
+                    <span>Exam mark formats</span>
+                    <span>Saved account history</span>
                 </div>
-                <div style="display: flex; gap: 14px; align-items: center; flex-wrap: wrap;">
-                    <a href="{{ url_for('studio') }}" class="btn-primary" style="padding: 12px 28px; font-size: 15px;">
-                        Launch Study Studio Free ↗
+                <div class="gateway-actions">
+                    <a href="{{ url_for('studio') }}" class="btn-primary btn-lg">
+                        Open Study Studio
                     </a>
-                    <a href="#features" class="btn-ghost" style="padding: 12px 20px; font-size: 14px;">
-                        Explore Capabilities Showcase ↓
+                    <a href="#features" class="btn-ghost btn-lg">
+                        Review features
                     </a>
                 </div>
             </div>
-            <div style="flex: 1; min-width: 280px; max-width: 440px; background: #0f172a; border-radius: var(--radius-xl); padding: 26px; color: #f8fafc; box-shadow: var(--shadow-lg);">
-                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; border-bottom: 1px solid #1e293b; padding-bottom: 14px;">
-                    <div style="display: flex; align-items: center; gap: 8px;">
-                        <span style="width: 10px; height: 10px; border-radius: 50%; background: #10b981;"></span>
-                        <span style="font-size: 12px; font-weight: 700; color: #94a3b8; font-family: var(--font-mono);">STUDIO COCKPIT v2.0</span>
+            <div class="studio-specs-card">
+                <div class="studio-specs-header">
+                    <span class="studio-specs-title">Workspace specifications</span>
+                    <span class="doc-badge-pill">Web App</span>
+                </div>
+                <div class="studio-specs-rows">
+                    <div class="studio-spec-row">
+                        <span class="spec-label">Supported files</span>
+                        <span class="spec-val">PDF, DOCX, TXT, PNG, JPG</span>
                     </div>
-                    <span style="font-size: 11px; background: rgba(37,99,235,0.25); color: #60a5fa; padding: 3px 8px; border-radius: 4px; font-weight: 600;">ACTIVE</span>
+                    <div class="studio-spec-row">
+                        <span class="studio-spec-row-label">Max upload size</span>
+                        <span class="spec-val">20 MB per request</span>
+                    </div>
+                    <div class="studio-spec-row">
+                        <span class="spec-label">OCR pipeline</span>
+                        <span class="spec-val">PyPDF2, Tesseract, Poppler</span>
+                    </div>
+                    <div class="studio-spec-row">
+                        <span class="spec-label">Difficulty levels</span>
+                        <span class="spec-val">ELI5, Beginner, University, Exam</span>
+                    </div>
+                    <div class="studio-spec-row">
+                        <span class="spec-label">Storage engine</span>
+                        <span class="spec-val">MySQL with SQLite fallback</span>
+                    </div>
                 </div>
-                <div style="font-family: var(--font-mono); font-size: 12.5px; line-height: 1.8; color: #cbd5e1;">
-                    <p style="color: #38bdf8;">$ notelense.load_workspace()</p>
-                    <p>• Ingestion engine: PDF + OCR scans</p>
-                    <p>• Exam Mode: 2M, 7M, 10M structured</p>
-                    <p>• Citations: [Page X] click-to-verify</p>
-                    <p>• Voice Tutor: English & Hinglish audio</p>
-                    <p>• Quiz Simulation: 8-min timed mock</p>
-                </div>
-                <div style="margin-top: 20px;">
-                    <a href="{{ url_for('studio') }}" style="display: block; width: 100%; background: #2563eb; color: #ffffff; font-weight: 700; font-size: 13.5px; padding: 11px; border-radius: 8px; text-align: center; text-decoration: none; transition: background 0.15s ease;">
-                        Open Application Workspace ↗
-                    </a>
-                </div>
+                <a href="{{ url_for('studio') }}" class="btn-primary studio-specs-cta">
+                    Go to /studio
+                </a>
             </div>
         </div>
     </div>
 </section>
 
-<!-- ================= FREQUENTLY ASKED QUESTIONS (FAQ) ================= -->
+<!-- ================= FAQ ACCORDION ================= -->
 <section class="faq-section" id="faq">
     <div class="container">
         <div class="section-header">
-            <span class="section-eyebrow">Student Support</span>
-            <h2 class="section-title">Frequently Asked Questions</h2>
-            <p class="section-desc">Everything you need to know about NoteLense's study capabilities and technology.</p>
+            <span class="section-eyebrow">FAQ</span>
+            <h2 class="section-title">Common questions</h2>
+            <p class="section-desc">Details on supported files, citation tracking, voice synthesis, and account history.</p>
         </div>
 
-        <!-- Motion-Primitives Accordion (Clean, Minimal, Animated) -->
         <div class="faq-accordion-wrapper">
             <div class="faq-accordion divide-y divide-zinc-200">
                 <div class="faq-accordion-item" data-value="ocr">
                     <button class="faq-accordion-trigger" type="button" aria-expanded="false">
-                        <span class="faq-accordion-title">Can NoteLense read handwritten notes from notebooks?</span>
+                        <span class="faq-accordion-title">Can NoteLense read handwritten notebook scans</span>
                         <span class="faq-chevron-icon">
-                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <polyline points="18 15 12 9 6 15"></polyline>
-                            </svg>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
                         </span>
                     </button>
                     <div class="faq-accordion-content">
                         <div class="faq-accordion-body">
-                            <p>Yes! NoteLense integrates the Tesseract OCR engine, allowing it to parse scanned notebook pictures, handwritten formulas, and classroom whiteboard photos alongside clean PDF slides.</p>
+                            <p>Yes. Digital PDFs are parsed directly through PyPDF2, and scanned PDFs or photos (PNG, JPG, JPEG) fall back cleanly to Poppler and Tesseract OCR to extract legible handwritten or printed text.</p>
                         </div>
                     </div>
                 </div>
 
                 <div class="faq-accordion-item" data-value="syllabus">
                     <button class="faq-accordion-trigger" type="button" aria-expanded="false">
-                        <span class="faq-accordion-title">Is NoteLense restricted to any specific university or syllabus?</span>
+                        <span class="faq-accordion-title">Is it limited to a single university syllabus</span>
                         <span class="faq-chevron-icon">
-                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <polyline points="18 15 12 9 6 15"></polyline>
-                            </svg>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
                         </span>
                     </button>
                     <div class="faq-accordion-content">
                         <div class="faq-accordion-body">
-                            <p>No. While built at SRMCEM Lucknow with semester exam expertise, NoteLense is universally designed for any school board (CBSE, ICSE, State Boards), university syllabus, or competitive test (GATE, JEE, NEET).</p>
+                            <p>No. While built at SRMCEM Lucknow with university semester patterns in mind, you can switch the complexity level between ELI5, Beginner, University, and Exam Mode for any school board or college subject.</p>
                         </div>
                     </div>
                 </div>
 
                 <div class="faq-accordion-item" data-value="citations">
                     <button class="faq-accordion-trigger" type="button" aria-expanded="false">
-                        <span class="faq-accordion-title">How does &ldquo;Ask Your PDF&rdquo; cite exact pages?</span>
+                        <span class="faq-accordion-title">How does Ask Your PDF track exact page numbers</span>
                         <span class="faq-chevron-icon">
-                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <polyline points="18 15 12 9 6 15"></polyline>
-                            </svg>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
                         </span>
                     </button>
                     <div class="faq-accordion-content">
                         <div class="faq-accordion-body">
-                            <p>During document extraction, NoteLense preserves exact page boundaries. When answering, Gemini AI cross-references facts directly against page markers [Page X], allowing you to verify every claim with click-to-verify quotes.</p>
+                            <p>During extraction, each page's text is tagged with markers such as [Page 1] and [Page 4]. Summaries and Q&A responses reference those extracted page tags directly so you can check the source document.</p>
                         </div>
                     </div>
                 </div>
 
                 <div class="faq-accordion-item" data-value="voice">
                     <button class="faq-accordion-trigger" type="button" aria-expanded="false">
-                        <span class="faq-accordion-title">How does the AI Voice Tutor work?</span>
+                        <span class="faq-accordion-title">How does the Voice Tutor work</span>
                         <span class="faq-chevron-icon">
-                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <polyline points="18 15 12 9 6 15"></polyline>
-                            </svg>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
                         </span>
                     </button>
                     <div class="faq-accordion-content">
                         <div class="faq-accordion-body">
-                            <p>The Voice Tutor uses native browser Web Speech synthesis to read conversational lectures aloud in either clear English or friendly collegiate Hinglish (&ldquo;Sunho dhyan se...&rdquo;). You can also tap the microphone to ask questions verbally.</p>
+                            <p>The Voice Tutor uses browser Web Speech synthesis to read explanations aloud in English or conversational Hinglish, and lets you type or speak questions for an immediate verbal response.</p>
                         </div>
                     </div>
                 </div>
 
                 <div class="faq-accordion-item" data-value="analytics">
                     <button class="faq-accordion-trigger" type="button" aria-expanded="false">
-                        <span class="faq-accordion-title">What are Weak Topic Detection and Mistake Notebook?</span>
+                        <span class="faq-accordion-title">How does weak topic detection work during quizzes</span>
                         <span class="faq-chevron-icon">
-                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <polyline points="18 15 12 9 6 15"></polyline>
-                            </svg>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
                         </span>
                     </button>
                     <div class="faq-accordion-content">
                         <div class="faq-accordion-body">
-                            <p>When you take an AI quiz or mock test, NoteLense analyzes your accuracy per subject topic. Topics with below 60% accuracy are flagged under Weak Topics, and incorrect answers are saved in a Mistake Notebook for targeted 1-click revision.</p>
+                            <p>When you answer questions in Quiz mode, NoteLense scores accuracy per topic, flags any topic below 60%, and lists missed questions in the revision tray with explanations.</p>
                         </div>
                     </div>
                 </div>
 
                 <div class="faq-accordion-item" data-value="pricing">
                     <button class="faq-accordion-trigger" type="button" aria-expanded="false">
-                        <span class="faq-accordion-title">Is NoteLense free to use?</span>
+                        <span class="faq-accordion-title">Is an account required to use the Study Studio</span>
                         <span class="faq-chevron-icon">
-                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <polyline points="18 15 12 9 6 15"></polyline>
-                            </svg>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
                         </span>
                     </button>
                     <div class="faq-accordion-content">
                         <div class="faq-accordion-body">
-                            <p>Yes, 100% free! NoteLense was created as an open-access academic research project by students for students, democratizing top-tier exam preparation tools for everyone.</p>
+                            <p>You can inspect the Studio workspace directly, and creating a free student account saves your generated study guides into your personal Study History across sessions.</p>
                         </div>
                     </div>
                 </div>
@@ -842,74 +835,69 @@
     </div>
 </section>
 
-<!-- ================= CALL TO ACTION (CTA) BANNER ================= -->
+<!-- ================= CALL TO ACTION BANNER ================= -->
 <section class="cta-banner-section">
     <div class="container">
         <div class="cta-banner-card">
-            <h2 class="cta-banner-title">Ready to Zoom Into What Matters?</h2>
-            <p class="cta-banner-sub">Join thousands of students turning chaotic lecture handouts into verified, exam-ready study guides in seconds.</p>
+            <h2 class="cta-banner-title">Start organizing your study notes</h2>
+            <p class="cta-banner-sub">Upload a lecture PDF, Word document, or handwritten scan in the Study Studio to build your notes, flashcards, and quiz set.</p>
             <div class="cta-banner-actions">
-                <div class="glow-effect-wrapper">
-                    <div class="glow-effect-bg"></div>
-                    <a href="{{ url_for('studio') }}" class="glow-button">Launch Study Studio Free ↗</a>
-                </div>
-                <a href="{{ url_for('signup') }}" class="btn-ghost">Create Free Account</a>
+                <a href="{{ url_for('studio') }}" class="btn-primary btn-lg">Open Study Studio</a>
+                <a href="{{ url_for('signup') }}" class="btn-ghost btn-lg">Create account</a>
             </div>
         </div>
     </div>
 </section>
 
-<!-- ================= ACADEMIC PROVENANCE & TEAM WITH AUTHENTIC PHOTO ================= -->
+<!-- ================= ACADEMIC PROVENANCE & TEAM ================= -->
 <section class="about-section" id="about">
     <div class="container">
         <div class="provenance-card">
-            <span class="section-eyebrow">Academic Provenance</span>
+            <span class="section-eyebrow">Project provenance</span>
             <h2 class="section-title" style="margin-bottom:12px;">The NoteLense Project</h2>
             <p class="section-desc" style="max-width:none;">
-                NoteLense is an academic engineering project developed as part of SRDT Summer Research 2026. Built with Python 3.12, Flask, Google Gemini AI, Tesseract OCR, and MySQL, NoteLense is an open-access study studio designed to help students across schools, colleges, and universities master complex subjects from their raw notes.
+                NoteLense is an academic engineering project developed for SRDT Academic Research 2026 at SRMCEM Lucknow. Built with Python, Flask, Google Gemini AI, Tesseract OCR, Poppler, and MySQL with SQLite fallback.
             </p>
 
             <div class="team-showcase-split">
-                <!-- Authentic Team Photo Frame -->
                 <div class="team-photo-frame">
-                    <img src="{{ url_for('static', filename='images/photo1-notelense.jpg') }}" alt="NoteLense Research & Engineering Team" class="team-photo-img">
+                    <img src="{{ url_for('static', filename='images/photo1-notelense.jpg') }}" alt="NoteLense project team and faculty mentor at SRMCEM Lucknow" class="team-photo-img">
                     <div class="team-photo-caption">
                         <span><strong>Project Team:</strong> Mayur, Manya & Kritika</span>
                         <span>SRMCEM Lucknow</span>
                     </div>
                 </div>
 
-                <!-- Academic Credits -->
                 <div class="team-credits-info">
                     <div class="team-badge-pill">
-                        <span>🎓</span>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
                         <span>SRDT Academic Research 2026</span>
                     </div>
 
-                    <div class="provenance-grid" style="border-top:none;padding-top:0;margin-top:0;">
+                    <div class="provenance-grid">
                         <div class="meta-item">
-                            <span class="meta-label">Project Lead & Development</span>
+                            <span class="meta-label">Project lead</span>
                             <span class="meta-value">Mayur Kumar Singh</span>
                         </div>
                         <div class="meta-item">
-                            <span class="meta-label">Core Team Members</span>
+                            <span class="meta-label">Core members</span>
                             <span class="meta-value">Manya Vishwakarma, Kritika Gaur</span>
                         </div>
                         <div class="meta-item">
                             <span class="meta-label">Department</span>
-                            <span class="meta-value">B.Tech CSE (Artificial Intelligence & Machine Learning)</span>
+                            <span class="meta-value">B.Tech CSE (AI & Machine Learning)</span>
                         </div>
                         <div class="meta-item">
                             <span class="meta-label">Institution</span>
                             <span class="meta-value">SRMCEM Lucknow</span>
                         </div>
                         <div class="meta-item">
-                            <span class="meta-label">Faculty Mentor</span>
+                            <span class="meta-label">Faculty mentor</span>
                             <span class="meta-value">Mr. Suryamani Sir</span>
                         </div>
                         <div class="meta-item">
-                            <span class="meta-label">AI Engine</span>
-                            <span class="meta-value">Google Gemini AI + OCR</span>
+                            <span class="meta-label">Stack</span>
+                            <span class="meta-value">Flask, Gemini AI, OCR, MySQL</span>
                         </div>
                     </div>
                 </div>
@@ -923,18 +911,18 @@
     <div class="container">
         <div class="footer-inner">
             <div class="footer-brand">
-                <img src="{{ url_for('static', filename='images/logo-dark.png') }}" alt="NoteLense AI">
-                <p class="footer-tagline">Academic Notes & Exam Mastery Studio • Zoom into what matters</p>
+                <img src="{{ url_for('static', filename='images/logo-dark.png') }}" alt="NoteLense">
+                <p class="footer-tagline">Academic Notes & Exam Study Workspace · Zoom into what matters</p>
             </div>
 
             <div class="footer-nav">
                 <a href="#home">Overview</a>
-                <a href="#smart-summary">Summarizer</a>
-                <a href="#ask-pdf">Ask PDF</a>
-                <a href="#exam-mode">Exam Mode</a>
-                <a href="#flashcards">Flashcards</a>
-                <a href="#quiz-system">Quiz</a>
-                <a href="#voice-tutor">Voice Tutor</a>
+                <a href="#features" data-target="panelSummary">Summarizer</a>
+                <a href="#features" data-target="panelAsk">Ask PDF</a>
+                <a href="#features" data-target="panelExam">Exam Mode</a>
+                <a href="#features" data-target="panelCards">Flashcards</a>
+                <a href="#features" data-target="panelQuiz">Quiz</a>
+                <a href="#features" data-target="panelVoice">Voice Tutor</a>
                 <a href="#academics">Academics</a>
                 <a href="{{ url_for('studio') }}">Studio</a>
                 <a href="#faq">FAQ</a>
@@ -943,68 +931,16 @@
         </div>
 
         <div class="footer-bottom">
-            <span>© 2026 NoteLense. Built with care by Mayur Kumar Singh & Team.</span>
-            <span>Powered by Google Gemini AI & Tesseract OCR</span>
+            <span>© 2026 NoteLense · Mayur Kumar Singh, Manya Vishwakarma & Kritika Gaur</span>
+            <span>SRMCEM Lucknow</span>
         </div>
     </div>
 </footer>
 
-<!-- ================= APPLE-STYLE DOCK NAVIGATION ================= -->
-<div class="apple-dock-container" id="appleDockContainer">
-    <div class="apple-dock" role="navigation" aria-label="Quick Navigation Dock">
-        <a href="#home" class="dock-item" data-action="home" data-title="Overview">
-            <span class="dock-label">Home</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
-        </a>
-        <a href="#features" class="dock-item" data-target="panelSummary" data-title="Smart Summaries">
-            <span class="dock-label">Summaries</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
-        </a>
-        <a href="#features" class="dock-item" data-target="panelAsk" data-title="Ask Your PDF">
-            <span class="dock-label">Ask PDF</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
-        </a>
-        <a href="#features" class="dock-item" data-target="panelExam" data-title="AKTU Exam Mode">
-            <span class="dock-label">Exam Mode</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
-        </a>
-        <a href="#features" class="dock-item" data-target="panelCards" data-title="3D Flashcards">
-            <span class="dock-label">Flashcards</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-        </a>
-        <a href="#features" class="dock-item" data-target="panelQuiz" data-title="Timed AI Quiz">
-            <span class="dock-label">Quiz</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 14 14"></polyline></svg>
-        </a>
-        <a href="#features" class="dock-item" data-target="panelVoice" data-title="AI Voice Tutor">
-            <span class="dock-label">Voice Tutor</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
-        </a>
-        <a href="{{ url_for('studio') }}" class="dock-item" style="background:#09090b; color:#ffffff;" data-title="Study Studio">
-            <span class="dock-label">Studio ↗</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-        </a>
-    </div>
-</div>
-
-<!-- ================= DYNAMIC EXPANDING QUICK SEARCH TOOLBAR ================= -->
-<div class="dynamic-toolbar-wrapper" id="dynamicToolbarWrapper">
-    <div class="dynamic-toolbar" id="dynamicToolbar">
-        <button class="dynamic-toolbar-btn" id="toolbarSearchBtn" aria-label="Search notes" title="Quick search notes & topics">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-        </button>
-        <input type="text" class="dynamic-toolbar-input" id="dynamicToolbarInput" placeholder="Quick search notes & topics...">
-        <button class="dynamic-toolbar-btn" id="toolbarCloseBtn" style="display:none;" aria-label="Close search">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-        </button>
-    </div>
-</div>
-
 <!-- ================= SCRIPTS ================= -->
-<script src="{{ url_for('static', filename='js/app.js') }}?v=10.0"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}?v=14.0"></script>
 
 <script>
-    // KaTeX auto render on load
     document.addEventListener("DOMContentLoaded", function() {
         if (typeof renderMathInElement === "function") {
             renderMathInElement(document.body, {
@@ -1012,81 +948,6 @@
                     { left: "$$", right: "$$", display: true },
                     { left: "$", right: "$", display: false }
                 ]
-            });
-        }
-
-        // Demo Flip Card click toggle
-        const demoCard = document.getElementById("demoFlipCard");
-        if (demoCard) {
-            demoCard.addEventListener("click", function() {
-                this.classList.toggle("flipped");
-            });
-        }
-
-        // Dynamic Expanding Toolbar
-        const toolbar = document.getElementById("dynamicToolbar");
-        const searchBtn = document.getElementById("toolbarSearchBtn");
-        const closeBtn = document.getElementById("toolbarCloseBtn");
-        const toolbarInput = document.getElementById("dynamicToolbarInput");
-
-        if (toolbar && searchBtn && closeBtn && toolbarInput) {
-            searchBtn.addEventListener("click", function() {
-                if (!toolbar.classList.contains("is-open")) {
-                    toolbar.classList.add("is-open");
-                    closeBtn.style.display = "flex";
-                    toolbarInput.focus();
-                }
-            });
-
-            closeBtn.addEventListener("click", function(e) {
-                e.stopPropagation();
-                toolbar.classList.remove("is-open");
-                closeBtn.style.display = "none";
-                toolbarInput.value = "";
-            });
-
-            // Jump to section when pressing Enter
-            toolbarInput.addEventListener("keydown", function(e) {
-                if (e.key === "Enter") {
-                    const query = this.value.trim().toLowerCase();
-                    let targetPanel = "panelSummary";
-                    if (query.includes("flashcard") || query.includes("card") || query.includes("recall")) {
-                        targetPanel = "panelCards";
-                    } else if (query.includes("quiz") || query.includes("test") || query.includes("mistake")) {
-                        targetPanel = "panelQuiz";
-                    } else if (query.includes("voice") || query.includes("audio") || query.includes("tutor") || query.includes("speak")) {
-                        targetPanel = "panelVoice";
-                    } else if (query.includes("exam") || query.includes("aktu") || query.includes("mark")) {
-                        targetPanel = "panelExam";
-                    } else if (query.includes("ask") || query.includes("chat") || query.includes("question")) {
-                        targetPanel = "panelAsk";
-                    } else if (query.includes("summary") || query.includes("summarizer") || query.includes("cite")) {
-                        targetPanel = "panelSummary";
-                    } else {
-                        window.location.href = "{{ url_for('studio') }}";
-                        return;
-                    }
-
-                    const matchingTabBtn = document.querySelector(`.showcase-tab-btn[data-target="${targetPanel}"]`);
-                    if (matchingTabBtn) {
-                        matchingTabBtn.click();
-                    }
-                    const features = document.getElementById("features");
-                    if (features) {
-                        const topPos = features.getBoundingClientRect().top + window.pageYOffset - 75;
-                        window.scrollTo({ top: topPos, behavior: "smooth" });
-                    }
-                    toolbar.classList.remove("is-open");
-                    closeBtn.style.display = "none";
-                }
-            });
-
-            // Close on click outside
-            document.addEventListener("click", function(e) {
-                if (!toolbar.contains(e.target)) {
-                    toolbar.classList.remove("is-open");
-                    closeBtn.style.display = "none";
-                }
             });
         }
     });

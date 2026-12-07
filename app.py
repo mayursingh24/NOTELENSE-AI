@@ -769,10 +769,10 @@ Provide 2 exhaustive questions with:
 3. Step-by-Step Algorithm or Working Mechanism
 4. Advantages, Limitations, and Real-world Application
 
-### Predicted Exam Topics (Probability-Based)
-List 4 high-probability questions likely to appear in the upcoming semester exams with tags:
-- [High Probability - 90%]: Topic name and reasoning
-- [Frequently Repeated in 2022-2025]: Topic name and past year context
+### Predicted Exam Topics
+List 4 key topics emphasized in these notes with clear study priority tags (do NOT invent numerical percentages or claim unverified past-paper counts):
+- [High Emphasis]: Topic name and exam significance strictly grounded in the notes
+- [Core Definition]: Topic name and prerequisite formulas or concepts
 
 ### Source Citations
 List the exact page numbers [Page X] from the notes where each topic is sourced.
@@ -822,7 +822,7 @@ Produce the following sections in this exact order:
    - **Section A (2-Mark Direct Answers)**: 3 direct definition questions.
    - **Section B (7-Mark Conceptual Questions)**: 2 structured answers with examples.
    - **Section C (10-Mark Comprehensive Answers)**: 1 complete long-form answer with block diagram.
-   - **Predicted Exam Topics**: 3 probability-weighted exam predictions (e.g., [High Probability - 88%]).
+   - **Predicted Exam Topics**: 3 key topics highlighted as high-emphasis exam topics grounded directly in the notes (avoid fabricated percentages).
 6. **MCQs with Answers**
    - At least 5 high-yield multiple-choice questions. Format each clearly with Options (A, B, C, D), the **Correct Option**, and a brief **Explanation**.
 7. **Viva Questions**
@@ -853,171 +853,231 @@ NOTES CONTENT:
     return prompt
 
 
+def _extract_candidate_terms(text, sentences):
+    """Extract clean topic terms and definition pairs directly from the notes text."""
+    lines = [line.strip() for line in (text or "").split("\n") if line.strip()]
+    terms = []
+    pairs = []
+
+    for line in lines:
+        if line.startswith("--- [Page") and line.endswith("---"):
+            continue
+        if ":" in line:
+            left, right = line.split(":", 1)
+            left_clean = left.strip().lstrip("-*•# ").strip()
+            right_clean = right.strip()
+            if 1 <= len(left_clean.split()) <= 5 and len(right_clean) > 10:
+                terms.append(left_clean)
+                pairs.append((left_clean, right_clean))
+        elif " - " in line:
+            left, right = line.split(" - ", 1)
+            left_clean = left.strip().lstrip("-*•# ").strip()
+            right_clean = right.strip()
+            if 1 <= len(left_clean.split()) <= 5 and len(right_clean) > 10:
+                terms.append(left_clean)
+                pairs.append((left_clean, right_clean))
+
+    # Extract key subject terms from sentences if explicit colons are scarce
+    for sent in sentences:
+        words = [w.strip(",.;:()[]") for w in sent.split()]
+        cap_phrases = []
+        current = []
+        for idx, w in enumerate(words):
+            if w and w[0].isupper() and len(w) > 2 and w.lower() not in ("the", "this", "that", "when", "where", "note", "page"):
+                current.append(w)
+            else:
+                if current:
+                    cap_phrases.append(" ".join(current))
+                    current = []
+        if current:
+            cap_phrases.append(" ".join(current))
+        for phrase in cap_phrases:
+            if phrase not in terms and len(phrase.split()) <= 4:
+                terms.append(phrase)
+                pairs.append((phrase, sent + "."))
+
+    # Deduplicate while preserving order
+    seen = set()
+    unique_terms = []
+    for t in terms:
+        key = t.lower()
+        if key not in seen:
+            seen.add(key)
+            unique_terms.append(t)
+
+    if not unique_terms:
+        unique_terms = ["Primary Concept", "Core Principle", "Process Flow"]
+    while len(unique_terms) < 3:
+        unique_terms.append(f"Section {len(unique_terms) + 1} Topic")
+
+    return unique_terms, pairs
+
+
 def build_local_study_material(notes_text, mode="full", level="university"):
-    """Generate a high-quality structured study guide locally when Gemini is unavailable."""
+    """Generate a structured study guide locally from the actual uploaded notes when Gemini is unavailable."""
     text = (notes_text or "").strip()
     if not text:
-        return "## Summary\nNo notes were available for analysis."
+        return "## Summary\nNo readable text was found in the uploaded document."
 
-    lines = [line.strip() for line in text.split("\n") if line.strip()]
-    summary_excerpt = text[:350].rstrip()
-    
-    sentences = [s.strip() for s in text.replace("\n", " ").split(".") if len(s.strip()) > 15]
-    key_points = [f"- {s}." for s in sentences[:6]] if sentences else ["- Review the uploaded notes carefully."]
-    
-    # Extract candidate terms for definitions
-    terms = []
-    for line in lines:
-        if ":" in line and len(line.split(":")[0].split()) <= 4:
-            terms.append(line.split(":")[0].strip())
-        elif "-" in line and len(line.split("-")[0].split()) <= 4:
-            terms.append(line.split("-")[0].strip())
-    if not terms:
-        terms = ["Core Concept", "Key Architecture", "Operational Mechanism", "Fundamental Rule"]
+    clean_sentences = [
+        s.strip()
+        for s in text.replace("\n", " ").split(".")
+        if len(s.strip()) > 15 and not s.strip().startswith("--- [Page")
+    ]
+    terms, pairs = _extract_candidate_terms(text, clean_sentences)
 
-    t1 = terms[0] if len(terms) > 0 else "Primary Topic"
-    t2 = terms[1] if len(terms) > 1 else "Core Principle"
-    t3 = terms[2] if len(terms) > 2 else "System Architecture"
+    summary_excerpt = ". ".join(clean_sentences[:3]) if clean_sentences else text[:350].rstrip()
+    key_points = [f"- {s}." for s in clean_sentences[:6]] if clean_sentences else ["- Review the source notes directly."]
+
+    t1, t2, t3 = terms[0], terms[1], terms[2]
+    d1 = pairs[0][1] if len(pairs) > 0 else (clean_sentences[0] + "." if clean_sentences else f"Core subject introduced as {t1} in the notes.")
+    d2 = pairs[1][1] if len(pairs) > 1 else (clean_sentences[1] + "." if len(clean_sentences) > 1 else f"Supporting mechanism related to {t2}.")
+    d3 = pairs[2][1] if len(pairs) > 2 else (clean_sentences[2] + "." if len(clean_sentences) > 2 else f"Operational component covered under {t3}.")
 
     if mode == "aktu":
-        return f"""## AKTU Semester Examination Guide (Local Mode)
+        return f"""## AKTU Semester Examination Guide (Local Extraction)
 
-### Section A: 2-Mark Compulsory Questions (Direct Definitions & Formulas)
-1. **Define {t1}:**
-   - **Answer:** {t1} refers to the foundational principle identified in the study material. It establishes the baseline rules and operational constraints [Page 1].
-2. **State the primary significance of {t2}:**
-   - **Answer:** {t2} provides the primary mechanism for state management and functional execution in the system.
-3. **What is the mathematical or theoretical condition for {t3}?**
-   - **Answer:** System equilibrium requires all operational parameters to satisfy standard state constraints without cyclic deadlock.
+### Section A: 2-Mark Compulsory Questions (Direct Definitions & Concepts)
+1. **Define {t1}.**
+   - **Answer:** {d1} [Page 1]
+2. **Explain the role of {t2} concisely.**
+   - **Answer:** {d2} [Page 1]
+3. **What is {t3}?**
+   - **Answer:** {d3}
 
 ### Section B: 7-Mark Conceptual Questions (Structured Answers)
-1. **Explain the working mechanism of {t1} with an illustrative diagram:**
-   - **Introduction:** {t1} is a critical component within the syllabus.
-   - **Key Characteristics:**
-     - High reliability and deterministic behavior.
-     - Modular architecture supporting scalable components.
-     - Fault tolerance and predictable latency.
-   - **Text Block Diagram:**
-     `[Input Request] --> [{t1} Engine] --> [Validation Check] --> [State Output]`
-   - **Example:** In standard collegiate implementations, {t1} prevents resource contention.
+1. **Explain {t1} and its core properties with a structured block diagram.**
+   - **Definition:** {d1}
+   - **Key Notes Extracted:**
+{chr(10).join("     " + kp for kp in key_points[:3])}
+   - **Block Diagram:**
+     `[Input Notes] --> [{t1}] --> [{t2}] --> [Verified Output]`
 
 ### Section C: 10-Mark Comprehensive Questions
-1. **Discuss the architectural design, algorithmic steps, and trade-offs of {t2}:**
-   - **Theory:** Complete analysis of {t2} covering time complexity, memory allocation, and concurrency guarantees.
-   - **Step-by-step Procedure:**
-     1. Initialization and parameter sanitization.
-     2. Iterative processing across data structures.
-     3. Termination condition verification and output synthesis.
-   - **Real-world Application:** Widely applied in enterprise architectures and modern operating environments.
+1. **Describe the complete working relationship between {t1}, {t2}, and {t3}.**
+   - **Foundation:** {d1}
+   - **Supporting Detail:** {d2}
+   - **Extended Mechanism:** {d3}
 
 ### Predicted Exam Topics
-- **[High Probability - 92%]**: {t1} Definitions and Core Working Mechanisms.
-- **[Repeated in 2023-2025 - 86%]**: Comparative analysis between {t1} and {t2}.
-- **[Important Viva Question - 78%]**: Failure modes and edge-case recovery in {t3}.
+- **[High Emphasis]**: {t1} — directly referenced at the start of the uploaded notes.
+- **[Core Definition]**: {t2} — key supporting concept identified in your document.
+- **[Conceptual Focus]**: {t3} — recommended for structured block-diagram revision.
 """
 
-    return f"""## Summary
-{summary_excerpt}...
+    s_a1 = d1
+    s_a2 = d2
+    mcq_correct_1 = d1[:110].rstrip(".")
+    mcq_correct_2 = d2[:110].rstrip(".")
 
-[Page 1] Chapter-wise overview extracted from uploaded lecture material.
+    return f"""## Summary
+{summary_excerpt} [Page 1]
 
 ## Important Key Points
 {chr(10).join(key_points)}
 
 ## Short Notes
-- **Core Subject:** Synthesized study guide generated from the uploaded document.
-- **Key Focus:** Foundational concepts, terminology, and exam-oriented question patterns.
-- **Revision Note:** Review the original document for extended diagrams and derivations.
+- **{t1}:** {d1}
+- **{t2}:** {d2}
+- **{t3}:** {d3}
 
 ## Detailed Explanation
-The uploaded material outlines critical concepts in {t1} and related domains. The system operates on structured principles where each component feeds deterministically into the next operational phase. Understanding the foundational taxonomy ensures maximum retention during exam conditions.
+{(" ".join(s + "." for s in clean_sentences[:5])) if clean_sentences else text[:600]}
 
 ## AKTU Exam Mode Questions
 ### Section A (2-Mark Direct Answers)
 1. **What is {t1}?**  
-   **Answer:** {t1} is the fundamental concept defined in the notes, ensuring proper system execution and state consistency [Page 1].
-2. **Define {t2} in brief:**  
-   **Answer:** {t2} governs operational flow and parameter verification across the module.
+   **Answer:** {s_a1} [Page 1]
+2. **State the significance of {t2}.**  
+   **Answer:** {s_a2} [Page 1]
 
 ### Section B (7-Mark Conceptual Questions)
-1. **Explain the working principle and structural components of {t1}:**  
-   **Answer:** Provide a 3-part response: Introduction, structural properties, and practical collegiate implementation.
+1. **Explain the working principles and key elements of {t1}.**  
+   **Answer:** Combine the core definition ({s_a1}) with step-by-step properties and a labeled block diagram of {t2}.
 
 ### Section C (10-Mark Comprehensive Answers)
-1. **Provide an exhaustive analysis of {t3} with architecture and derivations:**  
-   **Answer:** Detail the theoretical proofs, ASCII block diagrams, and real-world system applications.
+1. **Provide a complete walkthrough of {t1}, {t2}, and {t3} from the notes.**  
+   **Answer:** Cover foundational definitions, flow diagram between components, and practical use cases highlighted across the pages.
 
 ### Predicted Exam Topics
-- **[High Probability - 91%]**: {t1} Definition and Key Properties
-- **[Frequently Repeated - 84%]**: Working mechanism of {t2}
+- **[High Emphasis]**: {t1} and core definitions from Page 1
+- **[Core Concept]**: Relationship between {t2} and {t3}
 
 ## MCQs with Answers
-1. **What is the central focus of {t1} discussed in the material?**  
-   - A) Operational efficiency and structured analysis  
-   - B) Unrelated peripheral background  
-   - C) Legacy deprecated methods  
-   - D) None of the above  
+1. **Based on the notes, what does {t1} describe?**  
+   - A) {mcq_correct_1}  
+   - B) Unrelated manual formatting outside the syllabus  
+   - C) Physical printer calibration steps  
+   - D) None of the concepts in this unit  
    **Correct Option: A**  
-   **Explanation:** {t1} represents the core methodology highlighted in the syllabus.
+   **Explanation:** As stated in the uploaded notes: {s_a1}
 
-2. **Which section should be reviewed first during rapid revision?**  
-   - A) Detailed appendices  
-   - B) Summary and Important Key Points  
-   - C) Random unverified pages  
-   - D) External unapproved blogs  
+2. **Which statement accurately reflects {t2} in the document?**  
+   - A) It has no effect on {t1}  
+   - B) {mcq_correct_2}  
+   - C) It applies strictly to blank documents  
+   - D) All other terms are excluded  
    **Correct Option: B**  
-   **Explanation:** Active recall starts with the high-yield summary and bulleted takeaways.
+   **Explanation:** Directly verified from the notes context: {s_a2}
 
 ## Viva Questions
-1. **Explain {t1} in 30 seconds to an external examiner:**  
-   **Answer:** {t1} is the cornerstone technique that governs process synchronization and conceptual clarity in this subject.
-2. **What happens if the constraints of {t2} are violated?**  
-   **Answer:** The system enters an invalid state or undefined behavior, requiring recovery procedures.
+1. **How would you briefly define {t1}?**  
+   **Answer:** {s_a1}
+2. **Why is {t2} important in this topic?**  
+   **Answer:** {s_a2}
 
 ## Flashcards
 ### Card 1: {t1}
-**Definition:** Primary foundational mechanism highlighted in the uploaded notes.  
-**Exam Importance:** Frequently asked in 2-mark and 7-mark semester exam questions.
+**Definition:** {s_a1}  
+**Exam Importance:** Core definition for 2-mark questions and viva recall.
 
 ### Card 2: {t2}
-**Definition:** Secondary governing rule for system stability and data integrity.  
-**Exam Importance:** Critical for viva voce defense and objective quizzes.
+**Definition:** {s_a2}  
+**Exam Importance:** Key supporting principle for structured answers.
+
+### Card 3: {t3}
+**Definition:** {d3}  
+**Exam Importance:** Essential term in the uploaded unit notes.
 
 ## Quick Revision Sheet
-- **Formula / Rule:** State Consistency $\\sum P_i \\le 1$ under standard operating bounds.
-- **Exam Rule:** Always write definitions first, followed by a neat block diagram and one example.
+- **{t1}:** {s_a1}
+- **{t2}:** {s_a2}
+- **Revision Strategy:** Write the core definition first, sketch a neat block diagram, and verify page references.
 
 ## Study Plan
-- **Day 1:** Review Summary and Short Notes (30 mins).
-- **Day 3:** Active Recall with Flashcards & MCQs (20 mins).
-- **Day 7:** Mock Test under timed conditions (45 mins).
+- **Day 1:** Read the Summary, Important Key Points, and Flashcards.
+- **Day 3:** Practice Section A and Section B written answers without notes.
+- **Day 7:** Complete the timed MCQ self-test and review any missed topics.
 
 ## Important Definitions
-- **{t1}:** Verbatim definition extracted from page 1 of the student notes.
-- **{t2}:** Structural boundary condition applied during exam evaluations.
+- **{t1}:** {s_a1} [Page 1]
+- **{t2}:** {s_a2}
 
 ## Formulas / Concepts
-- Standard operational constraints apply as detailed in the course syllabus.
+- Core relationship: {t1} connects directly to {t2} as covered in the notes.
 
 ## Frequently Asked Questions
-- **Q: How to prepare this for semester exams?**  
-  **A:** Focus on the 2-mark definitions and practice sketching the Section B block diagrams.
+- **Q: Which concepts should I revise first from this document?**  
+  **A:** Begin with {t1} and {t2}, then practice sketching the structured explanation.
 """
 
 
 def generate_interactive_study_data(extracted_text, result_markdown, filename="notes"):
-    """Parses text and result into structured JSON for interactive Flashcards, Quiz, AKTU, and Voice Tutor."""
+    """Parses Gemini or local markdown output into real structured JSON for Flashcards, Quiz, Exam Mode, and Voice Tutor."""
     import re
 
-    # Detect pages
     page_matches = re.findall(r'\[Page\s+(\d+)\]', extracted_text or "")
     unique_pages = sorted(list(set(int(p) for p in page_matches))) if page_matches else [1]
     total_pages = max(unique_pages) if unique_pages else 1
 
-    # Extract clean lines
-    lines = [line.strip() for line in (extracted_text or "").split("\n") if line.strip()]
-    
-    # Extract topics / chapters
+    clean_sentences = [
+        s.strip()
+        for s in (extracted_text or "").replace("\n", " ").split(".")
+        if len(s.strip()) > 15 and not s.strip().startswith("--- [Page")
+    ]
+    terms, pairs = _extract_candidate_terms(extracted_text, clean_sentences)
+
+    # Extract chapters / headings
     chapters = []
     for line in (result_markdown or "").split("\n"):
         if line.startswith("## ") or line.startswith("### "):
@@ -1025,152 +1085,194 @@ def generate_interactive_study_data(extracted_text, result_markdown, filename="n
             if len(cleaned_title) > 3 and cleaned_title not in chapters:
                 chapters.append(cleaned_title)
     if not chapters:
-        chapters = ["Chapter 1: Foundations", "Chapter 2: Core Concepts", "Chapter 3: Exam High Yields"]
+        chapters = [t for t in terms[:4]]
 
-    # Generate Flashcards (8-10 cards)
+    # 1. Parse real flashcards from markdown (Card X blocks, falling back to extracted term/sentence pairs)
     flashcards = []
-    # Try parsing from result_markdown
-    card_blocks = re.findall(r'### Card \d+:\s*(.+?)\n\*\*Definition:\*\*\s*(.+?)(?=\n###|\n##|\Z)', result_markdown or "", re.DOTALL)
+    card_blocks = re.findall(
+        r'### Card \d+:\s*(.+?)\n\*\*Definition:\*\*\s*(.+?)(?=\n###|\n##|\Z)',
+        result_markdown or "",
+        re.DOTALL,
+    )
     card_id = 1
     for term, defn in card_blocks:
+        clean_def = defn.strip().replace("**Exam Importance:**", "\nExam Focus:")
         flashcards.append({
             "id": card_id,
-            "term": term.strip(),
-            "definition": defn.strip().replace("**Exam Importance:**", "\n• Exam Note:"),
-            "topic": chapters[min(card_id % len(chapters), len(chapters)-1)],
+            "term": term.strip().strip("*"),
+            "definition": clean_def,
+            "topic": chapters[min(card_id % len(chapters), len(chapters) - 1)],
             "page": unique_pages[min(card_id - 1, len(unique_pages) - 1)],
-            "difficulty": "Medium" if card_id % 2 == 0 else "High Yield"
+            "difficulty": "Core" if card_id % 2 == 0 else "Key Term",
         })
         card_id += 1
 
-    # If no cards parsed, generate from sentences
     if len(flashcards) < 4:
-        sample_terms = [
-            ("Core Definition", "The primary principle established in the uploaded notes for this topic."),
-            ("State Invariant", "A condition that must remain true throughout all executions of the system."),
-            ("Exam Critical Rule", "High-frequency question asked repeatedly in AKTU semester evaluations."),
-            ("Algorithm Step", "The systematic sequence of instructions to achieve the target computation."),
-            ("Viva Defense Point", "Concise 20-word explanation for external practical examinations."),
-            ("Key Advantage", "Superior performance, deterministic latency, and predictable memory footprint.")
-        ]
-        for term, defn in sample_terms:
+        existing_terms = {c["term"].lower() for c in flashcards}
+        for term, defn in pairs:
+            if term.lower() in existing_terms:
+                continue
             flashcards.append({
                 "id": card_id,
                 "term": term,
                 "definition": defn,
-                "topic": chapters[min(card_id % len(chapters), len(chapters)-1)],
+                "topic": chapters[0] if chapters else "Notes Review",
                 "page": unique_pages[min(card_id - 1, len(unique_pages) - 1)],
-                "difficulty": "Exam Essential"
+                "difficulty": "Extracted Term",
             })
+            existing_terms.add(term.lower())
             card_id += 1
+            if len(flashcards) >= 6:
+                break
 
-    # Generate Quiz MCQs (5-8 questions)
-    quiz = [
-        {
-            "id": 1,
-            "question": f"What is the primary function of {flashcards[0]['term'] if flashcards else 'this concept'}?",
-            "options": [
-                "A) Direct state management and operational validation",
-                "B) Random background logging with no validation",
-                "C) Uncontrolled recursive execution",
-                "D) Deprecated hardware emulation"
-            ],
-            "answer": "A",
-            "explanation": "State management and operational consistency are the foundation of this syllabus topic.",
-            "topic": chapters[0] if chapters else "Fundamentals"
-        },
-        {
-            "id": 2,
-            "question": "Which revision strategy maximizes retention according to the NoteLense study framework?",
-            "options": [
-                "A) Passive rereading right before sleeping",
-                "B) Active recall with flashcards and spaced repetition",
-                "C) Highlighting entire pages in yellow",
-                "D) Skipping definitions and only reading summaries"
-            ],
-            "answer": "B",
-            "explanation": "Active recall with spaced repetition is empirically proven to increase long-term exam retention by over 70%.",
-            "topic": "Study Methodology"
-        },
-        {
-            "id": 3,
-            "question": f"In university exam marking schemes, what is mandatory for a 7-mark question on {flashcards[1]['term'] if len(flashcards) > 1 else 'concepts'}?",
-            "options": [
-                "A) Only a one-line answer",
-                "B) Structured points with block diagram and example",
-                "C) Code in assembly language only",
-                "D) Zero explanations"
-            ],
-            "answer": "B",
-            "explanation": "Section B (7-mark) questions demand a clear definition, 3-4 structured bullet points, and an illustrative diagram.",
-            "topic": "AKTU Exam Strategy"
-        },
-        {
-            "id": 4,
-            "question": "How are source citations verified in NoteLense AI?",
-            "options": [
-                "A) Random external internet web searches",
-                "B) Exact page markers [Page X] extracted from your uploaded document",
-                "C) AI hallucinated guess",
-                "D) Hardcoded page 1"
-            ],
-            "answer": "B",
-            "explanation": "NoteLense embeds OCR and text-layer page boundaries [Page X] to guarantee exact source attribution.",
-            "topic": "Document Intelligence"
-        },
-        {
-            "id": 5,
-            "question": "What is the recommended approach if a topic appears repeatedly in previous year papers?",
-            "options": [
-                "A) Ignore it as already tested",
-                "B) Mark as [High Probability] and prepare 10-mark full diagram answer",
-                "C) Only memorize the heading",
-                "D) None of the above"
-            ],
-            "answer": "B",
-            "explanation": "Frequently repeated university topics have an over 85% probability of recurrence in semester exams.",
-            "topic": "Exam Predictions"
-        }
-    ]
+    # 2. Parse real MCQs generated under "## MCQs with Answers" in result_markdown
+    quiz = []
+    mcq_section_match = re.search(
+        r'##\s*(?:\d+\.\s*)?\**MCQs with Answers\**(.*?)(?=\n##\s|\Z)',
+        result_markdown or "",
+        re.DOTALL | re.IGNORECASE,
+    )
+    if mcq_section_match:
+        mcq_block = mcq_section_match.group(1)
+        q_chunks = re.split(r'\n(?=\d+\.\s+)', mcq_block.strip())
+        q_idx = 1
+        for chunk in q_chunks:
+            chunk = chunk.strip()
+            if not chunk:
+                continue
+            q_match = re.match(r'^\d+\.\s+\**(.+?)\**\s*\n(.*)', chunk, re.DOTALL)
+            if not q_match:
+                continue
+            q_text = q_match.group(1).strip().strip("*")
+            rest = q_match.group(2)
+            opt_matches = re.findall(r'(?:^|\n)\s*(?:[-*]\s*)?([A-D])\)\s*(.+)', rest)
+            if len(opt_matches) < 2:
+                opt_matches = re.findall(r'(?:^|\n)\s*(?:[-*]\s*)?([A-D])\.\s*(.+)', rest)
+            ans_match = re.search(r'Correct Option:\s*\*?\*?([A-D])', rest, re.IGNORECASE)
+            expl_match = re.search(r'Explanation:\*?\*?\s*(.+)', rest, re.IGNORECASE)
 
-    # Generate AKTU Exam Pack
+            if opt_matches:
+                options = [f"{letter}) {opt.strip()}" for letter, opt in opt_matches[:4]]
+                quiz.append({
+                    "id": q_idx,
+                    "question": q_text,
+                    "options": options,
+                    "answer": ans_match.group(1).upper() if ans_match else "A",
+                    "explanation": expl_match.group(1).strip() if expl_match else f"Verified from {filename}.",
+                    "topic": terms[min(q_idx - 1, len(terms) - 1)],
+                })
+                q_idx += 1
+
+    # Derive real note-grounded quiz items if markdown MCQ parsing yielded fewer than 2 items
+    if len(quiz) < 2:
+        for idx in range(min(3, len(terms))):
+            term = terms[idx]
+            fact = pairs[idx][1] if idx < len(pairs) else (
+                clean_sentences[idx] + "." if idx < len(clean_sentences) else f"{term} as defined in {filename}."
+            )
+            quiz.append({
+                "id": len(quiz) + 1,
+                "question": f"According to your notes, what is accurate regarding {term}?",
+                "options": [
+                    f"A) {fact[:100]}",
+                    f"B) {term} is explicitly omitted from the syllabus document",
+                    "C) It relates exclusively to external archival indexes",
+                    "D) None of the statements in the uploaded notes apply",
+                ],
+                "answer": "A",
+                "explanation": fact,
+                "topic": term,
+            })
+
+    # 3. Parse real Section A / B / C Exam Mode answers from result_markdown
+    sec_a_list = []
+    sec_a_block = re.search(
+        r'###\s*Section A.*?\n(.*?)(?=\n###\s*Section B|\n##\s|\Z)',
+        result_markdown or "",
+        re.DOTALL | re.IGNORECASE,
+    )
+    if sec_a_block:
+        items = re.findall(
+            r'\d+\.\s+\**(.+?)\**\s*\n\s*(?:-\s*)?\**Answer:\**\s*(.+?)(?=\n\d+\.|\Z)',
+            sec_a_block.group(1),
+            re.DOTALL,
+        )
+        for q, a in items:
+            sec_a_list.append({"q": q.strip().strip("*"), "a": " ".join(a.strip().split())})
+
+    if not sec_a_list:
+        for idx in range(min(3, len(terms))):
+            fact = pairs[idx][1] if idx < len(pairs) else f"Core topic covered under {terms[idx]} in {filename}."
+            sec_a_list.append({"q": f"Define {terms[idx]}.", "a": f"{fact} [Page 1]"})
+
+    sec_b_list = []
+    sec_b_block = re.search(
+        r'###\s*Section B.*?\n(.*?)(?=\n###\s*Section C|\n##\s|\Z)',
+        result_markdown or "",
+        re.DOTALL | re.IGNORECASE,
+    )
+    if sec_b_block:
+        b_chunks = re.split(r'\n(?=\d+\.\s+)', sec_b_block.group(1).strip())
+        for chunk in b_chunks:
+            m = re.match(r'^\d+\.\s+\**(.+?)\**\s*\n(.*)', chunk.strip(), re.DOTALL)
+            if m:
+                q_title = m.group(1).strip().strip("*")
+                bullets = [line.strip().lstrip("-* ").strip() for line in m.group(2).split("\n") if line.strip()]
+                sec_b_list.append({
+                    "q": q_title,
+                    "points": bullets[:5] if bullets else [pairs[0][1] if pairs else "Structured explanation with diagram"],
+                })
+
+    if not sec_b_list:
+        sec_b_list.append({
+            "q": f"Explain {terms[0]} and its key mechanisms from the uploaded notes.",
+            "points": [s + "." for s in clean_sentences[:4]] if clean_sentences else [f"Core definition of {terms[0]}", "Structural block diagram", "Key example"],
+        })
+
+    sec_c_list = []
+    sec_c_block = re.search(
+        r'###\s*Section C.*?\n(.*?)(?=\n###\s*Predicted|\n##\s|\Z)',
+        result_markdown or "",
+        re.DOTALL | re.IGNORECASE,
+    )
+    if sec_c_block:
+        c_chunks = re.split(r'\n(?=\d+\.\s+)', sec_c_block.group(1).strip())
+        for chunk in c_chunks:
+            m = re.match(r'^\d+\.\s+\**(.+?)\**\s*\n(.*)', chunk.strip(), re.DOTALL)
+            if m:
+                q_title = m.group(1).strip().strip("*")
+                bullets = [line.strip().lstrip("-* ").strip() for line in m.group(2).split("\n") if line.strip()]
+                sec_c_list.append({
+                    "q": q_title,
+                    "points": bullets[:5] if bullets else ["Theoretical basis", "System architecture diagram", "Detailed mechanism"],
+                })
+
+    if not sec_c_list:
+        sec_c_list.append({
+            "q": f"Discuss {terms[0]} and {terms[1]} in detail based on the unit notes.",
+            "points": [s + "." for s in clean_sentences[:4]] if clean_sentences else ["Foundational concepts", "Component interaction diagram", "Worked example"],
+        })
+
+    predicted_topics = []
+    for idx, t in enumerate(terms[:3]):
+        predicted_topics.append({
+            "topic": t,
+            "probability": "High Emphasis" if idx == 0 else "Core Topic",
+            "frequency": f"Sourced directly from {filename}",
+        })
+
     aktu_data = {
-        "section_a_2m": [
-            {"q": f"Define {flashcards[0]['term'] if flashcards else 'Core Topic'} in 25 words.", "a": "Fundamental concept establishing operational integrity and exam-defined constraints [Page 1]."},
-            {"q": "State two key assumptions necessary for system equilibrium.", "a": "1. Non-preemptive resource allocation. 2. Deterministic execution timing."},
-            {"q": "Give the mathematical formulation or condition for stability.", "a": "All state transitions must satisfy: S(t+1) = f(S(t), I) within finite bounds."}
-        ],
-        "section_b_7m": [
-            {
-                "q": f"Explain the architectural working of {flashcards[0]['term'] if flashcards else 'the main topic'} with a neat block diagram.",
-                "points": ["Clear academic introduction", "Modular components breakdown", "ASCII block diagram representation", "Practical engineering implementation"],
-                "prediction": "High Probability (88%)"
-            },
-            {
-                "q": "Differentiate between short notes revision and comprehensive exam defense.",
-                "points": ["Speed vs depth comparison", "Viva voce readiness criteria", "Formula sheet utilization"],
-                "prediction": "Repeated in 2023, 2024"
-            }
-        ],
-        "section_c_10m": [
-            {
-                "q": f"Provide an exhaustive analysis of {flashcards[1]['term'] if len(flashcards) > 1 else 'Advanced Topic'} with algorithm, edge cases, and real-world system applications.",
-                "points": ["Full theoretical derivation", "System architecture diagram", "Step-by-step execution algorithm", "Limitations and industrial applications"],
-                "prediction": "Semester Exam Predicted - 92%"
-            }
-        ],
-        "predicted_topics": [
-            {"topic": flashcards[0]['term'] if flashcards else "Foundations", "probability": "94%", "frequency": "Asked in 3 previous AKTU papers"},
-            {"topic": flashcards[1]['term'] if len(flashcards) > 1 else "Architectures", "probability": "89%", "frequency": "Core syllabus compulsory unit"},
-            {"topic": "Viva Voce Defenses", "probability": "82%", "frequency": "Practical lab & viva examination staple"}
-        ]
+        "section_a_2m": sec_a_list,
+        "section_b_7m": sec_b_list,
+        "section_c_10m": sec_c_list,
+        "predicted_topics": predicted_topics,
     }
 
-    # Generate Voice Tutor Narration Scripts
-    top_term = flashcards[0]['term'] if flashcards else "this subject"
+    top_term = flashcards[0]["term"] if flashcards else terms[0]
+    summary_line = clean_sentences[0] if clean_sentences else f"{top_term} covered in {filename}"
     voice_script = {
-        "english": f"Welcome to NoteLense Voice Studio. Today, we are breaking down {top_term}. In your uploaded notes, this is the foundational concept that governs the entire module. When writing your semester exam, remember three things: first, state the exact 2-mark definition. Second, draw the block diagram showing input, processing, and state verification. And third, cite real-world examples. If you have any questions, tap the microphone and ask me anything!",
-        "hinglish": f"Namaste! NoteLense Voice Tutor mein aapka swagat hai. Aaj hum cover kar rahe hain {top_term}. Aapke notes ke hisaab se yeh exam ke liye bohot high-yield topic hai. Simple shabdon mein, yeh system ke state aur execution ko manage karta hai. Exam mein iska 2-mark definition aur Section B ka block diagram zaroor prepare karna. Agar koi bhi doubt hai, toh bas mic button dabao aur mujhse seedha poocho!"
+        "english": f"Here is a voice summary of {top_term} from {filename}. {summary_line}. For semester answers, state the direct definition first, include a labeled diagram, and verify supporting details on the cited pages.",
+        "hinglish": f"Sunho dhyan se. Aaj hum {filename} mein se {top_term} samajh rahe hain. {summary_line}. Exam mein sabse pehle direct definition likhna, phir ek saaf diagram banana, aur page references zaroor check kar lena.",
     }
 
     return {
@@ -1181,7 +1283,7 @@ def generate_interactive_study_data(extracted_text, result_markdown, filename="n
         "quiz": quiz,
         "aktu": aktu_data,
         "voice_script": voice_script,
-        "citations": [f"Page {p}" for p in unique_pages]
+        "citations": [f"Page {p}" for p in unique_pages],
     }
 
 

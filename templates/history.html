@@ -4,14 +4,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Analysis History — NoteLense Study Studio</title>
+    <title>Study History — NoteLense Study Studio</title>
     <link rel="icon" href="{{ url_for('static', filename='images/favicon.png') }}">
-    
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=10.0">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=14.0">
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
@@ -21,27 +21,34 @@
 <body>
 <header>
     <nav class="navbar">
-        <a href="{{ url_for('home') }}#home" class="logo-brand">
-            <img src="{{ url_for('static', filename='images/logo-dark.png') }}" alt="NoteLense AI">
+        <a href="{{ url_for('studio') }}" class="logo-brand">
+            <img src="{{ url_for('static', filename='images/logo-dark.png') }}" alt="NoteLense">
         </a>
-        <div class="nav-links">
-            <a href="{{ url_for('home') }}#home">Overview</a>
-            <a href="{{ url_for('home') }}#upload">Upload Studio</a>
+        <div class="nav-links" id="primaryNavLinks">
+            <a href="{{ url_for('home', view='landing') }}">Overview</a>
+            <a href="{{ url_for('studio') }}">Study Studio</a>
             <a href="{{ url_for('profile') }}">Profile</a>
             <a href="{{ url_for('history') }}" class="active">History</a>
+            <div class="mobile-only-menu-auth">
+                <a href="{{ url_for('studio') }}" class="btn-primary mobile-auth-btn">Open Study Studio</a>
+                <a href="{{ url_for('logout') }}" class="btn-ghost mobile-auth-btn nav-logout-link">Logout</a>
+            </div>
         </div>
         <div class="nav-actions">
-            <a href="{{ url_for('home') }}#upload" class="btn-primary">New Analysis ↗</a>
-            <a href="{{ url_for('logout') }}" class="btn-ghost" style="color:var(--accent-crimson);">Logout</a>
+            <a href="{{ url_for('studio') }}" class="btn-primary">New Analysis</a>
+            <a href="{{ url_for('logout') }}" class="btn-quiet-link nav-logout-link nav-desktop-only">Logout</a>
+            <button class="mobile-menu-btn" id="mobileMenuToggle" aria-label="Toggle menu" aria-expanded="false">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="18" x2="20" y2="18"></line></svg>
+            </button>
         </div>
     </nav>
 </header>
 
 <main class="history-container">
     <div style="margin-bottom:32px;">
-        <span class="section-eyebrow">Archived Study Packs</span>
-        <h1 class="section-title" style="margin-bottom:8px;">Study Guide History</h1>
-        <p class="section-desc">{{ records|length }} saved study guide{{ "" if records|length == 1 else "s" }} recorded in your account.</p>
+        <span class="section-eyebrow">Archived study packs</span>
+        <h1 class="section-title" style="margin-bottom:8px;">Study guide history</h1>
+        <p class="section-desc">{{ records|length }} saved study guide{{ "" if records|length == 1 else "s" }} recorded in your account</p>
     </div>
 
     {% if records %}
@@ -51,10 +58,10 @@
                 <div>
                     <h2 class="history-item-title">{{ record.filename }}</h2>
                     <div class="history-item-meta">
-                        Format: <span style="font-weight:700;color:var(--text-primary);">{{ record.file_type|upper }}</span> • Analyzed on {{ record.created_at }}
+                        Format: <span style="font-weight:600;color:var(--text-primary);">{{ record.file_type|upper }}</span> · Analyzed {{ record.created_at }}
                     </div>
                 </div>
-                <span class="doc-status-pill">Verified Study Pack</span>
+                <span class="doc-status-pill">Saved Study Pack</span>
             </div>
 
             {% if record.warning %}
@@ -68,24 +75,25 @@
         </article>
         {% endfor %}
     {% else %}
-        <div class="studio-panel" style="text-align:center;padding:60px 20px;">
+        <div class="studio-panel" style="text-align:center;padding:48px 20px;">
             <div class="empty-state-icon" style="margin:0 auto 20px;">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="32" height="32"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="28" height="28"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
             </div>
-            <h3 style="font-size:18px;font-weight:700;margin-bottom:8px;">No Saved Study Guides Yet</h3>
-            <p style="color:var(--text-secondary);font-size:14px;max-width:400px;margin:0 auto 24px;">Upload your lecture notes, slides, or scanned pages while logged in, and your generated study packs will be saved here automatically.</p>
-            <a href="{{ url_for('home') }}#upload" class="btn-primary">Go to Upload Studio ↗</a>
+            <h3 style="font-size:18px;font-weight:600;margin-bottom:8px;">No saved study guides yet</h3>
+            <p style="color:var(--text-secondary);font-size:14px;max-width:400px;margin:0 auto 24px;">Upload your lecture notes, slides, or scanned pages while logged in, and generated study guides will be saved here automatically.</p>
+            <a href="{{ url_for('studio') }}" class="btn-primary">Open Study Studio</a>
         </div>
     {% endif %}
 </main>
 
 <footer>
     <div class="container footer-bottom" style="border:none;padding-top:0;">
-        <span>© 2026 NoteLense. Academic Notes & Exam Studio.</span>
+        <span>© 2026 NoteLense · Academic Notes & Study Workspace</span>
         <span>SRMCEM Lucknow</span>
     </div>
 </footer>
 
+<script src="{{ url_for('static', filename='js/app.js') }}?v=14.0"></script>
 <script>
 document.querySelectorAll(".history-markdown-body").forEach((item) => {
     const raw = item.dataset.markdown || "";
