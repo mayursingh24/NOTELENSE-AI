@@ -218,12 +218,63 @@ else:
           "Scanned PDF OCR will fail until Poppler is properly installed or POPPLER_PATH is set.")
 
 def resolve_model_name():
-    """Return active Gemini model, defaulting to gemini-flash-lite-latest for high availability."""
+    """Return active Gemini model, defaulting to gemini-3.5-flash for high availability."""
     model = (os.getenv("GEMINI_MODEL") or "").strip()
-    unsupported_or_overloaded = ("gemini-2.5", "gemini-2.0", "gemini-1.5", "gemini-3.5", "gemini-3.8")
+    unsupported_or_overloaded = ("gemini-2.5", "gemini-2.0", "gemini-1.5", "gemini-3.8")
     if not model or any(model.startswith(prefix) for prefix in unsupported_or_overloaded):
-        return "gemini-flash-lite-latest"
+        return "gemini-3.5-flash"
     return model
+
+
+def get_candidate_models(primary_model=None):
+    """Return deduplicated prioritized Gemini model IDs for automatic failover."""
+    candidates = [
+        primary_model or resolve_model_name(),
+        "gemini-3.5-flash",
+        "gemini-3.6-flash",
+        "gemini-flash-lite-latest",
+        "gemini-3.5-flash-lite",
+        "gemini-flash-latest",
+        "gemini-3.1-flash-lite",
+    ]
+    seen = set()
+    ordered = []
+    for m in candidates:
+        if m and m not in seen:
+            seen.add(m)
+            ordered.append(m)
+    return ordered
+
+
+def generate_with_gemini_fallback(active_client, contents, use_search=False, config=None, primary_model=None):
+    """Try multiple Gemini models in order so transient 503/429 spikes on one model do not fail the request."""
+    last_err = None
+    for model_name in get_candidate_models(primary_model):
+        if use_search:
+            try:
+                resp = active_client.models.generate_content(
+                    model=model_name,
+                    contents=contents,
+                    config=types.GenerateContentConfig(tools=[{"google_search": {}}]),
+                )
+                if resp and (resp.text or "").strip():
+                    return resp, model_name
+            except Exception as search_err:
+                last_err = search_err
+                print(f"Web-grounded call on {model_name} failed ({search_err}); trying direct generation...")
+        try:
+            kwargs = {"model": model_name, "contents": contents}
+            if config is not None:
+                kwargs["config"] = config
+            resp = active_client.models.generate_content(**kwargs)
+            if resp and (resp.text or "").strip():
+                return resp, model_name
+        except Exception as model_err:
+            last_err = model_err
+            print(f"Model {model_name} failed ({model_err}); trying next fallback model...")
+    if last_err is not None:
+        raise last_err
+    raise RuntimeError("All Gemini models returned an empty response.")
 
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
@@ -681,10 +732,7 @@ def extract_with_gemini_vision(pil_image, page_label=None):
         "Return clean plain text/markdown only without extra commentary."
     )
     try:
-        resp = active_client.models.generate_content(
-            model=resolve_model_name(),
-            contents=[prompt, pil_image],
-        )
+        resp, _ = generate_with_gemini_fallback(active_client, [prompt, pil_image])
         text = (resp.text or "").strip() if resp else ""
         if text and page_label:
             return f"\n--- [{page_label}] ---\n{text}\n"
@@ -1032,10 +1080,11 @@ def build_local_study_material(notes_text, mode="full", level="university"):
     if not text:
         return "## Summary\nNo readable text was found in the uploaded document."
 
+    text_for_sentences = re.sub(r'---\s*\[Page\s+\d+\]\s*---', ' ', text)
     clean_sentences = [
         s.strip()
-        for s in text.replace("\n", " ").split(".")
-        if len(s.strip()) > 15 and not s.strip().startswith("--- [Page")
+        for s in text_for_sentences.replace("\n", " ").split(".")
+        if len(s.strip()) > 15
     ]
     terms, pairs = _extract_candidate_terms(text, clean_sentences)
     web_facts = enrich_topics_from_web(terms, max_topics=3)
@@ -1567,13 +1616,14 @@ GUIDE CONTEXT:
 {result_markdown[:6000]}
 """
     try:
-        resp = active_client.models.generate_content(
-            model=active_model,
-            contents=prompt,
+        resp, _ = generate_with_gemini_fallback(
+            active_client,
+            prompt,
             config=types.GenerateContentConfig(
                 response_mime_type="application/json",
                 response_json_schema=schema,
             ),
+            primary_model=active_model,
         )
         parsed = json.loads(resp.text)
         base = generate_interactive_study_data(notes_text, result_markdown, filename)
@@ -1638,6 +1688,12 @@ def format_gemini_error(error):
             "creating a fresh key in a new/imported AI Studio project, make sure "
             "it is restricted to Gemini API only, and keep GEMINI_MODEL set to a "
             "current model such as gemini-3.5-flash."
+        )
+
+    if "503" in error_text or "UNAVAILABLE" in error_text or "high demand" in error_text.lower():
+        return (
+            "Gemini servers are temporarily busy (503 high demand). "
+            "A local web-enriched study guide was generated instead — click Analyze again in a few seconds for full AI output."
         )
 
     if "429" in error_text or "RESOURCE_EXHAUSTED" in error_text:
@@ -1891,27 +1947,14 @@ def analyze():
         prompt = build_gemini_prompt(combined_extracted_text, mode=mode, level=level)
         active_model = resolve_model_name()
 
-        response = None
-        try:
-            print(f"Generating web-grounded content with model: {active_model} (mode: {mode}, level: {level})")
-            response = active_client.models.generate_content(
-                model=active_model,
-                contents=prompt,
-                config=types.GenerateContentConfig(tools=[{"google_search": {}}]),
-            )
-        except Exception as grounded_err:
-            print(f"Web-grounded call fallback ({grounded_err}). Trying direct generation on {active_model}...")
-            try:
-                response = active_client.models.generate_content(
-                    model=active_model,
-                    contents=prompt,
-                )
-            except Exception as primary_err:
-                print(f"Model {active_model} error: {primary_err}. Trying backup gemini-3.1-flash-lite...")
-                response = active_client.models.generate_content(
-                    model="gemini-3.1-flash-lite",
-                    contents=prompt,
-                )
+        print(f"Generating web-grounded content starting with model: {active_model} (mode: {mode}, level: {level})")
+        response, used_model = generate_with_gemini_fallback(
+            active_client,
+            prompt,
+            use_search=True,
+            primary_model=active_model,
+        )
+        active_model = used_model
 
         result_text = response.text if response else ""
         if not result_text or not result_text.strip():
@@ -2023,8 +2066,7 @@ NOTES CONTENT:
                 active_client = genai.Client(api_key=current_key)
 
         if active_client:
-            active_model = resolve_model_name()
-            resp = active_client.models.generate_content(model=active_model, contents=prompt)
+            resp, _ = generate_with_gemini_fallback(active_client, prompt)
             answer_text = resp.text.strip() if resp else ""
         else:
             raise RuntimeError("Gemini offline")
@@ -2084,8 +2126,7 @@ Notes Context:
                 active_client = genai.Client(api_key=current_key)
 
         if active_client:
-            active_model = resolve_model_name()
-            resp = active_client.models.generate_content(model=active_model, contents=prompt)
+            resp, _ = generate_with_gemini_fallback(active_client, prompt)
             spoken_script = resp.text.strip() if resp else ""
         else:
             raise RuntimeError("Gemini offline")

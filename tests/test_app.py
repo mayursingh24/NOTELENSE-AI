@@ -4,7 +4,14 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from app import app, build_local_study_material, clean_extracted_text, generate_interactive_study_data
+from app import (
+    app,
+    build_local_study_material,
+    clean_extracted_text,
+    format_gemini_error,
+    generate_interactive_study_data,
+    generate_with_gemini_fallback,
+)
 
 
 class StudyMaterialFallbackTests(unittest.TestCase):
@@ -69,6 +76,34 @@ class StudyMaterialFallbackTests(unittest.TestCase):
         ).lower()
         self.assertNotIn("external archival indexes", quiz_payload)
         self.assertNotIn("omitted from the syllabus", quiz_payload)
+
+    def test_page_marker_not_leaked_and_503_failover(self):
+        notes = "Unit 5: Security Policies\n--- [Page 3] ---\nQues 1. Explain intellectual property rights in India."
+        result = build_local_study_material(notes)
+        self.assertNotIn("--- [Page 3] ---", result)
+        self.assertIn("temporarily busy", format_gemini_error("503 UNAVAILABLE: high demand").lower())
+
+        class _Resp:
+            def __init__(self, text):
+                self.text = text
+
+        class _FakeModels:
+            def __init__(self):
+                self.calls = []
+
+            def generate_content(self, model, contents, config=None):
+                self.calls.append(model)
+                if len(self.calls) == 1:
+                    raise RuntimeError("503 UNAVAILABLE")
+                return _Resp("Recovered summary")
+
+        class _FakeClient:
+            def __init__(self):
+                self.models = _FakeModels()
+
+        resp, used_model = generate_with_gemini_fallback(_FakeClient(), "prompt", primary_model="gemini-flash-lite-latest")
+        self.assertEqual(resp.text, "Recovered summary")
+        self.assertTrue(bool(used_model))
 
 
 class RouteTests(unittest.TestCase):
