@@ -7,6 +7,7 @@ Developer: Mayur Kumar Singh
 import os
 import re
 import json
+import time
 import shutil
 import unicodedata
 from functools import wraps
@@ -332,42 +333,55 @@ def init_database():
     )
     
     if mysql is not None and (has_mysql_env or host != "localhost"):
-        try:
-            conn = get_db_connection(use_database=True)
-            cursor = conn.cursor()
-            cursor.execute("""
-                CREATE TABLE IF NOT EXISTS users (
-                    id INT AUTO_INCREMENT PRIMARY KEY,
-                    name VARCHAR(120) NOT NULL,
-                    email VARCHAR(255) NOT NULL UNIQUE,
-                    password_hash VARCHAR(255) NOT NULL,
-                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
-            """)
-            cursor.execute("""
-                CREATE TABLE IF NOT EXISTS analysis_history (
-                    id INT AUTO_INCREMENT PRIMARY KEY,
-                    user_id INT NOT NULL,
-                    filename VARCHAR(255) NOT NULL,
-                    file_type VARCHAR(20) NOT NULL,
-                    extracted_text LONGTEXT,
-                    result LONGTEXT NOT NULL,
-                    warning VARCHAR(255),
-                    warning_detail TEXT,
-                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
-            """)
-            conn.commit()
-            cursor.close()
-            conn.close()
-            DB_ENGINE = "mysql"
-            db_ready = True
-            print(f"[DB] Connected to MySQL database '{db_name}' on {host}. Tables verified.")
-            return True
-        except Exception as direct_err:
-            err_str = str(direct_err).lower()
-            print(f"[DB] Direct MySQL connection to '{db_name}' failed ({direct_err}).")
+        is_railway_mysql = bool(os.getenv("RAILWAY_ENVIRONMENT") or "railway.internal" in str(host))
+        max_attempts = 5 if is_railway_mysql else 1
+        last_mysql_err = None
+        for attempt in range(1, max_attempts + 1):
+            try:
+                conn = get_db_connection(use_database=True)
+                cursor = conn.cursor()
+                cursor.execute("""
+                    CREATE TABLE IF NOT EXISTS users (
+                        id INT AUTO_INCREMENT PRIMARY KEY,
+                        name VARCHAR(120) NOT NULL,
+                        email VARCHAR(255) NOT NULL UNIQUE,
+                        password_hash VARCHAR(255) NOT NULL,
+                        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+                """)
+                cursor.execute("""
+                    CREATE TABLE IF NOT EXISTS analysis_history (
+                        id INT AUTO_INCREMENT PRIMARY KEY,
+                        user_id INT NOT NULL,
+                        filename VARCHAR(255) NOT NULL,
+                        file_type VARCHAR(20) NOT NULL,
+                        extracted_text LONGTEXT,
+                        result LONGTEXT NOT NULL,
+                        warning VARCHAR(255),
+                        warning_detail TEXT,
+                        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+                    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+                """)
+                conn.commit()
+                cursor.close()
+                conn.close()
+                DB_ENGINE = "mysql"
+                db_ready = True
+                print(f"[DB] Connected to MySQL database '{db_name}' on {host}. Tables verified.")
+                return True
+            except Exception as direct_err:
+                last_mysql_err = direct_err
+                err_str = str(direct_err).lower()
+                is_transient = ("2003" in err_str or "can't connect" in err_str or "refused" in err_str or "timed out" in err_str)
+                if attempt < max_attempts and is_transient:
+                    print(f"[DB] Waiting for Railway MySQL to wake (attempt {attempt}/{max_attempts})...")
+                    time.sleep(2.5)
+                    continue
+                print(f"[DB] Direct MySQL connection to '{db_name}' failed ({direct_err}).")
+                break
+        if last_mysql_err is not None:
+            err_str = str(last_mysql_err).lower()
             
             # If server is unreachable or timed out, don't stall by retrying server-level connect
             can_retry_server = ("1049" in err_str or "unknown database" in err_str) and not ("can't connect" in err_str or "2003" in err_str or "timed out" in err_str)
@@ -1731,6 +1745,27 @@ init_database()
 # ROUTES
 # =========================================================
 
+def get_safe_redirect_target(target_url, default_endpoint="studio"):
+    """Allow only internal relative paths for post-auth redirects to prevent open redirects."""
+    if not target_url or not isinstance(target_url, str):
+        return url_for(default_endpoint)
+    cleaned = target_url.strip()
+    if cleaned.startswith("/") and not cleaned.startswith("//") and "\\" not in cleaned:
+        return cleaned
+    return url_for(default_endpoint)
+
+
+def extract_quiz_letter(value, default="A"):
+    """Extract normalized A/B/C/D option letter from answers like 'A', 'b)', or 'Option C'."""
+    text = str(value or "").strip().upper()
+    m = re.match(r'^(?:OPTION\s+)?([A-D])\b', text)
+    if m:
+        return m.group(1)
+    if text and text[0] in ("A", "B", "C", "D"):
+        return text[0]
+    return default
+
+
 @app.route("/")
 def home():
     """Serves the main NoteLense frontend page, or redirects logged-in students directly to their Study Studio."""
@@ -1778,7 +1813,7 @@ def signup():
         )
         session["user_id"] = user_id
         flash("Account created successfully. Welcome to NoteLense Studio!", "success")
-        return redirect(request.args.get("next") or url_for("studio"))
+        return redirect(get_safe_redirect_target(request.args.get("next")))
 
     return render_template("signup.html", user=None, db_ready=db_ready)
 
@@ -1806,7 +1841,7 @@ def login():
 
         session["user_id"] = user["id"]
         flash("Logged in successfully. Welcome to your Study Studio!", "success")
-        return redirect(request.args.get("next") or url_for("studio"))
+        return redirect(get_safe_redirect_target(request.args.get("next")))
 
     return render_template("login.html", user=None, db_ready=db_ready)
 
@@ -2163,8 +2198,8 @@ def quiz_submit():
 
     for q in questions:
         qid = str(q.get("id"))
-        correct = q.get("answer", "A").strip().upper()
-        selected = str(user_answers.get(qid, "")).strip().upper()
+        correct = extract_quiz_letter(q.get("answer", "A"), default="A")
+        selected = extract_quiz_letter(user_answers.get(qid, ""), default="")
         topic = q.get("topic", "General")
 
         if topic not in topic_performance:

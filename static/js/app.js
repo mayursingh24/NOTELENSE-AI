@@ -467,6 +467,12 @@ document.addEventListener("DOMContentLoaded", function () {
                     })
                 });
 
+                if (res.redirected && res.url.includes("/login")) {
+                    if (loadingBubble && loadingBubble.parentNode) loadingBubble.parentNode.removeChild(loadingBubble);
+                    showToast("Please log in first to ask questions from your notes.", "warning");
+                    return;
+                }
+
                 const data = await res.json();
                 if (loadingBubble && loadingBubble.parentNode) {
                     loadingBubble.parentNode.removeChild(loadingBubble);
@@ -704,29 +710,46 @@ document.addEventListener("DOMContentLoaded", function () {
         }, 1000);
     }
 
+    function normalizeQuizLetter(val, fallbackIdx = 0) {
+        const s = String(val || "").trim().toUpperCase();
+        const match = s.match(/^(?:OPTION\s+)?([A-D])\b/);
+        if (match) return match[1];
+        if (s && ["A", "B", "C", "D"].includes(s.charAt(0))) return s.charAt(0);
+        return ["A", "B", "C", "D"][fallbackIdx] || "A";
+    }
+
     function renderQuiz(questions) {
         userQuizAnswers = {};
         if (!quizQuestionsContainer) return;
 
-        quizQuestionsContainer.innerHTML = questions.map((q, idx) => `
-            <div class="quiz-question-card" id="qCard_${q.id}">
-                <div class="quiz-q-num">Question ${idx + 1} · ${escapeHtml(q.topic || "Notes Review")}</div>
+        quizQuestionsContainer.innerHTML = questions.map((q, idx) => {
+            const correctLetter = normalizeQuizLetter(q.answer, 0);
+            return `
+            <div class="quiz-question-card" id="qCard_${escapeHtml(q.id)}">
+                <div class="quiz-q-num">Question ${idx + 1} — ${escapeHtml(q.topic || "Notes Review")}</div>
                 <div class="quiz-q-title">${escapeHtml(q.question)}</div>
                 <div class="quiz-options-list">
-                    ${q.options.map(opt => {
-                        const optLetter = opt.trim().charAt(0);
+                    ${(q.options || []).map((opt, optIdx) => {
+                        const optLetter = normalizeQuizLetter(opt, optIdx);
                         return `
-                            <button type="button" class="quiz-option-btn" onclick="selectQuizAnswer('${q.id}', '${optLetter}', '${escapeHtml(q.answer)}', this)">
+                            <button type="button" class="quiz-option-btn" data-qid="${escapeHtml(q.id)}" data-letter="${optLetter}" data-correct="${correctLetter}">
                                 ${escapeHtml(opt)}
                             </button>
                         `;
                     }).join("")}
                 </div>
-                <div class="quiz-explanation-box" id="qExpl_${q.id}" style="display:none;">
+                <div class="quiz-explanation-box" id="qExpl_${escapeHtml(q.id)}" style="display:none;">
                     <strong>Explanation:</strong> ${escapeHtml(q.explanation)}
                 </div>
             </div>
-        `).join("");
+        `;
+        }).join("");
+
+        quizQuestionsContainer.querySelectorAll(".quiz-option-btn").forEach(btn => {
+            btn.addEventListener("click", function () {
+                window.selectQuizAnswer(this.dataset.qid, this.dataset.letter, this.dataset.correct);
+            });
+        });
 
         if (quizScoreTracker) quizScoreTracker.textContent = `Score: 0 / ${questions.length}`;
         if (weakTopicsTray) weakTopicsTray.style.display = "none";
@@ -743,7 +766,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
     window.selectQuizAnswer = function (qid, chosenOpt, correctOpt) {
         if (userQuizAnswers[qid]) return;
-        userQuizAnswers[qid] = chosenOpt;
+        const chosenLetter = normalizeQuizLetter(chosenOpt, 0);
+        const correctLetter = normalizeQuizLetter(correctOpt, 0);
+        userQuizAnswers[qid] = chosenLetter;
 
         const parentCard = document.getElementById(`qCard_${qid}`);
         const explBox = document.getElementById(`qExpl_${qid}`);
@@ -752,10 +777,10 @@ document.addEventListener("DOMContentLoaded", function () {
             const allBtns = parentCard.querySelectorAll(".quiz-option-btn");
             allBtns.forEach(b => {
                 b.disabled = true;
-                const letter = b.textContent.trim().charAt(0);
-                if (letter === correctOpt) {
+                const letter = b.dataset.letter || normalizeQuizLetter(b.textContent, 0);
+                if (letter === correctLetter) {
                     b.classList.add("correct");
-                } else if (letter === chosenOpt && chosenOpt !== correctOpt) {
+                } else if (letter === chosenLetter && chosenLetter !== correctLetter) {
                     b.classList.add("incorrect");
                 }
             });
@@ -770,9 +795,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
         currentStudyKit.quiz.forEach(q => {
             const ans = userQuizAnswers[q.id];
-            if (ans === q.answer) {
+            const qCorrect = normalizeQuizLetter(q.answer, 0);
+            if (ans === qCorrect) {
                 correctCount++;
-            } else if (ans && ans !== q.answer) {
+            } else if (ans && ans !== qCorrect) {
                 mistakes.push(q.topic || "Core Concept");
             }
         });
@@ -946,6 +972,10 @@ document.addEventListener("DOMContentLoaded", function () {
                 })
             });
 
+            if (response.redirected && response.url.includes("/login")) {
+                showToast("Please log in first to ask Voice Tutor.", "warning");
+                return;
+            }
             if (!response.ok) {
                 throw new Error("HTTP error " + response.status);
             }

@@ -8,9 +8,11 @@ from app import (
     app,
     build_local_study_material,
     clean_extracted_text,
+    extract_quiz_letter,
     format_gemini_error,
     generate_interactive_study_data,
     generate_with_gemini_fallback,
+    get_safe_redirect_target,
 )
 
 
@@ -104,6 +106,16 @@ class StudyMaterialFallbackTests(unittest.TestCase):
         resp, used_model = generate_with_gemini_fallback(_FakeClient(), "prompt", primary_model="gemini-flash-lite-latest")
         self.assertEqual(resp.text, "Recovered summary")
         self.assertTrue(bool(used_model))
+
+    def test_safe_redirect_and_quiz_letter_normalization(self):
+        with app.test_request_context():
+            self.assertEqual(get_safe_redirect_target("/history"), "/history")
+            self.assertEqual(get_safe_redirect_target("https://evil.com"), "/studio")
+            self.assertEqual(get_safe_redirect_target("//evil.com"), "/studio")
+
+        self.assertEqual(extract_quiz_letter("a) Force"), "A")
+        self.assertEqual(extract_quiz_letter("Option C: Entropy"), "C")
+        self.assertEqual(extract_quiz_letter("B"), "B")
 
 
 class RouteTests(unittest.TestCase):
