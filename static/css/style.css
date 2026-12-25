@@ -3,7 +3,7 @@
    Academic Notes & Exam Study Workspace
    ======================================================= */
 
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
 
 :root {
   /* Obsidian Surfaces */
@@ -41,8 +41,8 @@
   --accent-negative: #f87171;
 
   /* Typography */
-  --font-display: 'Bricolage Grotesque', 'Instrument Sans', sans-serif;
-  --font-sans: 'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-display: 'Bricolage Grotesque', 'DM Sans', sans-serif;
+  --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', 'SF Mono', Consolas, monospace;
 
   /* Depth */
@@ -3306,6 +3306,13 @@ footer {
   font-size: 13px;
   color: var(--text-secondary);
   line-height: 1.55;
+}
+
+.auth-specimen-title {
+  color: var(--text-primary);
+  font-weight: 600;
+  display: block;
+  margin-bottom: 4px;
 }
 
 .auth-bullet-list {
