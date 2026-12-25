@@ -10,7 +10,7 @@
     <!-- Typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
     <!-- Stylesheets -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=15.0">
@@ -81,10 +81,10 @@
         <!-- Cockpit Header Toolbar -->
         <div class="cockpit-header-bar">
             <div class="cockpit-doc-indicator">
-                <span class="doc-name-badge">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                <h1 class="doc-name-badge" style="font-size:24px;font-weight:700;letter-spacing:-0.02em;margin:0;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
                     <span id="activeDocName">Study Cockpit</span>
-                </span>
+                </h1>
                 <span class="doc-badge-pill" id="activePageBadge">Ready for upload</span>
                 <span class="doc-badge-pill" id="activeOcrBadge">OCR supported</span>
             </div>
@@ -151,7 +151,7 @@
             <div class="studio-panel">
                 <div class="panel-header">
                     <span class="panel-tag">Source notes</span>
-                    <h3 class="panel-title">Upload study material</h3>
+                    <h2 class="panel-title">Upload study material</h2>
                     <p class="panel-subtitle">Select single or multiple PDFs, Word documents, text files, or scanned note images.</p>
                 </div>
 
@@ -245,7 +245,7 @@
                             <div class="empty-state-icon">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg>
                             </div>
-                            <h4 class="empty-state-heading">Study workspace ready</h4>
+                            <h3 class="empty-state-heading">Study workspace ready</h3>
                             <p class="empty-state-sub">Upload notes on the left and click Analyze With Gemini to generate structured summaries, exam breakdowns, flashcards, quizzes, and voice explanations.</p>
                             
                             <div class="empty-sections-checklist">
@@ -309,7 +309,7 @@
                                 <div class="empty-state-icon">
                                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
                                 </div>
-                                <h4 class="empty-state-heading">Exam Format Mode</h4>
+                                <h3 class="empty-state-heading">Exam Format Mode</h3>
                                 <p class="empty-state-sub">Upload notes on the left to generate structured 2-mark definitions, 7-mark conceptual steps, and 10-mark answer outlines.</p>
                             </div>
                         </div>
@@ -373,7 +373,7 @@
                                     <div class="empty-state-icon">
                                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
                                     </div>
-                                    <h4 class="empty-state-heading">Timed Mock Quiz</h4>
+                                    <h3 class="empty-state-heading">Timed Mock Quiz</h3>
                                     <p class="empty-state-sub">Analyze a document to generate topic-based multiple-choice questions with instant feedback and mistake tracking.</p>
                                 </div>
                             </div>
@@ -392,7 +392,7 @@
                     <div class="workspace-body">
                         <div class="voice-tutor-cockpit">
                             <span class="panel-tag">Spoken revision</span>
-                            <h3 class="voice-cockpit-title">AI Voice Tutor</h3>
+                            <h2 class="voice-cockpit-title">AI Voice Tutor</h2>
                             <p class="voice-cockpit-sub">
                                 Listen to summaries in English or conversational Hinglish, or send a specific topic question to hear an answer aloud.
                             </p>
