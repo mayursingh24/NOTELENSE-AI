@@ -13,10 +13,10 @@
     <!-- Typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
     <!-- Stylesheet -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=15.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=16.0">
 
     <!-- Markdown & Math Rendering -->
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
@@ -84,7 +84,7 @@
         <div class="hero-grid">
             <div class="hero-left">
                 <h1 class="hero-headline">
-                    Turn raw lecture notes into structured <span class="highlight-accent">exam study</span>
+                    Turn raw lecture notes into structured exam study
                 </h1>
 
                 <p class="hero-subhead">
@@ -94,7 +94,6 @@
                 <div class="hero-actions">
                     <a href="{{ url_for('studio') }}" class="btn-primary btn-lg">
                         <span>Open Study Studio</span>
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
                     </a>
                     <a href="#features" class="btn-ghost btn-lg">
                         Explore capabilities
@@ -126,26 +125,25 @@
 <section class="how-it-works-section" id="workflow">
     <div class="container">
         <div class="section-header">
-            <span class="section-eyebrow">Workflow</span>
             <h2 class="section-title">From uploaded notes to focused revision</h2>
             <p class="section-desc">Upload your documents once and work across summaries, targeted questions, flashcards, and timed self-tests.</p>
         </div>
 
         <div class="steps-grid">
             <div class="step-card">
-                <div class="step-number-badge">01</div>
+                <span class="step-kicker-label">Step 1</span>
                 <h3 class="step-title">Upload source files</h3>
                 <p class="step-desc">Add single or multiple PDFs, Word documents, plain text files, or photos of handwritten pages up to 20 MB per session.</p>
             </div>
 
             <div class="step-card">
-                <div class="step-number-badge">02</div>
+                <span class="step-kicker-label">Step 2</span>
                 <h3 class="step-title">Extract text and page tags</h3>
-                <p class="step-desc">PyPDF2 reads digital text while Tesseract OCR and Poppler process scanned images, preserving markers such as [Page 1] and [Page 2].</p>
+                <p class="step-desc">PyPDF2 reads digital text while Gemini Vision and Tesseract OCR process scanned images, preserving markers such as [Page 1] and [Page 2].</p>
             </div>
 
             <div class="step-card">
-                <div class="step-number-badge">03</div>
+                <span class="step-kicker-label">Step 3</span>
                 <h3 class="step-title">Revise across six views</h3>
                 <p class="step-desc">Switch between structured summaries, Q&A with quotes, exam mark breakdowns, flip cards, an 8-minute quiz, and spoken narration.</p>
             </div>
@@ -157,7 +155,6 @@
 <section class="section" id="features">
     <div class="container">
         <div class="section-header">
-            <span class="section-eyebrow">Capabilities</span>
             <h2 class="section-title">Six study tools in one workspace</h2>
             <p class="section-desc">Select any tab below to inspect how NoteLense organizes uploaded course material for exam preparation.</p>
         </div>
@@ -196,7 +193,6 @@
             <div class="showcase-panel active" id="panelSummary">
                 <div class="deepdive-split">
                     <div class="deepdive-content">
-                        <span class="deepdive-tag">Chapter summaries & citations</span>
                         <h3 class="deepdive-title">Summaries traced back to exact source pages</h3>
                         <p class="deepdive-desc">
                             NoteLense breaks long lecture slides and scanned pages into structured summaries with clickable page references such as <span class="citation-pill-static">[Page 4]</span> so you can cross-check any definition against your notes.
@@ -228,7 +224,7 @@
                             <span class="citation-badge-demo">Page 4 of 32</span>
                         </div>
                         <div class="preview-meta-label">
-                            Chapter Summary · Concurrency & Deadlocks
+                            Chapter Summary — Concurrency & Deadlocks
                         </div>
                         <h4 class="preview-subheading">
                             1. Coffman Conditions for Deadlock
@@ -251,7 +247,7 @@
                         <div class="deepdive-card-header">
                             <div class="deepdive-card-title">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
-                                <span>Ask Your PDF · Document Q&A</span>
+                                <span>Ask Your PDF — Document Q&A</span>
                             </div>
                             <span class="doc-badge-pill">Multi-PDF Context</span>
                         </div>
@@ -272,7 +268,6 @@
                         </div>
                     </div>
                     <div class="deepdive-content">
-                        <span class="deepdive-tag">Document Q&A</span>
                         <h3 class="deepdive-title">Query single or multiple uploaded files directly</h3>
                         <p class="deepdive-desc">
                             Ask conceptual or formula questions across uploaded PDFs and slides. NoteLense searches the active text context and points back to matching page citations.
@@ -302,7 +297,6 @@
             <div class="showcase-panel" id="panelExam">
                 <div class="deepdive-split">
                     <div class="deepdive-content">
-                        <span class="deepdive-tag">Semester exam formatting</span>
                         <h3 class="deepdive-title">Formatted for 2-mark, 7-mark, and 10-mark answers</h3>
                         <p class="deepdive-desc">
                             Organizes dense theory into direct exam structures tailored to university marking schemes, separating concise definitions from diagram-backed conceptual questions.
@@ -331,12 +325,12 @@
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
                                 <span>Semester Exam Breakdown</span>
                             </div>
-                            <span class="doc-badge-pill">Unit 3 · High Emphasis</span>
+                            <span class="doc-badge-pill">Unit 3, High Emphasis</span>
                         </div>
                         <div class="exam-tier-grid">
                             <div class="exam-tier-card">
                                 <div class="exam-tier-header">
-                                    <span class="exam-tier-badge tier-2m">Section A · 2 Marks</span>
+                                    <span class="exam-tier-badge tier-2m">Section A (2 Marks)</span>
                                     <span class="preview-meta-sub">Direct Definition</span>
                                 </div>
                                 <p class="preview-body-sm">
@@ -346,7 +340,7 @@
                             </div>
                             <div class="exam-tier-card">
                                 <div class="exam-tier-header">
-                                    <span class="exam-tier-badge tier-7m">Section B · 7 Marks</span>
+                                    <span class="exam-tier-badge tier-7m">Section B (7 Marks)</span>
                                     <span class="preview-meta-sub">Architecture Diagram</span>
                                 </div>
                                 <pre class="preview-diagram">[Logical Address] -> [Page Table Map] -> [Frame # | Offset] -> [Physical RAM]</pre>
@@ -365,7 +359,7 @@
                                 <div class="uiverse-front">
                                     <div class="uiverse-front-content">
                                         <div>
-                                            <span class="uiverse-badge">Flashcard 04 · Active recall</span>
+                                            <span class="uiverse-badge">Flashcard 04, Active recall</span>
                                             <h3 class="uiverse-q-title">What are the four conditions required for a deadlock?</h3>
                                         </div>
                                         <div class="uiverse-hint">
@@ -376,7 +370,7 @@
                                 </div>
                                 <div class="uiverse-back">
                                     <div class="uiverse-back-header">
-                                        <span class="uiverse-badge uiverse-badge-verified">Answer · Page 4</span>
+                                        <span class="uiverse-badge uiverse-badge-verified">Answer, Page 4</span>
                                     </div>
                                     <div class="uiverse-answer-body">
                                         <ol class="uiverse-answer-list">
@@ -397,7 +391,6 @@
                         </div>
                     </div>
                     <div class="deepdive-content">
-                        <span class="deepdive-tag">Active recall deck</span>
                         <h3 class="deepdive-title">Interactive 3D flip cards built from your terms</h3>
                         <p class="deepdive-desc">
                             Key definitions extracted from your notes are organized into flip cards supporting click and Spacebar controls alongside self-rating recall intervals.
@@ -427,7 +420,6 @@
             <div class="showcase-panel" id="panelQuiz">
                 <div class="deepdive-split">
                     <div class="deepdive-content">
-                        <span class="deepdive-tag">Mock self-test</span>
                         <h3 class="deepdive-title">Timed practice MCQs and mistake tracking</h3>
                         <p class="deepdive-desc">
                             Test recall under an 8-minute countdown timer. Incorrect choices automatically log the topic so you know which concepts need another review pass.
@@ -454,7 +446,7 @@
                         <div class="deepdive-card-header">
                             <div class="deepdive-card-title">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-                                <span>Sample MCQ · Question 3 of 5</span>
+                                <span>Sample MCQ, Question 3 of 5</span>
                             </div>
                             <span class="quiz-timer-demo">06:42</span>
                         </div>
@@ -484,7 +476,7 @@
                         <div class="deepdive-card-header">
                             <div class="deepdive-card-title">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path></svg>
-                                <span>Voice Tutor · Web Speech API</span>
+                                <span>Voice Tutor, Web Speech API</span>
                             </div>
                             <span class="doc-badge-pill">English / Hinglish</span>
                         </div>
@@ -519,7 +511,6 @@
                         </form>
                     </div>
                     <div class="deepdive-content">
-                        <span class="deepdive-tag">Spoken revision</span>
                         <h3 class="deepdive-title">Listen and ask questions in English or Hinglish</h3>
                         <p class="deepdive-desc">
                             Uses browser Web Speech synthesis to narrate study summaries in formal English or conversational Hinglish, paired with voice input and text follow-ups.
@@ -552,7 +543,6 @@
 <section class="academic-stages-section" id="academics">
     <div class="container">
         <div class="section-header">
-            <span class="section-eyebrow">Academic coverage</span>
             <h2 class="section-title">Structured across school and university courses</h2>
             <p class="section-desc">Switch explanation depth between introductory analogies, board fundamentals, and technical university papers.</p>
         </div>
@@ -563,7 +553,7 @@
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
                 </div>
                 <h3 class="stage-name">School & Board Exams</h3>
-                <span class="stage-target">CBSE · ICSE · State Boards</span>
+                <span class="stage-target">CBSE, ICSE, State Boards</span>
                 <p class="stage-desc">Turn textbook chapters into clear short notes, key definitions, and plain analogies for faster concept revision.</p>
                 <ul class="stage-features-list">
                     <li>Chapter summary digests</li>
@@ -578,7 +568,7 @@
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
                 </div>
                 <h3 class="stage-name">University & Engineering</h3>
-                <span class="stage-target">B.Tech · Sciences · Commerce</span>
+                <span class="stage-target">B.Tech, Sciences, Commerce</span>
                 <p class="stage-desc">Structure lecture notes directly around 2-mark definitions, 7-mark conceptual outlines with diagrams, and 10-mark derivations.</p>
                 <ul class="stage-features-list">
                     <li>2-mark, 7-mark & 10-mark formats</li>
@@ -593,7 +583,7 @@
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>
                 </div>
                 <h3 class="stage-name">Competitive Prep</h3>
-                <span class="stage-target">GATE · JEE · NEET · CUET</span>
+                <span class="stage-target">GATE, JEE, NEET, CUET</span>
                 <p class="stage-desc">Combine timed MCQ drills with weak-topic detection and active-recall flashcards to track gaps before test day.</p>
                 <ul class="stage-features-list">
                     <li>8-minute timed mock quizzes</li>
@@ -608,7 +598,7 @@
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
                 </div>
                 <h3 class="stage-name">Research & Postgrad</h3>
-                <span class="stage-target">Papers · Thesis · Lab Notes</span>
+                <span class="stage-target">Papers, Thesis, Lab Notes</span>
                 <p class="stage-desc">Upload multiple documents together, render KaTeX formulas clearly, and trace summarized claims back to source pages.</p>
                 <ul class="stage-features-list">
                     <li>Multi-PDF upload support</li>
@@ -625,7 +615,6 @@
 <section class="comparison-section">
     <div class="container">
         <div class="section-header">
-            <span class="section-eyebrow">Comparison</span>
             <h2 class="section-title">Designed for study workflows, not open-ended chat</h2>
             <p class="section-desc">General chat interfaces output unstructured text walls. NoteLense links answers to source pages and structured study modes.</p>
         </div>
@@ -681,7 +670,6 @@
     <div class="container">
         <div class="studio-gateway-card">
             <div class="studio-gateway-content">
-                <span class="section-eyebrow">Study workspace</span>
                 <h2 class="section-title">Open the full study workspace</h2>
                 <p class="section-desc">
                     Use the dedicated Study Studio application view for distraction-free document uploads, multi-PDF synthesis, flip flashcards, timed mock quizzes, and saved history.
@@ -740,7 +728,6 @@
 <section class="faq-section" id="faq">
     <div class="container">
         <div class="section-header">
-            <span class="section-eyebrow">FAQ</span>
             <h2 class="section-title">Common questions</h2>
             <p class="section-desc">Details on supported files, citation tracking, voice synthesis, and account history.</p>
         </div>
@@ -853,7 +840,6 @@
 <section class="about-section" id="about">
     <div class="container">
         <div class="provenance-card">
-            <span class="section-eyebrow">Project provenance</span>
             <h2 class="section-title" style="margin-bottom:12px;">The NoteLense Project</h2>
             <p class="section-desc" style="max-width:none;">
                 NoteLense is an academic engineering project developed for SRDT Academic Research 2026 at SRMCEM Lucknow. Built with Python, Flask, Google Gemini AI, Tesseract OCR, Poppler, and MySQL with SQLite fallback.
@@ -912,7 +898,7 @@
         <div class="footer-inner">
             <div class="footer-brand">
                 <img src="{{ url_for('static', filename='images/logo-dark.png') }}" alt="NoteLense">
-                <p class="footer-tagline">Academic Notes & Exam Study Workspace · Zoom into what matters</p>
+                <p class="footer-tagline">Academic Notes & Exam Study Workspace — Zoom into what matters</p>
             </div>
 
             <div class="footer-nav">
@@ -931,7 +917,7 @@
         </div>
 
         <div class="footer-bottom">
-            <span>© 2026 NoteLense · Mayur Kumar Singh, Manya Vishwakarma & Kritika Gaur</span>
+            <span>© 2026 NoteLense — Mayur Kumar Singh, Manya Vishwakarma & Kritika Gaur</span>
             <span>SRMCEM Lucknow</span>
         </div>
     </div>

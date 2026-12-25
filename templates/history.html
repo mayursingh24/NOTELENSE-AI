@@ -9,9 +9,9 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=15.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=16.0">
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
@@ -46,7 +46,6 @@
 
 <main class="history-container">
     <div style="margin-bottom:32px;">
-        <span class="section-eyebrow">Archived study packs</span>
         <h1 class="section-title" style="margin-bottom:8px;">Study guide history</h1>
         <p class="section-desc">{{ records|length }} saved study guide{{ "" if records|length == 1 else "s" }} recorded in your account</p>
     </div>
@@ -58,7 +57,7 @@
                 <div>
                     <h2 class="history-item-title">{{ record.filename }}</h2>
                     <div class="history-item-meta">
-                        Format: <span style="font-weight:600;color:var(--text-primary);">{{ record.file_type|upper }}</span> · Analyzed {{ record.created_at }}
+                        Format: <span style="font-weight:600;color:var(--text-primary);">{{ record.file_type|upper }}</span> — Analyzed {{ record.created_at }}
                     </div>
                 </div>
                 <span class="doc-status-pill">Saved Study Pack</span>
@@ -79,7 +78,7 @@
             <div class="empty-state-icon" style="margin:0 auto 20px;">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="28" height="28"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
             </div>
-            <h3 style="font-size:18px;font-weight:600;margin-bottom:8px;">No saved study guides yet</h3>
+            <h2 style="font-size:18px;font-weight:600;margin-bottom:8px;">No saved study guides yet</h2>
             <p style="color:var(--text-secondary);font-size:14px;max-width:400px;margin:0 auto 24px;">Upload your lecture notes, slides, or scanned pages while logged in, and generated study guides will be saved here automatically.</p>
             <a href="{{ url_for('studio') }}" class="btn-primary">Open Study Studio</a>
         </div>
@@ -88,7 +87,7 @@
 
 <footer>
     <div class="container footer-bottom" style="border:none;padding-top:0;">
-        <span>© 2026 NoteLense · Academic Notes & Study Workspace</span>
+        <span>© 2026 NoteLense — Academic Notes & Study Workspace</span>
         <span>SRMCEM Lucknow</span>
     </div>
 </footer>

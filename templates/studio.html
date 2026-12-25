@@ -10,10 +10,10 @@
     <!-- Typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
     <!-- Stylesheets -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=15.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=16.0">
 
     <!-- Markdown & KaTeX Math Rendering -->
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
@@ -81,7 +81,7 @@
         <!-- Cockpit Header Toolbar -->
         <div class="cockpit-header-bar">
             <div class="cockpit-doc-indicator">
-                <h1 class="doc-name-badge" style="font-size:24px;font-weight:700;letter-spacing:-0.02em;margin:0;">
+                <h1 class="doc-name-badge studio-main-title">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
                     <span id="activeDocName">Study Cockpit</span>
                 </h1>
@@ -150,7 +150,6 @@
             <!-- Left: Document Ingestion Panel -->
             <div class="studio-panel">
                 <div class="panel-header">
-                    <span class="panel-tag">Source notes</span>
                     <h2 class="panel-title">Upload study material</h2>
                     <p class="panel-subtitle">Select single or multiple PDFs, Word documents, text files, or scanned note images.</p>
                 </div>
@@ -341,10 +340,10 @@
                             </div>
 
                             <div class="flashcard-recall-actions">
-                                <button type="button" class="btn-recall again" onclick="nextFlashcard('again')">Again · 10m</button>
-                                <button type="button" class="btn-recall hard" onclick="nextFlashcard('hard')">Hard · 1d</button>
-                                <button type="button" class="btn-recall good" onclick="nextFlashcard('good')">Good · 3d</button>
-                                <button type="button" class="btn-recall easy" onclick="nextFlashcard('easy')">Easy · 7d</button>
+                                <button type="button" class="btn-recall again" onclick="nextFlashcard('again')">Again (10m)</button>
+                                <button type="button" class="btn-recall hard" onclick="nextFlashcard('hard')">Hard (1d)</button>
+                                <button type="button" class="btn-recall good" onclick="nextFlashcard('good')">Good (3d)</button>
+                                <button type="button" class="btn-recall easy" onclick="nextFlashcard('easy')">Easy (7d)</button>
                             </div>
                         </div>
                     </div>
@@ -356,7 +355,6 @@
                         <div class="quiz-cockpit" id="quizWorkspace">
                             <div class="quiz-header-bar">
                                 <div>
-                                    <span class="panel-tag">Self-Test</span>
                                     <strong class="quiz-header-title">Timed MCQ Practice</strong>
                                 </div>
                                 <div class="quiz-timer-badge">
@@ -391,7 +389,6 @@
                 <div class="cockpit-view-container" id="viewVoice">
                     <div class="workspace-body">
                         <div class="voice-tutor-cockpit">
-                            <span class="panel-tag">Spoken revision</span>
                             <h2 class="voice-cockpit-title">AI Voice Tutor</h2>
                             <p class="voice-cockpit-sub">
                                 Listen to summaries in English or conversational Hinglish, or send a specific topic question to hear an answer aloud.
@@ -461,7 +458,7 @@
 <footer class="studio-footer">
     <div class="container studio-footer-inner">
         <div>
-            <span>© 2026 NoteLense · SRDT Academic Research · SRMCEM Lucknow</span>
+            <span>© 2026 NoteLense — SRDT Academic Research, SRMCEM Lucknow</span>
         </div>
         <div class="studio-footer-links">
             <a href="{{ url_for('home', view='landing') }}">Overview</a>
