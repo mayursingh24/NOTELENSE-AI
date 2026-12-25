@@ -10,10 +10,10 @@
     <!-- Typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500&family=DM+Sans:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
     <!-- Stylesheets -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=18.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=19.0">
 
     <!-- Markdown & KaTeX Math Rendering -->
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
@@ -189,14 +189,11 @@
                         </button>
                     </div>
 
-                    <!-- Submit Button with GlowEffect -->
-                    <div class="glow-cta-wrap glow-full" style="margin-top:16px;">
-                        <span class="glow-cta-aura" aria-hidden="true"></span>
-                        <button type="submit" id="analyzeBtn" class="btn-submit-analyze" style="margin-top:0;">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
-                            Analyze With Gemini
-                        </button>
-                    </div>
+                    <!-- Submit Button -->
+                    <button type="submit" id="analyzeBtn" class="btn-submit-analyze">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                        Analyze With Gemini
+                    </button>
                 </form>
 
                 <!-- Processing Feedback -->
@@ -479,7 +476,7 @@
 </footer>
 
 <!-- ================= SCRIPTS ================= -->
-<script src="{{ url_for('static', filename='js/app.js') }}?v=17.0"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}?v=19.0"></script>
 </body>
 
 </html>

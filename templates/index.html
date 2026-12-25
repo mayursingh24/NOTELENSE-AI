@@ -13,10 +13,10 @@
     <!-- Typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500&family=DM+Sans:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
     <!-- Stylesheet -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=18.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=19.0">
 
     <!-- Markdown, KaTeX & GSAP -->
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
@@ -91,11 +91,6 @@
     <div class="container">
         <div class="hero-grid">
             <div class="hero-left gsap-hero-item">
-                <div class="hero-status-line">
-                    <span class="status-dot-live"></span>
-                    <span>Academic Notes &amp; Exam Study Studio</span>
-                </div>
-
                 <h1 class="hero-headline">
                     Turn raw lecture notes into structured exam study
                 </h1>
@@ -105,12 +100,9 @@
                 </p>
 
                 <div class="hero-actions">
-                    <div class="glow-cta-wrap">
-                        <span class="glow-cta-aura" aria-hidden="true"></span>
-                        <a href="{{ url_for('studio') }}" class="btn-primary btn-lg">
-                            <span>Open Study Studio</span>
-                        </a>
-                    </div>
+                    <a href="{{ url_for('studio') }}" class="btn-primary btn-lg">
+                        <span>Open Study Studio</span>
+                    </a>
                     <a href="#features" class="btn-ghost btn-lg">
                         Explore capabilities
                     </a>
@@ -126,7 +118,9 @@
 
             <div class="hero-right gsap-hero-item">
                 <figure class="hero-card-frame">
-                    <img src="{{ url_for('static', filename='images/hero-student.jpg') }}" alt="Student studying handwritten notes beside a laptop in a library" class="hero-main-photo">
+                    <div class="hero-photo-wrap">
+                        <img src="{{ url_for('static', filename='images/hero-student.jpg') }}" alt="Student studying handwritten notes beside a laptop in a library" class="hero-main-photo" width="600" height="400">
+                    </div>
                     <div class="hero-float-specimen">
                         <div class="hero-specimen-text">
                             <strong>Verified Source Mapping</strong>
@@ -734,12 +728,9 @@
                     <span>Saved account history</span>
                 </div>
                 <div class="gateway-actions">
-                    <div class="glow-cta-wrap">
-                        <span class="glow-cta-aura" aria-hidden="true"></span>
-                        <a href="{{ url_for('studio') }}" class="btn-primary btn-lg">
-                            Open Study Studio
-                        </a>
-                    </div>
+                    <a href="{{ url_for('studio') }}" class="btn-primary btn-lg">
+                        Open Study Studio
+                    </a>
                     <a href="#features" class="btn-ghost btn-lg">
                         Review features
                     </a>
@@ -885,10 +876,7 @@
             <h2 class="cta-banner-title">Start organizing your study notes</h2>
             <p class="cta-banner-sub">Upload a lecture PDF, Word document, or handwritten scan in the Study Studio to build your notes, flashcards, and quiz set.</p>
             <div class="cta-banner-actions">
-                <div class="glow-cta-wrap">
-                    <span class="glow-cta-aura" aria-hidden="true"></span>
-                    <a href="{{ url_for('studio') }}" class="btn-primary btn-lg">Open Study Studio</a>
-                </div>
+                <a href="{{ url_for('studio') }}" class="btn-primary btn-lg">Open Study Studio</a>
                 <a href="{{ url_for('signup') }}" class="btn-ghost btn-lg">Create account</a>
             </div>
         </div>

@@ -9,9 +9,9 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500&family=DM+Sans:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=18.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=19.0">
 </head>
 
 <body>
@@ -45,12 +45,7 @@
 
 <main class="auth-split-shell">
     <section class="auth-showcase-pane" aria-label="Workspace features">
-        <div class="auth-showcase-grid-bg"></div>
         <div class="auth-showcase-inner">
-            <div class="hero-status-line" style="margin-bottom:20px;">
-                <span class="status-dot-live"></span>
-                <span>Six Study Modes in One Workspace</span>
-            </div>
             <h2 class="auth-showcase-heading">Build a permanent archive of exam-ready notes</h2>
             <p class="auth-showcase-copy">
                 Create a free student account to save every generated study guide, revise past chapters before exams, and track weak quiz topics.
@@ -140,10 +135,7 @@
                     </div>
                 </div>
 
-                <div class="glow-cta-wrap glow-full" style="margin-top:4px;">
-                    <span class="glow-cta-aura" aria-hidden="true"></span>
-                    <button type="submit" class="auth-submit-btn">Create account</button>
-                </div>
+                <button type="submit" class="auth-submit-btn">Create account</button>
             </form>
 
             <p class="auth-footer-link">
@@ -160,6 +152,6 @@
     </div>
 </footer>
 
-<script src="{{ url_for('static', filename='js/app.js') }}?v=17.0"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}?v=19.0"></script>
 </body>
 </html>
