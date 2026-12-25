@@ -9,9 +9,9 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=16.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=17.0">
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
@@ -21,8 +21,13 @@
 <body>
 <header>
     <nav class="navbar">
-        <a href="{{ url_for('studio') }}" class="logo-brand">
-            <img src="{{ url_for('static', filename='images/logo-dark.png') }}" alt="NoteLense">
+        <a href="{{ url_for('studio') }}" class="brand-lockup" aria-label="NoteLense Studio">
+            <svg class="brand-mark-svg" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                <rect x="1" y="1" width="26" height="26" rx="7" fill="#131926" stroke="rgba(148,163,184,0.28)"/>
+                <path d="M8 9.5h8a2.5 2.5 0 0 1 2.5 2.5v7.5H10A2.5 2.5 0 0 1 7.5 17V9.5H8Z" stroke="#F8FAFC" stroke-width="1.5"/>
+                <circle cx="17.5" cy="10.5" r="2.5" fill="#E11D48"/>
+            </svg>
+            <span class="brand-wordmark">NoteLense<span class="brand-wordmark-accent">.</span></span>
         </a>
         <div class="nav-links" id="primaryNavLinks">
             <a href="{{ url_for('home', view='landing') }}">Overview</a>
@@ -45,14 +50,27 @@
 </header>
 
 <main class="history-container">
-    <div style="margin-bottom:32px;">
-        <h1 class="section-title" style="margin-bottom:8px;">Study guide history</h1>
-        <p class="section-desc">{{ records|length }} saved study guide{{ "" if records|length == 1 else "s" }} recorded in your account</p>
+    <div class="history-header-row">
+        <div>
+            <h1 class="section-title" style="margin-bottom:6px;">Study guide history</h1>
+            <p class="section-desc">{{ records|length }} saved study guide{{ "" if records|length == 1 else "s" }} recorded in your account</p>
+        </div>
+
+        {% if records %}
+        <div class="toolbar-dynamic" id="historyFilterToolbar">
+            <button type="button" class="toolbar-dyn-btn" id="historyFilterToggle" aria-label="Filter study guides" aria-expanded="false">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            </button>
+            <div class="toolbar-dyn-input-wrap">
+                <input type="search" id="historySearchInput" class="toolbar-dyn-input" placeholder="Filter saved guides..." aria-label="Filter saved guides">
+            </div>
+        </div>
+        {% endif %}
     </div>
 
     {% if records %}
         {% for record in records %}
-        <article class="history-card-item">
+        <article class="history-card-item" data-search-text="{{ record.filename|lower }} {{ record.file_type|lower }}">
             <div class="history-item-header">
                 <div>
                     <h2 class="history-item-title">{{ record.filename }}</h2>
@@ -74,12 +92,12 @@
         </article>
         {% endfor %}
     {% else %}
-        <div class="studio-panel" style="text-align:center;padding:48px 20px;">
+        <div class="studio-panel" style="text-align:center;padding:52px 20px;">
             <div class="empty-state-icon" style="margin:0 auto 20px;">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="28" height="28"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="26" height="26"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
             </div>
-            <h2 style="font-size:18px;font-weight:600;margin-bottom:8px;">No saved study guides yet</h2>
-            <p style="color:var(--text-secondary);font-size:14px;max-width:400px;margin:0 auto 24px;">Upload your lecture notes, slides, or scanned pages while logged in, and generated study guides will be saved here automatically.</p>
+            <h2 style="font-family:var(--font-display);font-size:20px;font-weight:600;margin-bottom:8px;">No saved study guides yet</h2>
+            <p style="color:var(--text-muted);font-size:14px;max-width:420px;margin:0 auto 24px;">Upload your lecture notes, slides, or scanned pages while logged in, and generated study guides will be saved here automatically.</p>
             <a href="{{ url_for('studio') }}" class="btn-primary">Open Study Studio</a>
         </div>
     {% endif %}
@@ -87,21 +105,18 @@
 
 <footer>
     <div class="container footer-bottom" style="border:none;padding-top:0;">
-        <span>© 2026 NoteLense — Academic Notes & Study Workspace</span>
+        <span>© 2026 NoteLense — Academic Notes &amp; Study Workspace</span>
         <span>SRMCEM Lucknow</span>
     </div>
 </footer>
 
-<script src="{{ url_for('static', filename='js/app.js') }}?v=14.0"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}?v=17.0"></script>
 <script>
 document.querySelectorAll(".history-markdown-body").forEach((item) => {
     const raw = item.dataset.markdown || "";
     item.innerHTML = typeof marked !== "undefined" ? marked.parse(raw) : raw.replace(/\n/g, "<br>");
-});
-
-document.addEventListener("DOMContentLoaded", function() {
     if (typeof renderMathInElement === "function") {
-        renderMathInElement(document.body, {
+        renderMathInElement(item, {
             delimiters: [
                 { left: "$$", right: "$$", display: true },
                 { left: "$", right: "$", display: false }
@@ -110,6 +125,5 @@ document.addEventListener("DOMContentLoaded", function() {
     }
 });
 </script>
-
 </body>
 </html>

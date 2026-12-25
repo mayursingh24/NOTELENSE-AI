@@ -9,20 +9,25 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=16.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=17.0">
 </head>
 
 <body>
 <header>
     <nav class="navbar">
-        <a href="{{ url_for('home') }}" class="logo-brand">
-            <img src="{{ url_for('static', filename='images/logo-dark.png') }}" alt="NoteLense">
+        <a href="{{ url_for('home', view='landing') }}" class="brand-lockup" aria-label="NoteLense Home">
+            <svg class="brand-mark-svg" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                <rect x="1" y="1" width="26" height="26" rx="7" fill="#131926" stroke="rgba(148,163,184,0.28)"/>
+                <path d="M8 9.5h8a2.5 2.5 0 0 1 2.5 2.5v7.5H10A2.5 2.5 0 0 1 7.5 17V9.5H8Z" stroke="#F8FAFC" stroke-width="1.5"/>
+                <circle cx="17.5" cy="10.5" r="2.5" fill="#E11D48"/>
+            </svg>
+            <span class="brand-wordmark">NoteLense<span class="brand-wordmark-accent">.</span></span>
         </a>
         <div class="nav-links" id="primaryNavLinks">
-            <a href="{{ url_for('home') }}#home">Overview</a>
-            <a href="{{ url_for('home') }}#features">Capabilities</a>
+            <a href="{{ url_for('home', view='landing') }}#home">Overview</a>
+            <a href="{{ url_for('home', view='landing') }}#features">Capabilities</a>
             <a href="{{ url_for('studio') }}">Study Studio</a>
             <div class="mobile-only-menu-auth">
                 <a href="{{ url_for('studio') }}" class="btn-primary mobile-auth-btn">Open Study Studio</a>
@@ -30,7 +35,7 @@
             </div>
         </div>
         <div class="nav-actions">
-            <a href="{{ url_for('signup') }}" class="btn-primary nav-desktop-only">Create account</a>
+            <a href="{{ url_for('signup') }}" class="btn-ghost nav-desktop-only">Create account</a>
             <button class="mobile-menu-btn" id="mobileMenuToggle" aria-label="Toggle menu" aria-expanded="false">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="18" x2="20" y2="18"></line></svg>
             </button>
@@ -38,49 +43,111 @@
     </nav>
 </header>
 
-<div class="auth-page-wrapper">
-    <div class="auth-card">
-        <div class="auth-header">
-            <img src="{{ url_for('static', filename='images/logo-dark.png') }}" alt="NoteLense">
-            <h1 class="auth-title">Login To NoteLense</h1>
-            <p class="auth-subtitle">Access your saved study guides, flashcards, and history</p>
+<main class="auth-split-shell">
+    <section class="auth-showcase-pane" aria-label="Study workspace highlights">
+        <div class="auth-showcase-grid-bg"></div>
+        <div class="auth-showcase-inner">
+            <div class="hero-status-line" style="margin-bottom:20px;">
+                <span class="status-dot-live"></span>
+                <span>Saved Study History &amp; OCR Studio</span>
+            </div>
+            <h2 class="auth-showcase-heading">Pick up right where your last revision left off</h2>
+            <p class="auth-showcase-copy">
+                Sign in to access your uploaded lecture PDFs, page-cited summaries, structured exam answers, flashcards, and quiz review logs.
+            </p>
+
+            <div class="auth-specimen-card">
+                <div class="auth-specimen-head">
+                    <span>Operating_Systems_Unit3.pdf</span>
+                    <span class="citation-pill-static">[Page 4]</span>
+                </div>
+                <div class="auth-specimen-body">
+                    <strong style="color:#f8fafc;display:block;margin-bottom:4px;">Deadlock Coffman Conditions</strong>
+                    Mutual exclusion, hold and wait, no preemption, and circular wait must hold simultaneously before deadlock occurs.
+                </div>
+            </div>
+
+            <ul class="auth-bullet-list">
+                <li>
+                    <span class="auth-bullet-icon">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    </span>
+                    <span>Automatic study guide archive tied to your student account</span>
+                </li>
+                <li>
+                    <span class="auth-bullet-icon">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    </span>
+                    <span>Multi-PDF upload with clickable source page citations</span>
+                </li>
+                <li>
+                    <span class="auth-bullet-icon">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    </span>
+                    <span>English &amp; Hinglish Voice Tutor plus 8-minute mock quizzes</span>
+                </li>
+            </ul>
         </div>
+    </section>
 
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                {% for category, message in messages %}
-                <div class="flash-alert {{ category }}">{{ message }}</div>
-                {% endfor %}
-            {% endif %}
-        {% endwith %}
-
-        <form method="POST" class="auth-form">
-            <div class="form-group">
-                <label class="form-label" for="loginEmail">Email address</label>
-                <input type="email" id="loginEmail" name="email" class="form-input" placeholder="you@example.com" required autocomplete="email">
+    <section class="auth-form-pane">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="auth-brand-center">
+                    <svg class="brand-mark-svg" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                        <rect x="1" y="1" width="26" height="26" rx="7" fill="#131926" stroke="rgba(148,163,184,0.28)"/>
+                        <path d="M8 9.5h8a2.5 2.5 0 0 1 2.5 2.5v7.5H10A2.5 2.5 0 0 1 7.5 17V9.5H8Z" stroke="#F8FAFC" stroke-width="1.5"/>
+                        <circle cx="17.5" cy="10.5" r="2.5" fill="#E11D48"/>
+                    </svg>
+                </div>
+                <h1 class="auth-title">Login To NoteLense</h1>
+                <p class="auth-subtitle">Access your saved study guides, flashcards, and history</p>
             </div>
 
-            <div class="form-group">
-                <label class="form-label" for="loginPassword">Password</label>
-                <input type="password" id="loginPassword" name="password" class="form-input" placeholder="Enter your password" required autocomplete="current-password">
-            </div>
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                    <div class="flash-alert {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
 
-            <button type="submit" class="auth-submit-btn">Login to Studio</button>
-        </form>
+            <form method="POST" class="auth-form">
+                <div class="form-group">
+                    <label class="form-label" for="loginEmail">Email address</label>
+                    <input type="email" id="loginEmail" name="email" class="form-input" placeholder="you@example.com" required autocomplete="email">
+                </div>
 
-        <p class="auth-footer-link">
-            New to NoteLense? <a href="{{ url_for('signup') }}">Create an account</a>
-        </p>
-    </div>
-</div>
+                <div class="form-group">
+                    <label class="form-label" for="loginPassword">Password</label>
+                    <div class="form-input-wrap">
+                        <input type="password" id="loginPassword" name="password" class="form-input" placeholder="Enter your password" required autocomplete="current-password">
+                        <button type="button" class="password-toggle-btn" data-toggle-target="loginPassword" aria-label="Show password">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="glow-cta-wrap glow-full" style="margin-top:4px;">
+                    <span class="glow-cta-aura" aria-hidden="true"></span>
+                    <button type="submit" class="auth-submit-btn">Login to Studio</button>
+                </div>
+            </form>
+
+            <p class="auth-footer-link">
+                New to NoteLense? <a href="{{ url_for('signup') }}">Create an account</a>
+            </p>
+        </div>
+    </section>
+</main>
 
 <footer>
     <div class="container footer-bottom" style="border:none;padding-top:0;">
-        <span>© 2026 NoteLense — Academic Notes & Study Workspace</span>
+        <span>© 2026 NoteLense — Academic Notes &amp; Study Workspace</span>
         <span>SRMCEM Lucknow</span>
     </div>
 </footer>
 
-<script src="{{ url_for('static', filename='js/app.js') }}?v=14.0"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}?v=17.0"></script>
 </body>
 </html>

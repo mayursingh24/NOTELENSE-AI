@@ -1096,14 +1096,16 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // ==========================================
-    // CAPABILITIES SHOWCASE TABS & FOOTER DEEP LINKS
+    // CAPABILITIES SHOWCASE TABS, DOCK & FOOTER DEEP LINKS
     // ==========================================
     const showcaseTabBtns = document.querySelectorAll(".showcase-tab-btn");
+    const showcaseDockBtns = document.querySelectorAll(".dock-item[data-dock-target]");
     const showcasePanels = document.querySelectorAll(".showcase-panel");
 
     function activateShowcaseTab(targetId) {
         if (!targetId) return;
         showcaseTabBtns.forEach(b => b.classList.toggle("active", b.getAttribute("data-target") === targetId));
+        showcaseDockBtns.forEach(d => d.classList.toggle("active", d.getAttribute("data-dock-target") === targetId));
         showcasePanels.forEach(p => p.classList.toggle("active", p.id === targetId));
     }
 
@@ -1113,6 +1115,98 @@ document.addEventListener("DOMContentLoaded", function () {
                 activateShowcaseTab(this.getAttribute("data-target"));
             });
         });
+    }
+
+    if (showcaseDockBtns.length > 0) {
+        showcaseDockBtns.forEach(btn => {
+            btn.addEventListener("click", function () {
+                activateShowcaseTab(this.getAttribute("data-dock-target"));
+            });
+        });
+    }
+
+    // Password Visibility Toggle (Login / Signup)
+    const EYE_OPEN_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>`;
+    const EYE_OFF_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>`;
+
+    document.querySelectorAll(".password-toggle-btn[data-toggle-target]").forEach(btn => {
+        btn.addEventListener("click", function () {
+            const target = document.getElementById(this.getAttribute("data-toggle-target"));
+            if (!target) return;
+            const reveal = target.type === "password";
+            target.type = reveal ? "text" : "password";
+            this.innerHTML = reveal ? EYE_OFF_SVG : EYE_OPEN_SVG;
+            this.setAttribute("aria-label", reveal ? "Hide password" : "Show password");
+        });
+    });
+
+    // Dynamic Filter Toolbar (History Page)
+    const historyToolbar = document.getElementById("historyFilterToolbar");
+    const historyFilterToggle = document.getElementById("historyFilterToggle");
+    const historySearchInput = document.getElementById("historySearchInput");
+
+    if (historyToolbar && historyFilterToggle && historySearchInput) {
+        historyFilterToggle.addEventListener("click", function () {
+            const expanded = historyToolbar.classList.toggle("is-expanded");
+            this.setAttribute("aria-expanded", expanded ? "true" : "false");
+            if (expanded) {
+                setTimeout(() => historySearchInput.focus(), 60);
+            } else {
+                historySearchInput.value = "";
+                document.querySelectorAll(".history-card-item").forEach(card => {
+                    card.style.display = "";
+                });
+            }
+        });
+
+        document.addEventListener("click", function (e) {
+            if (!historyToolbar.contains(e.target) && !historySearchInput.value.trim()) {
+                historyToolbar.classList.remove("is-expanded");
+                historyFilterToggle.setAttribute("aria-expanded", "false");
+            }
+        });
+
+        historySearchInput.addEventListener("input", function () {
+            const q = this.value.trim().toLowerCase();
+            document.querySelectorAll(".history-card-item").forEach(card => {
+                const hay = (card.getAttribute("data-search-text") || card.textContent || "").toLowerCase();
+                card.style.display = !q || hay.includes(q) ? "" : "none";
+            });
+        });
+    }
+
+    // Subtle GSAP Entrance (Respects Reduced Motion)
+    if (typeof gsap !== "undefined" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        if (typeof ScrollTrigger !== "undefined") {
+            gsap.registerPlugin(ScrollTrigger);
+        }
+        const heroItems = document.querySelectorAll(".gsap-hero-item");
+        if (heroItems.length > 0) {
+            gsap.from(heroItems, {
+                opacity: 0,
+                y: 16,
+                duration: 0.55,
+                stagger: 0.08,
+                ease: "power3.out",
+                clearProps: "transform,opacity"
+            });
+        }
+        const stepCards = document.querySelectorAll(".gsap-step-card");
+        if (stepCards.length > 0 && typeof ScrollTrigger !== "undefined") {
+            gsap.from(stepCards, {
+                opacity: 0,
+                y: 16,
+                duration: 0.45,
+                stagger: 0.08,
+                ease: "power2.out",
+                clearProps: "transform,opacity",
+                scrollTrigger: {
+                    trigger: ".steps-grid",
+                    start: "top 85%",
+                    once: true
+                }
+            });
+        }
     }
 
     // Wire footer links targeting specific capability panels

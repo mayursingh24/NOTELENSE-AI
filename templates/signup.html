@@ -9,20 +9,25 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=16.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=17.0">
 </head>
 
 <body>
 <header>
     <nav class="navbar">
-        <a href="{{ url_for('home') }}" class="logo-brand">
-            <img src="{{ url_for('static', filename='images/logo-dark.png') }}" alt="NoteLense">
+        <a href="{{ url_for('home', view='landing') }}" class="brand-lockup" aria-label="NoteLense Home">
+            <svg class="brand-mark-svg" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                <rect x="1" y="1" width="26" height="26" rx="7" fill="#131926" stroke="rgba(148,163,184,0.28)"/>
+                <path d="M8 9.5h8a2.5 2.5 0 0 1 2.5 2.5v7.5H10A2.5 2.5 0 0 1 7.5 17V9.5H8Z" stroke="#F8FAFC" stroke-width="1.5"/>
+                <circle cx="17.5" cy="10.5" r="2.5" fill="#E11D48"/>
+            </svg>
+            <span class="brand-wordmark">NoteLense<span class="brand-wordmark-accent">.</span></span>
         </a>
         <div class="nav-links" id="primaryNavLinks">
-            <a href="{{ url_for('home') }}#home">Overview</a>
-            <a href="{{ url_for('home') }}#features">Capabilities</a>
+            <a href="{{ url_for('home', view='landing') }}#home">Overview</a>
+            <a href="{{ url_for('home', view='landing') }}#features">Capabilities</a>
             <a href="{{ url_for('studio') }}">Study Studio</a>
             <div class="mobile-only-menu-auth">
                 <a href="{{ url_for('studio') }}" class="btn-primary mobile-auth-btn">Open Study Studio</a>
@@ -38,59 +43,123 @@
     </nav>
 </header>
 
-<div class="auth-page-wrapper">
-    <div class="auth-card">
-        <div class="auth-header">
-            <img src="{{ url_for('static', filename='images/logo-dark.png') }}" alt="NoteLense">
-            <h1 class="auth-title">Create account</h1>
-            <p class="auth-subtitle">Save generated study guides and history across sessions</p>
+<main class="auth-split-shell">
+    <section class="auth-showcase-pane" aria-label="Workspace features">
+        <div class="auth-showcase-grid-bg"></div>
+        <div class="auth-showcase-inner">
+            <div class="hero-status-line" style="margin-bottom:20px;">
+                <span class="status-dot-live"></span>
+                <span>Six Study Modes in One Workspace</span>
+            </div>
+            <h2 class="auth-showcase-heading">Build a permanent archive of exam-ready notes</h2>
+            <p class="auth-showcase-copy">
+                Create a free student account to save every generated study guide, revise past chapters before exams, and track weak quiz topics.
+            </p>
+
+            <div class="auth-specimen-card">
+                <div class="auth-specimen-head">
+                    <span>Semester Exam Breakdown</span>
+                    <span class="exam-tier-badge tier-7m">Section B (7 Marks)</span>
+                </div>
+                <pre class="preview-diagram" style="margin-top:4px;">[Logical Address] -> [Page Table] -> [Physical RAM]</pre>
+            </div>
+
+            <ul class="auth-bullet-list">
+                <li>
+                    <span class="auth-bullet-icon">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    </span>
+                    <span>OCR &amp; Gemini Vision support for handwritten pages</span>
+                </li>
+                <li>
+                    <span class="auth-bullet-icon">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    </span>
+                    <span>Four complexity levels: ELI5, Beginner, University, Exam Mode</span>
+                </li>
+                <li>
+                    <span class="auth-bullet-icon">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    </span>
+                    <span>Export Markdown study packs or print cleanly anytime</span>
+                </li>
+            </ul>
         </div>
+    </section>
 
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                {% for category, message in messages %}
-                <div class="flash-alert {{ category }}">{{ message }}</div>
-                {% endfor %}
-            {% endif %}
-        {% endwith %}
-
-        <form method="POST" class="auth-form">
-            <div class="form-group">
-                <label class="form-label" for="signupName">Full name</label>
-                <input type="text" id="signupName" name="name" class="form-input" placeholder="Your full name" required autocomplete="name">
+    <section class="auth-form-pane">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="auth-brand-center">
+                    <svg class="brand-mark-svg" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                        <rect x="1" y="1" width="26" height="26" rx="7" fill="#131926" stroke="rgba(148,163,184,0.28)"/>
+                        <path d="M8 9.5h8a2.5 2.5 0 0 1 2.5 2.5v7.5H10A2.5 2.5 0 0 1 7.5 17V9.5H8Z" stroke="#F8FAFC" stroke-width="1.5"/>
+                        <circle cx="17.5" cy="10.5" r="2.5" fill="#E11D48"/>
+                    </svg>
+                </div>
+                <h1 class="auth-title">Create account</h1>
+                <p class="auth-subtitle">Save generated study guides and history across sessions</p>
             </div>
 
-            <div class="form-group">
-                <label class="form-label" for="signupEmail">Email address</label>
-                <input type="email" id="signupEmail" name="email" class="form-input" placeholder="you@example.com" required autocomplete="email">
-            </div>
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                    <div class="flash-alert {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
 
-            <div class="form-group">
-                <label class="form-label" for="signupPassword">Password</label>
-                <input type="password" id="signupPassword" name="password" class="form-input" placeholder="Minimum 6 characters" required autocomplete="new-password">
-            </div>
+            <form method="POST" class="auth-form">
+                <div class="form-group">
+                    <label class="form-label" for="signupName">Full name</label>
+                    <input type="text" id="signupName" name="name" class="form-input" placeholder="Your full name" required autocomplete="name">
+                </div>
 
-            <div class="form-group">
-                <label class="form-label" for="signupConfirmPassword">Confirm password</label>
-                <input type="password" id="signupConfirmPassword" name="confirm_password" class="form-input" placeholder="Re-enter password" required autocomplete="new-password">
-            </div>
+                <div class="form-group">
+                    <label class="form-label" for="signupEmail">Email address</label>
+                    <input type="email" id="signupEmail" name="email" class="form-input" placeholder="you@example.com" required autocomplete="email">
+                </div>
 
-            <button type="submit" class="auth-submit-btn">Create account</button>
-        </form>
+                <div class="form-group">
+                    <label class="form-label" for="signupPassword">Password</label>
+                    <div class="form-input-wrap">
+                        <input type="password" id="signupPassword" name="password" class="form-input" placeholder="Minimum 6 characters" required autocomplete="new-password">
+                        <button type="button" class="password-toggle-btn" data-toggle-target="signupPassword" aria-label="Show password">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        </button>
+                    </div>
+                </div>
 
-        <p class="auth-footer-link">
-            Already registered? <a href="{{ url_for('login') }}">Log in</a>
-        </p>
-    </div>
-</div>
+                <div class="form-group">
+                    <label class="form-label" for="signupConfirmPassword">Confirm password</label>
+                    <div class="form-input-wrap">
+                        <input type="password" id="signupConfirmPassword" name="confirm_password" class="form-input" placeholder="Re-enter password" required autocomplete="new-password">
+                        <button type="button" class="password-toggle-btn" data-toggle-target="signupConfirmPassword" aria-label="Show password">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="glow-cta-wrap glow-full" style="margin-top:4px;">
+                    <span class="glow-cta-aura" aria-hidden="true"></span>
+                    <button type="submit" class="auth-submit-btn">Create account</button>
+                </div>
+            </form>
+
+            <p class="auth-footer-link">
+                Already registered? <a href="{{ url_for('login') }}">Log in</a>
+            </p>
+        </div>
+    </section>
+</main>
 
 <footer>
     <div class="container footer-bottom" style="border:none;padding-top:0;">
-        <span>© 2026 NoteLense — Academic Notes & Study Workspace</span>
+        <span>© 2026 NoteLense — Academic Notes &amp; Study Workspace</span>
         <span>SRMCEM Lucknow</span>
     </div>
 </footer>
 
-<script src="{{ url_for('static', filename='js/app.js') }}?v=14.0"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}?v=17.0"></script>
 </body>
 </html>

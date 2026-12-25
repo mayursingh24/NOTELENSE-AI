@@ -9,16 +9,21 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=16.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=17.0">
 </head>
 
 <body>
 <header>
     <nav class="navbar">
-        <a href="{{ url_for('studio') }}" class="logo-brand">
-            <img src="{{ url_for('static', filename='images/logo-dark.png') }}" alt="NoteLense">
+        <a href="{{ url_for('studio') }}" class="brand-lockup" aria-label="NoteLense Studio">
+            <svg class="brand-mark-svg" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                <rect x="1" y="1" width="26" height="26" rx="7" fill="#131926" stroke="rgba(148,163,184,0.28)"/>
+                <path d="M8 9.5h8a2.5 2.5 0 0 1 2.5 2.5v7.5H10A2.5 2.5 0 0 1 7.5 17V9.5H8Z" stroke="#F8FAFC" stroke-width="1.5"/>
+                <circle cx="17.5" cy="10.5" r="2.5" fill="#E11D48"/>
+            </svg>
+            <span class="brand-wordmark">NoteLense<span class="brand-wordmark-accent">.</span></span>
         </a>
         <div class="nav-links" id="primaryNavLinks">
             <a href="{{ url_for('home', view='landing') }}">Overview</a>
@@ -42,7 +47,7 @@
 
 <main class="history-container">
     <div style="margin-bottom:32px;">
-        <h1 class="section-title" style="margin-bottom:8px;">{{ user.name if user else "Student Profile" }}</h1>
+        <h1 class="section-title" style="margin-bottom:6px;">{{ user.name if user else "Student Profile" }}</h1>
         <p class="section-desc">Account details and recorded study analyses</p>
     </div>
 
@@ -55,7 +60,7 @@
     {% endwith %}
 
     <div class="provenance-card" style="margin:0 0 32px 0;">
-        <h2 style="font-size:18px;font-weight:600;margin-bottom:20px;">Account information</h2>
+        <h2 style="font-family:var(--font-display);font-size:20px;font-weight:600;margin-bottom:20px;">Account information</h2>
 
         <div class="provenance-grid" style="border-top:none;margin-top:0;padding-top:0;">
             <div class="meta-item">
@@ -68,7 +73,7 @@
             </div>
             <div class="meta-item">
                 <span class="meta-label">Saved study guides</span>
-                <span class="meta-value" style="font-family:var(--font-mono);color:var(--accent-primary);">{{ history_count }} Analyses</span>
+                <span class="meta-value" style="font-family:var(--font-mono);color:var(--accent-blue);">{{ history_count }} Analyses</span>
             </div>
             <div class="meta-item">
                 <span class="meta-label">Member since</span>
@@ -85,11 +90,11 @@
 
 <footer>
     <div class="container footer-bottom" style="border:none;padding-top:0;">
-        <span>© 2026 NoteLense — Academic Notes & Study Workspace</span>
+        <span>© 2026 NoteLense — Academic Notes &amp; Study Workspace</span>
         <span>SRMCEM Lucknow</span>
     </div>
 </footer>
 
-<script src="{{ url_for('static', filename='js/app.js') }}?v=14.0"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}?v=17.0"></script>
 </body>
 </html>

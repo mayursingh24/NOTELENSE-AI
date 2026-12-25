@@ -10,10 +10,10 @@
     <!-- Typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
     <!-- Stylesheets -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=16.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=17.0">
 
     <!-- Markdown & KaTeX Math Rendering -->
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
@@ -33,8 +33,13 @@
 <header class="workbench-app-header">
     <nav class="workbench-app-navbar">
         <div class="workbench-brand-group">
-            <a href="{{ url_for('home', view='landing') }}" class="logo-brand" title="Return to NoteLense overview">
-                <img src="{{ url_for('static', filename='images/logo-dark.png') }}" alt="NoteLense">
+            <a href="{{ url_for('home', view='landing') }}" class="brand-lockup" title="Return to NoteLense overview">
+                <svg class="brand-mark-svg" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                    <rect x="1" y="1" width="26" height="26" rx="7" fill="#131926" stroke="rgba(148,163,184,0.28)"/>
+                    <path d="M8 9.5h8a2.5 2.5 0 0 1 2.5 2.5v7.5H10A2.5 2.5 0 0 1 7.5 17V9.5H8Z" stroke="#F8FAFC" stroke-width="1.5"/>
+                    <circle cx="17.5" cy="10.5" r="2.5" fill="#E11D48"/>
+                </svg>
+                <span class="brand-wordmark">NoteLense<span class="brand-wordmark-accent">.</span></span>
             </a>
             <span class="workbench-breadcrumb-tag">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
@@ -42,7 +47,7 @@
             </span>
             <div class="workbench-engine-status">
                 <span class="status-dot-live"></span>
-                <span>Gemini & OCR ready</span>
+                <span>Gemini &amp; OCR ready</span>
             </div>
         </div>
 
@@ -136,7 +141,7 @@
                 </button>
                 <button type="button" class="tab-btn" data-view="quiz" role="tab" aria-selected="false">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-                    <span>Quiz & Mock Test</span>
+                    <span>Quiz &amp; Mock Test</span>
                 </button>
                 <button type="button" class="tab-btn" data-view="voice" role="tab" aria-selected="false">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path></svg>
@@ -184,11 +189,14 @@
                         </button>
                     </div>
 
-                    <!-- Submit Button -->
-                    <button type="submit" id="analyzeBtn" class="btn-submit-analyze">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
-                        Analyze With Gemini
-                    </button>
+                    <!-- Submit Button with GlowEffect -->
+                    <div class="glow-cta-wrap glow-full" style="margin-top:16px;">
+                        <span class="glow-cta-aura" aria-hidden="true"></span>
+                        <button type="submit" id="analyzeBtn" class="btn-submit-analyze" style="margin-top:0;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                            Analyze With Gemini
+                        </button>
+                    </div>
                 </form>
 
                 <!-- Processing Feedback -->
@@ -242,20 +250,20 @@
                     <div class="workspace-body" id="result-container">
                         <div class="dashboard-empty-state">
                             <div class="empty-state-icon">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="24" height="24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg>
                             </div>
                             <h3 class="empty-state-heading">Study workspace ready</h3>
                             <p class="empty-state-sub">Upload notes on the left and click Analyze With Gemini to generate structured summaries, exam breakdowns, flashcards, quizzes, and voice explanations.</p>
                             
                             <div class="empty-sections-checklist">
-                                <span><svg class="checklist-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> Chapter Summary</span>
-                                <span><svg class="checklist-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> Key Takeaways</span>
-                                <span><svg class="checklist-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> Exam Answers (2M / 7M / 10M)</span>
-                                <span><svg class="checklist-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> Ask Your PDF Q&A</span>
-                                <span><svg class="checklist-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> 3D Flip Flashcards</span>
-                                <span><svg class="checklist-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> Timed Mock Quiz</span>
-                                <span><svg class="checklist-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> Voice Tutor Scripts</span>
-                                <span><svg class="checklist-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> Source Page Citations</span>
+                                <span class="empty-check-item"><svg class="checklist-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> Chapter Summary</span>
+                                <span class="empty-check-item"><svg class="checklist-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> Key Takeaways</span>
+                                <span class="empty-check-item"><svg class="checklist-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> Exam Answers (2M / 7M / 10M)</span>
+                                <span class="empty-check-item"><svg class="checklist-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> Ask Your PDF Q&amp;A</span>
+                                <span class="empty-check-item"><svg class="checklist-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> 3D Flip Flashcards</span>
+                                <span class="empty-check-item"><svg class="checklist-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> Timed Mock Quiz</span>
+                                <span class="empty-check-item"><svg class="checklist-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> Voice Tutor Scripts</span>
+                                <span class="empty-check-item"><svg class="checklist-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> Source Page Citations</span>
                             </div>
                         </div>
                     </div>
@@ -471,7 +479,7 @@
 </footer>
 
 <!-- ================= SCRIPTS ================= -->
-<script src="{{ url_for('static', filename='js/app.js') }}?v=14.0"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}?v=17.0"></script>
 </body>
 
 </html>

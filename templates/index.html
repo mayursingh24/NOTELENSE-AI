@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>NoteLense — Academic Notes & Exam Study Workspace</title>
+    <title>NoteLense — Academic Notes &amp; Exam Study Workspace</title>
     <meta name="description" content="Convert lecture PDFs, Word handouts, and handwritten note scans into page-cited summaries, structured exam answers, flashcards, practice quizzes, and voice explanations.">
 
     <link rel="icon" href="{{ url_for('static', filename='images/favicon.png') }}">
@@ -13,16 +13,18 @@
     <!-- Typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
     <!-- Stylesheet -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=16.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=17.0">
 
-    <!-- Markdown & Math Rendering -->
+    <!-- Markdown, KaTeX & GSAP -->
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 </head>
 
 <body>
@@ -35,8 +37,13 @@
 <!-- ================= NAVBAR ================= -->
 <header>
     <nav class="navbar">
-        <a href="#home" class="logo-brand">
-            <img src="{{ url_for('static', filename='images/logo-dark.png') }}" alt="NoteLense">
+        <a href="#home" class="brand-lockup" aria-label="NoteLense Home">
+            <svg class="brand-mark-svg" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                <rect x="1" y="1" width="26" height="26" rx="7" fill="#131926" stroke="rgba(148,163,184,0.28)"/>
+                <path d="M8 9.5h8a2.5 2.5 0 0 1 2.5 2.5v7.5H10A2.5 2.5 0 0 1 7.5 17V9.5H8Z" stroke="#F8FAFC" stroke-width="1.5"/>
+                <circle cx="17.5" cy="10.5" r="2.5" fill="#E11D48"/>
+            </svg>
+            <span class="brand-wordmark">NoteLense<span class="brand-wordmark-accent">.</span></span>
         </a>
 
         <div class="nav-links" id="primaryNavLinks">
@@ -69,6 +76,7 @@
             <a href="{{ url_for('studio') }}" class="btn-primary">Open Studio</a>
             {% else %}
             <a href="{{ url_for('login') }}" class="btn-quiet-link nav-desktop-only">Log in</a>
+            <a href="{{ url_for('signup') }}" class="btn-ghost nav-desktop-only">Sign up</a>
             <a href="{{ url_for('studio') }}" class="btn-primary">Open Studio</a>
             {% endif %}
             <button class="mobile-menu-btn" id="mobileMenuToggle" aria-label="Toggle menu" aria-expanded="false">
@@ -82,19 +90,27 @@
 <section class="hero" id="home">
     <div class="container">
         <div class="hero-grid">
-            <div class="hero-left">
+            <div class="hero-left gsap-hero-item">
+                <div class="hero-status-line">
+                    <span class="status-dot-live"></span>
+                    <span>Academic Notes &amp; Exam Study Studio</span>
+                </div>
+
                 <h1 class="hero-headline">
                     Turn raw lecture notes into structured exam study
                 </h1>
 
                 <p class="hero-subhead">
-                    Upload lecture slides, handwritten notebook scans, textbook PDFs, or Word handouts. NoteLense extracts page-cited text and builds structured summaries, Q&A answers, exam outlines, flashcards, mock quizzes, and voice explanations.
+                    Upload lecture slides, handwritten notebook scans, textbook PDFs, or Word handouts. NoteLense extracts page-cited text and builds structured summaries, Q&amp;A answers, exam outlines, flashcards, mock quizzes, and voice explanations.
                 </p>
 
                 <div class="hero-actions">
-                    <a href="{{ url_for('studio') }}" class="btn-primary btn-lg">
-                        <span>Open Study Studio</span>
-                    </a>
+                    <div class="glow-cta-wrap">
+                        <span class="glow-cta-aura" aria-hidden="true"></span>
+                        <a href="{{ url_for('studio') }}" class="btn-primary btn-lg">
+                            <span>Open Study Studio</span>
+                        </a>
+                    </div>
                     <a href="#features" class="btn-ghost btn-lg">
                         Explore capabilities
                     </a>
@@ -103,17 +119,24 @@
                 <div class="trust-strip">
                     <div class="trust-text">
                         <strong>Built at SRMCEM Lucknow for college and university study</strong>
-                        <span>Supports PDF, DOCX, TXT, and scanned notebook pages with local history</span>
+                        <span>Supports PDF, DOCX, TXT, and scanned notebook pages with saved history</span>
                     </div>
                 </div>
             </div>
 
-            <div class="hero-right">
+            <div class="hero-right gsap-hero-item">
                 <figure class="hero-card-frame">
                     <img src="{{ url_for('static', filename='images/hero-student.jpg') }}" alt="Student studying handwritten notes beside a laptop in a library" class="hero-main-photo">
-                    <figcaption class="hero-photo-caption">
-                        <span>Combines scanned handwritten notebooks and typed handouts with page citations</span>
+                    <div class="hero-float-specimen">
+                        <div class="hero-specimen-text">
+                            <strong>Verified Source Mapping</strong>
+                            <span>Every summary, formula, and quiz question traces back to exact page boundaries.</span>
+                        </div>
                         <span class="citation-pill-static">[Page 4]</span>
+                    </div>
+                    <figcaption class="hero-photo-caption">
+                        <span>Combines scanned handwritten notebooks and typed handouts</span>
+                        <span class="doc-badge-pill">PyPDF2 / Vision / OCR</span>
                     </figcaption>
                 </figure>
             </div>
@@ -130,22 +153,22 @@
         </div>
 
         <div class="steps-grid">
-            <div class="step-card">
+            <div class="step-card gsap-step-card">
                 <span class="step-kicker-label">Step 1</span>
                 <h3 class="step-title">Upload source files</h3>
                 <p class="step-desc">Add single or multiple PDFs, Word documents, plain text files, or photos of handwritten pages up to 20 MB per session.</p>
             </div>
 
-            <div class="step-card">
+            <div class="step-card gsap-step-card">
                 <span class="step-kicker-label">Step 2</span>
                 <h3 class="step-title">Extract text and page tags</h3>
                 <p class="step-desc">PyPDF2 reads digital text while Gemini Vision and Tesseract OCR process scanned images, preserving markers such as [Page 1] and [Page 2].</p>
             </div>
 
-            <div class="step-card">
+            <div class="step-card gsap-step-card">
                 <span class="step-kicker-label">Step 3</span>
                 <h3 class="step-title">Revise across six views</h3>
-                <p class="step-desc">Switch between structured summaries, Q&A with quotes, exam mark breakdowns, flip cards, an 8-minute quiz, and spoken narration.</p>
+                <p class="step-desc">Switch between structured summaries, Q&amp;A with quotes, exam mark breakdowns, flip cards, an 8-minute quiz, and spoken narration.</p>
             </div>
         </div>
     </div>
@@ -156,7 +179,7 @@
     <div class="container">
         <div class="section-header">
             <h2 class="section-title">Six study tools in one workspace</h2>
-            <p class="section-desc">Select any tab below to inspect how NoteLense organizes uploaded course material for exam preparation.</p>
+            <p class="section-desc">Select any tab below or use the quick dock to inspect how NoteLense organizes uploaded course material.</p>
         </div>
 
         <!-- Horizontal Showcase Tabs -->
@@ -224,7 +247,7 @@
                             <span class="citation-badge-demo">Page 4 of 32</span>
                         </div>
                         <div class="preview-meta-label">
-                            Chapter Summary — Concurrency & Deadlocks
+                            Chapter Summary — Concurrency &amp; Deadlocks
                         </div>
                         <h4 class="preview-subheading">
                             1. Coffman Conditions for Deadlock
@@ -247,7 +270,7 @@
                         <div class="deepdive-card-header">
                             <div class="deepdive-card-title">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
-                                <span>Ask Your PDF — Document Q&A</span>
+                                <span>Ask Your PDF — Document Q&amp;A</span>
                             </div>
                             <span class="doc-badge-pill">Multi-PDF Context</span>
                         </div>
@@ -312,7 +335,7 @@
                                 <div class="deepdive-highlight-icon">
                                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
                                 </div>
-                                <div class="deepdive-highlight-text"><strong>Section B (7-Mark) & C (10-Mark):</strong> Structured bullet points, working mechanisms, and text block diagrams.</div>
+                                <div class="deepdive-highlight-text"><strong>Section B (7-Mark) &amp; C (10-Mark):</strong> Structured bullet points, working mechanisms, and text block diagrams.</div>
                             </div>
                         </div>
                         <div class="deepdive-cta-row">
@@ -354,7 +377,7 @@
             <div class="showcase-panel" id="panelCards">
                 <div class="deepdive-split reverse">
                     <div class="uiverse-flip-container">
-                        <div class="uiverse-card" id="demoFlipCard" title="Click to flip card">
+                        <div class="uiverse-card" id="demoFlipCard" title="Click or hover to flip card">
                             <div class="uiverse-card-inner">
                                 <div class="uiverse-front">
                                     <div class="uiverse-front-content">
@@ -364,7 +387,7 @@
                                         </div>
                                         <div class="uiverse-hint">
                                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
-                                            <span>Click to flip card</span>
+                                            <span>Hover or click to flip</span>
                                         </div>
                                     </div>
                                 </div>
@@ -536,6 +559,36 @@
                 </div>
             </div>
         </div>
+
+        <!-- Apple-Style Capability Quick Dock -->
+        <div class="apple-dock-wrapper">
+            <nav class="apple-dock" aria-label="Quick switch study showcase">
+                <button type="button" class="dock-item active" data-dock-target="panelSummary" aria-label="Smart Summary">
+                    <span class="dock-tooltip">Summary</span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                </button>
+                <button type="button" class="dock-item" data-dock-target="panelAsk" aria-label="Ask Your PDF">
+                    <span class="dock-tooltip">Ask PDF</span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                </button>
+                <button type="button" class="dock-item" data-dock-target="panelExam" aria-label="Exam Mode">
+                    <span class="dock-tooltip">Exam Mode</span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
+                </button>
+                <button type="button" class="dock-item" data-dock-target="panelCards" aria-label="Flashcards">
+                    <span class="dock-tooltip">Flashcards</span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="16" rx="2"></rect><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                </button>
+                <button type="button" class="dock-item" data-dock-target="panelQuiz" aria-label="Timed Quiz">
+                    <span class="dock-tooltip">Mock Quiz</span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                </button>
+                <button type="button" class="dock-item" data-dock-target="panelVoice" aria-label="Voice Tutor">
+                    <span class="dock-tooltip">Voice Tutor</span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path></svg>
+                </button>
+            </nav>
+        </div>
     </div>
 </section>
 
@@ -552,7 +605,7 @@
                 <div class="stage-icon-box">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
                 </div>
-                <h3 class="stage-name">School & Board Exams</h3>
+                <h3 class="stage-name">School &amp; Board Exams</h3>
                 <span class="stage-target">CBSE, ICSE, State Boards</span>
                 <p class="stage-desc">Turn textbook chapters into clear short notes, key definitions, and plain analogies for faster concept revision.</p>
                 <ul class="stage-features-list">
@@ -567,13 +620,13 @@
                 <div class="stage-icon-box">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
                 </div>
-                <h3 class="stage-name">University & Engineering</h3>
+                <h3 class="stage-name">University &amp; Engineering</h3>
                 <span class="stage-target">B.Tech, Sciences, Commerce</span>
                 <p class="stage-desc">Structure lecture notes directly around 2-mark definitions, 7-mark conceptual outlines with diagrams, and 10-mark derivations.</p>
                 <ul class="stage-features-list">
-                    <li>2-mark, 7-mark & 10-mark formats</li>
+                    <li>2-mark, 7-mark &amp; 10-mark formats</li>
                     <li>ASCII block diagrams</li>
-                    <li>Viva voce Q&A practice</li>
+                    <li>Viva voce Q&amp;A practice</li>
                     <li>Unit-wise short notes</li>
                 </ul>
             </div>
@@ -597,7 +650,7 @@
                 <div class="stage-icon-box">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
                 </div>
-                <h3 class="stage-name">Research & Postgrad</h3>
+                <h3 class="stage-name">Research &amp; Postgrad</h3>
                 <span class="stage-target">Papers, Thesis, Lab Notes</span>
                 <p class="stage-desc">Upload multiple documents together, render KaTeX formulas clearly, and trace summarized claims back to source pages.</p>
                 <ul class="stage-features-list">
@@ -636,7 +689,7 @@
                     </tr>
                     <tr>
                         <td><strong>Scanned note OCR</strong></td>
-                        <td class="highlight-col"><span class="check-yes">Integrated Tesseract OCR & Poppler pipeline</span></td>
+                        <td class="highlight-col"><span class="check-yes">Gemini Vision &amp; Tesseract OCR pipeline</span></td>
                         <td><span class="check-no">Requires manual prompting per image</span></td>
                     </tr>
                     <tr>
@@ -681,9 +734,12 @@
                     <span>Saved account history</span>
                 </div>
                 <div class="gateway-actions">
-                    <a href="{{ url_for('studio') }}" class="btn-primary btn-lg">
-                        Open Study Studio
-                    </a>
+                    <div class="glow-cta-wrap">
+                        <span class="glow-cta-aura" aria-hidden="true"></span>
+                        <a href="{{ url_for('studio') }}" class="btn-primary btn-lg">
+                            Open Study Studio
+                        </a>
+                    </div>
                     <a href="#features" class="btn-ghost btn-lg">
                         Review features
                     </a>
@@ -705,7 +761,7 @@
                     </div>
                     <div class="studio-spec-row">
                         <span class="spec-label">OCR pipeline</span>
-                        <span class="spec-val">PyPDF2, Tesseract, Poppler</span>
+                        <span class="spec-val">PyPDF2, Vision, Tesseract</span>
                     </div>
                     <div class="studio-spec-row">
                         <span class="spec-label">Difficulty levels</span>
@@ -733,7 +789,7 @@
         </div>
 
         <div class="faq-accordion-wrapper">
-            <div class="faq-accordion divide-y divide-zinc-200">
+            <div class="faq-accordion">
                 <div class="faq-accordion-item" data-value="ocr">
                     <button class="faq-accordion-trigger" type="button" aria-expanded="false">
                         <span class="faq-accordion-title">Can NoteLense read handwritten notebook scans</span>
@@ -743,7 +799,7 @@
                     </button>
                     <div class="faq-accordion-content">
                         <div class="faq-accordion-body">
-                            <p>Yes. Digital PDFs are parsed directly through PyPDF2, and scanned PDFs or photos (PNG, JPG, JPEG) fall back cleanly to Poppler and Tesseract OCR to extract legible handwritten or printed text.</p>
+                            <p>Yes. Digital PDFs are parsed directly through PyPDF2, and scanned PDFs or photos (PNG, JPG, JPEG) use Gemini Vision with enhanced Poppler and Tesseract OCR fallback to extract legible handwritten or printed text.</p>
                         </div>
                     </div>
                 </div>
@@ -771,7 +827,7 @@
                     </button>
                     <div class="faq-accordion-content">
                         <div class="faq-accordion-body">
-                            <p>During extraction, each page's text is tagged with markers such as [Page 1] and [Page 4]. Summaries and Q&A responses reference those extracted page tags directly so you can check the source document.</p>
+                            <p>During extraction, each page's text is tagged with markers such as [Page 1] and [Page 4]. Summaries and Q&amp;A responses reference those extracted page tags directly so you can check the source document.</p>
                         </div>
                     </div>
                 </div>
@@ -829,7 +885,10 @@
             <h2 class="cta-banner-title">Start organizing your study notes</h2>
             <p class="cta-banner-sub">Upload a lecture PDF, Word document, or handwritten scan in the Study Studio to build your notes, flashcards, and quiz set.</p>
             <div class="cta-banner-actions">
-                <a href="{{ url_for('studio') }}" class="btn-primary btn-lg">Open Study Studio</a>
+                <div class="glow-cta-wrap">
+                    <span class="glow-cta-aura" aria-hidden="true"></span>
+                    <a href="{{ url_for('studio') }}" class="btn-primary btn-lg">Open Study Studio</a>
+                </div>
                 <a href="{{ url_for('signup') }}" class="btn-ghost btn-lg">Create account</a>
             </div>
         </div>
@@ -849,7 +908,7 @@
                 <div class="team-photo-frame">
                     <img src="{{ url_for('static', filename='images/photo1-notelense.jpg') }}" alt="NoteLense project team and faculty mentor at SRMCEM Lucknow" class="team-photo-img">
                     <div class="team-photo-caption">
-                        <span><strong>Project Team:</strong> Mayur, Manya & Kritika</span>
+                        <span><strong>Project Team:</strong> Mayur, Manya &amp; Kritika</span>
                         <span>SRMCEM Lucknow</span>
                     </div>
                 </div>
@@ -871,7 +930,7 @@
                         </div>
                         <div class="meta-item">
                             <span class="meta-label">Department</span>
-                            <span class="meta-value">B.Tech CSE (AI & Machine Learning)</span>
+                            <span class="meta-value">B.Tech CSE (AI &amp; Machine Learning)</span>
                         </div>
                         <div class="meta-item">
                             <span class="meta-label">Institution</span>
@@ -897,8 +956,15 @@
     <div class="container">
         <div class="footer-inner">
             <div class="footer-brand">
-                <img src="{{ url_for('static', filename='images/logo-dark.png') }}" alt="NoteLense">
-                <p class="footer-tagline">Academic Notes & Exam Study Workspace — Zoom into what matters</p>
+                <a href="#home" class="brand-lockup" aria-label="NoteLense Home">
+                    <svg class="brand-mark-svg" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                        <rect x="1" y="1" width="26" height="26" rx="7" fill="#131926" stroke="rgba(148,163,184,0.28)"/>
+                        <path d="M8 9.5h8a2.5 2.5 0 0 1 2.5 2.5v7.5H10A2.5 2.5 0 0 1 7.5 17V9.5H8Z" stroke="#F8FAFC" stroke-width="1.5"/>
+                        <circle cx="17.5" cy="10.5" r="2.5" fill="#E11D48"/>
+                    </svg>
+                    <span class="brand-wordmark">NoteLense<span class="brand-wordmark-accent">.</span></span>
+                </a>
+                <p class="footer-tagline">Academic Notes &amp; Exam Study Workspace — Zoom into what matters</p>
             </div>
 
             <div class="footer-nav">
@@ -917,14 +983,14 @@
         </div>
 
         <div class="footer-bottom">
-            <span>© 2026 NoteLense — Mayur Kumar Singh, Manya Vishwakarma & Kritika Gaur</span>
+            <span>© 2026 NoteLense — Mayur Kumar Singh, Manya Vishwakarma &amp; Kritika Gaur</span>
             <span>SRMCEM Lucknow</span>
         </div>
     </div>
 </footer>
 
 <!-- ================= SCRIPTS ================= -->
-<script src="{{ url_for('static', filename='js/app.js') }}?v=14.0"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}?v=17.0"></script>
 
 <script>
     document.addEventListener("DOMContentLoaded", function() {
