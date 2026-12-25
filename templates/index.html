@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>NoteLense — Zoom into what matters</title>
-    <meta name="description" content="Convert lecture PDFs, Word handouts, and handwritten note scans into page-cited summaries, structured exam answers, flashcards, timed quizzes, and Hinglish voice recaps.">
+    <meta name="description" content="Turn lecture PDFs, Word handouts, and handwritten scans into page-cited summaries, exam answers, 3D flashcards, timed quizzes, and Hinglish voice recaps.">
 
     <link rel="icon" href="{{ url_for('static', filename='images/favicon.png') }}">
 
@@ -29,13 +29,13 @@
         })();
     </script>
 
-    <!-- Fonts: Bricolage Grotesque (display), DM Sans (body), JetBrains Mono (citations & timers) -->
+    <!-- Typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
-    <!-- Unslopped Multi-Theme Responsive Stylesheet -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}?v=6.0">
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}?v=9.0">
 
     <!-- GSAP + ScrollTrigger -->
     <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
@@ -46,32 +46,28 @@
 
 <a href="#main-content" class="nl-skip-link">Skip to main content</a>
 
-<!-- Reading Progress Spine -->
+<!-- Reading Progress Hairline -->
 <div class="nl-progress" aria-hidden="true">
     <div class="nl-progress-bar" id="scrollProgressBar"></div>
 </div>
 
-<!-- Subtle Architectural Surface Texture (no neon blobs) -->
-<div class="nl-surface-backdrop" aria-hidden="true">
-    <div class="nl-grid-plane"></div>
-</div>
-
-<!-- ================= HEADER ================= -->
+<!-- ================= FLOATING GLASS HEADER ================= -->
 <header class="nl-header-wrap" id="siteHeader">
     <nav class="nl-nav" aria-label="Primary navigation">
         <a href="#home" class="nl-brand" aria-label="NoteLense Home">
-            <span class="nl-brand-mark" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="4" width="14" height="16" rx="2.5"></rect>
-                    <path d="M7 9h6M7 13h4"></path>
-                    <circle cx="17.5" cy="7.5" r="3" fill="var(--nl-accent)" stroke="var(--nl-nav-solid)" stroke-width="1.5"></circle>
+            <span class="nl-brand-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="4" y="3" width="14" height="18" rx="2"></rect>
+                    <line x1="8" y1="8" x2="14" y2="8"></line>
+                    <line x1="8" y1="12" x2="12" y2="12"></line>
+                    <circle cx="17" cy="7" r="3" fill="var(--nl-accent)" stroke="var(--nl-nav-solid)" stroke-width="1.5"></circle>
                 </svg>
             </span>
             <span class="nl-brand-name">NoteLense</span>
         </a>
 
         <div class="nl-nav-links" id="primaryNavLinks">
-            <a href="#workspace">Workspace</a>
+            <a href="#bento">Features</a>
             <a href="#compare">Compare</a>
             <a href="#workflow">How it works</a>
             <a href="#team">Team</a>
@@ -80,7 +76,7 @@
             <div class="nl-mobile-auth">
                 {% if user %}
                 <a href="{{ url_for('studio') }}" class="nl-btn nl-btn-primary">Open Study Studio</a>
-                <a href="{{ url_for('history') }}" class="nl-btn nl-btn-secondary">Study History</a>
+                <a href="{{ url_for('history') }}" class="nl-btn nl-btn-secondary">History</a>
                 <a href="{{ url_for('profile') }}" class="nl-btn nl-btn-secondary">Profile</a>
                 <a href="{{ url_for('logout') }}" class="nl-btn nl-btn-ghost">Log out</a>
                 {% else %}
@@ -94,16 +90,16 @@
         <div class="nl-nav-actions">
             <!-- 4-Preset Theme Switcher (2 Dark + 2 Light) -->
             <div class="nl-theme-bar" role="group" aria-label="Color theme">
-                <button type="button" class="nl-swatch" data-set-theme="obsidian" title="Obsidian (Dark)" aria-label="Obsidian dark theme">
+                <button type="button" class="nl-swatch" data-set-theme="obsidian" title="Obsidian Dark" aria-label="Obsidian Dark theme">
                     <span class="nl-swatch-dot dot-obsidian"></span>
                 </button>
-                <button type="button" class="nl-swatch" data-set-theme="paper" title="Paper (Light)" aria-label="Paper light theme">
+                <button type="button" class="nl-swatch" data-set-theme="paper" title="Paper Light" aria-label="Paper Light theme">
                     <span class="nl-swatch-dot dot-paper"></span>
                 </button>
-                <button type="button" class="nl-swatch" data-set-theme="midnight" title="Midnight (Dark)" aria-label="Midnight blue dark theme">
+                <button type="button" class="nl-swatch" data-set-theme="midnight" title="Slate Teal Dark" aria-label="Slate Teal Dark theme">
                     <span class="nl-swatch-dot dot-midnight"></span>
                 </button>
-                <button type="button" class="nl-swatch" data-set-theme="sand" title="Sand (Light)" aria-label="Warm sand light theme">
+                <button type="button" class="nl-swatch" data-set-theme="sand" title="Sand Light" aria-label="Sand Light theme">
                     <span class="nl-swatch-dot dot-sand"></span>
                 </button>
             </div>
@@ -120,10 +116,10 @@
                 type="button"
                 class="nl-menu-btn"
                 id="mobileMenuToggle"
-                aria-label="Open menu"
+                aria-label="Open navigation menu"
                 aria-expanded="false"
                 aria-controls="primaryNavLinks">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
                     <line x1="4" y1="7" x2="20" y2="7"></line>
                     <line x1="4" y1="12" x2="20" y2="12"></line>
                     <line x1="4" y1="17" x2="20" y2="17"></line>
@@ -135,50 +131,47 @@
 
 <main id="main-content">
 
-<!-- ================= 1. EDITORIAL HERO + INTERACTIVE STUDIO WINDOW ================= -->
+<!-- ================= 1. HERO + 3D PERSPECTIVE STUDIO STAGE ================= -->
 <section class="nl-hero" id="home">
     <div class="nl-container">
-        <div class="nl-hero-top">
-            <div class="nl-hero-heading-col">
-                <h1 class="nl-hero-title">
-                    <span class="nl-line-mask"><span class="nl-line">Turn raw notes into</span></span>
-                    <span class="nl-line-mask"><span class="nl-line nl-ink-accent">exam-ready clarity</span></span>
-                </h1>
-            </div>
+        <div class="nl-hero-center">
+            <h1 class="nl-hero-title">
+                <span class="nl-line-mask"><span class="nl-line">Turn raw notes into</span></span>
+                <span class="nl-line-mask"><span class="nl-line">exam-ready clarity</span></span>
+            </h1>
 
-            <div class="nl-hero-copy-col" data-hero-copy>
-                <p class="nl-hero-lead">
-                    Upload lecture PDFs, Word handouts, or handwritten scans. NoteLense extracts every page with exact citations, structured 2, 7, and 10-mark answers, flashcards, timed quizzes, and Hinglish voice recaps.
-                </p>
-                <div class="nl-hero-actions">
-                    <a href="{{ url_for('studio') }}" class="nl-btn nl-btn-primary nl-btn-lg" data-magnetic>
-                        Open Study Studio
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M5 12h14"></path>
-                            <path d="m12 5 7 7-7 7"></path>
-                        </svg>
-                    </a>
-                    <a href="#workspace" class="nl-btn nl-btn-secondary nl-btn-lg">
-                        Try live preview
-                    </a>
-                </div>
+            <p class="nl-hero-sub" data-hero-anim>
+                Upload lecture PDFs, Word handouts, or handwritten scans. NoteLense extracts every page with exact citations, structured 2, 7, and 10-mark answers, 3D flashcards, timed quizzes, and Hinglish voice recaps.
+            </p>
+
+            <div class="nl-hero-ctas" data-hero-anim>
+                <a href="{{ url_for('studio') }}" class="nl-btn nl-btn-primary nl-btn-lg">
+                    <span>Open Study Studio</span>
+                    <svg class="nl-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M5 12h14"></path>
+                        <path d="m12 5 7 7-7 7"></path>
+                    </svg>
+                </a>
+                <a href="#bento" class="nl-btn nl-btn-secondary nl-btn-lg">
+                    Explore live demo
+                </a>
             </div>
         </div>
 
-        <!-- Live 3D Studio Window (click input formats!) -->
-        <div class="nl-stage-wrap">
+        <!-- 3D Perspective Interactive Studio Stage -->
+        <div class="nl-stage-perspective" id="heroStageWrap">
             <div class="nl-stage-3d" id="heroStage3D">
                 <div class="nl-studio-win">
                     <div class="nl-win-bar">
                         <div class="nl-win-file">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"></path>
                                 <path d="M14 2v6h6"></path>
                             </svg>
                             <span id="stageFileName">Operating_Systems_Unit3.pdf</span>
                         </div>
 
-                        <div class="nl-win-switch" role="tablist" aria-label="Sample input formats">
+                        <div class="nl-win-switch" role="tablist" aria-label="Input format presets">
                             <button type="button" class="nl-win-tab is-active" role="tab" aria-selected="true" data-stage="pdf">PDF</button>
                             <button type="button" class="nl-win-tab" role="tab" aria-selected="false" data-stage="scan">Handwritten scan</button>
                             <button type="button" class="nl-win-tab" role="tab" aria-selected="false" data-stage="docx">Word handout</button>
@@ -188,85 +181,101 @@
                     </div>
 
                     <div class="nl-win-body" id="stageBody">
-                        <!-- Left: Source Page Preview with clean scan line -->
+                        <!-- Left: Source Page -->
                         <div class="nl-win-source">
-                            <div class="nl-scan-line" aria-hidden="true"></div>
-                            <div class="nl-source-meta">
+                            <div class="nl-source-head">
                                 <span id="stageSourceLabel">Selectable PDF text</span>
-                                <span class="nl-mono-muted" id="stageSourcePage">Page 4</span>
+                                <span class="nl-mono-dim" id="stageSourcePage">Page 4</span>
                             </div>
-                            <p class="nl-source-title" id="stageSourceTitle">Unit III — Deadlocks</p>
+                            <h2 class="nl-source-title" id="stageSourceTitle">Unit III — Deadlocks</h2>
                             <p class="nl-source-text" id="stageSourceText">
                                 A deadlock situation on a resource can arise if and only if four conditions hold simultaneously: Mutual exclusion, Hold and wait, No preemption, and Circular wait.
                             </p>
-                            <div class="nl-source-lines" aria-hidden="true">
-                                <span></span>
-                                <span class="is-cited"></span>
-                                <span></span>
-                            </div>
+                            <div class="nl-source-foot" id="stageSourceFoot">PyPDF2 extraction with page marker</div>
                         </div>
 
                         <!-- Right: Structured Cited Output -->
-                        <div class="nl-win-result">
-                            <div class="nl-result-head">
+                        <div class="nl-win-output">
+                            <div class="nl-out-top">
                                 <span class="nl-cite" id="stageCite">[Page 4]</span>
-                                <span class="nl-mono-muted" id="stageResultMode">Smart Summary</span>
+                                <span class="nl-mono-dim" id="stageResultMode">Smart Summary</span>
                             </div>
-                            <h2 class="nl-result-title" id="stageResultTitle">Coffman conditions for deadlock</h2>
-                            <ul class="nl-result-list" id="stageResultList">
-                                <li><strong>Mutual exclusion</strong> — Non-shareable resource held by one process at a time.</li>
-                                <li><strong>Hold and wait</strong> — Process retains an allocated unit while requesting another.</li>
-                                <li><strong>No preemption</strong> — Resources release voluntarily after task completion.</li>
-                                <li><strong>Circular wait</strong> — Closed cycle forms across active waiting processes.</li>
-                            </ul>
-                            <p class="nl-result-quote" id="stageResultQuote">
+                            <h3 class="nl-out-title" id="stageResultTitle">Coffman conditions for deadlock</h3>
+                            <div class="nl-out-grid" id="stageResultGrid">
+                                <div class="nl-out-item">
+                                    <strong>Mutual exclusion</strong>
+                                    <span>Resource held exclusively by one process.</span>
+                                </div>
+                                <div class="nl-out-item">
+                                    <strong>Hold and wait</strong>
+                                    <span>Holds one unit while requesting another.</span>
+                                </div>
+                                <div class="nl-out-item">
+                                    <strong>No preemption</strong>
+                                    <span>Released voluntarily on completion.</span>
+                                </div>
+                                <div class="nl-out-item">
+                                    <strong>Circular wait</strong>
+                                    <span>Closed cycle of waiting processes.</span>
+                                </div>
+                            </div>
+                            <p class="nl-out-quote" id="stageResultQuote">
                                 Source: "A deadlock situation on a resource can arise if and only if four conditions hold simultaneously."
                             </p>
                         </div>
                     </div>
                 </div>
+
+                <!-- Floating Satellite 1: Weak Topic Radar -->
+                <div class="nl-sat nl-sat-left">
+                    <div class="nl-sat-head">
+                        <span>Weak topic alert</span>
+                        <span class="nl-sat-pct">54%</span>
+                    </div>
+                    <div class="nl-sat-title">Belady's Anomaly (FIFO)</div>
+                    <div class="nl-sat-bar"><span style="width: 54%"></span></div>
+                    <div class="nl-sat-foot">Logged to mistake notebook · Page 19</div>
+                </div>
+
+                <!-- Floating Satellite 2: Interactive Mini Flip Flashcard -->
+                <button type="button" class="nl-sat nl-sat-right" id="heroMiniFlip" aria-label="Click to flip sample flashcard">
+                    <div class="nl-mini-inner">
+                        <div class="nl-mini-face nl-mini-front">
+                            <div class="nl-sat-head">
+                                <span class="nl-cite">[Page 12]</span>
+                                <span>Click to flip</span>
+                            </div>
+                            <div class="nl-sat-title">When is a system state safe?</div>
+                        </div>
+                        <div class="nl-mini-face nl-mini-back">
+                            <div class="nl-sat-head">
+                                <span>Answer</span>
+                                <span class="nl-ok-txt">Good · 3d</span>
+                            </div>
+                            <div class="nl-mini-ans">When an ordering satisfies every process Need within Work resources.</div>
+                        </div>
+                    </div>
+                </button>
             </div>
         </div>
     </div>
 </section>
 
-<!-- ================= 2. QUIET CAPABILITY TICKER ================= -->
-<div class="nl-marquee" aria-label="Supported workflows">
-    <div class="nl-marquee-track">
-        <span>Lecture PDFs</span><span class="nl-sep" aria-hidden="true">/</span>
-        <span>Handwritten Scans</span><span class="nl-sep" aria-hidden="true">/</span>
-        <span>DOCX Handouts</span><span class="nl-sep" aria-hidden="true">/</span>
-        <span>Exact Page Citations</span><span class="nl-sep" aria-hidden="true">/</span>
-        <span>2, 7 &amp; 10-Mark Exam Mode</span><span class="nl-sep" aria-hidden="true">/</span>
-        <span>Active Recall Flashcards</span><span class="nl-sep" aria-hidden="true">/</span>
-        <span>Timed Mock Quizzes</span><span class="nl-sep" aria-hidden="true">/</span>
-        <span>English &amp; Hinglish Voice</span><span class="nl-sep" aria-hidden="true">/</span>
-        <span>Lecture PDFs</span><span class="nl-sep" aria-hidden="true">/</span>
-        <span>Handwritten Scans</span><span class="nl-sep" aria-hidden="true">/</span>
-        <span>DOCX Handouts</span><span class="nl-sep" aria-hidden="true">/</span>
-        <span>Exact Page Citations</span><span class="nl-sep" aria-hidden="true">/</span>
-        <span>2, 7 &amp; 10-Mark Exam Mode</span><span class="nl-sep" aria-hidden="true">/</span>
-        <span>Active Recall Flashcards</span><span class="nl-sep" aria-hidden="true">/</span>
-        <span>Timed Mock Quizzes</span><span class="nl-sep" aria-hidden="true">/</span>
-        <span>English &amp; Hinglish Voice</span><span class="nl-sep" aria-hidden="true">/</span>
-    </div>
-</div>
-
-<!-- ================= 3. ASYMMETRIC BENTO WORKSPACE ================= -->
-<section class="nl-section" id="workspace">
+<!-- ================= 2. INTERACTIVE BENTO SHOWCASE ================= -->
+<section class="nl-section" id="bento">
     <div class="nl-container">
         <div class="nl-sec-head" data-reveal>
-            <h2 class="nl-h2">Study tools that stay grounded in your notes</h2>
-            <p class="nl-lead">Every preview below works right here in the browser, using real syllabus examples.</p>
+            <h2 class="nl-h2 statement-wipe">Everything your syllabus throws at you</h2>
+            <p class="nl-lead">Interact with live previews of each study tool below using real course notes.</p>
         </div>
 
         <div class="nl-bento">
-            <!-- Tile 1 (Wide 2 cols): Smart Summary + Depth Switcher -->
-            <article class="nl-tile nl-span-2" data-reveal>
-                <div class="nl-tile-head">
+            <!-- BENTO 1 (2 cols): Smart Summary + Depth Switcher -->
+            <article class="nl-bcard nl-span-2" data-reveal>
+                <div class="nl-bcard-top">
                     <div>
-                        <h3 class="nl-h3">Smart Summaries</h3>
-                        <p class="nl-tile-desc">Adjust explanation depth from plain intuition to concise exam points while keeping page markers intact.</p>
+                        <h3 class="nl-h3">Smart Summaries with Level Switcher</h3>
+                        <p class="nl-bcard-sub">Switch between plain intuition, standard syllabus notes, and exam points while keeping page markers intact.</p>
                     </div>
                     <div class="nl-seg" role="group" aria-label="Explanation depth">
                         <button type="button" class="nl-seg-btn is-active" data-level="university">Standard</button>
@@ -275,50 +284,50 @@
                     </div>
                 </div>
 
-                <div class="nl-tile-surface" id="summaryDynamicBody">
-                    <div class="nl-surface-meta">
+                <div class="nl-bcard-stage" id="summaryDynamicBody">
+                    <div class="nl-stage-row">
                         <span class="nl-cite">[Page 4]</span>
-                        <span class="nl-mono-muted">Operating_Systems_Unit3.pdf</span>
+                        <span class="nl-mono-dim">Operating_Systems_Unit3.pdf</span>
                     </div>
-                    <h4 class="nl-surface-title" id="summaryLevelTitle">Coffman conditions for deadlock</h4>
-                    <p class="nl-surface-body" id="summaryLevelText">
+                    <h4 class="nl-stage-h" id="summaryLevelTitle">Coffman conditions for deadlock</h4>
+                    <p class="nl-stage-p" id="summaryLevelText">
                         Deadlock occurs only when mutual exclusion, hold and wait, no preemption, and circular wait hold simultaneously.
                     </p>
-                    <p class="nl-surface-note" id="summaryLevelQuote">
+                    <p class="nl-stage-q" id="summaryLevelQuote">
                         Source quote: "A deadlock situation on a resource can arise if and only if four conditions hold simultaneously."
                     </p>
                 </div>
             </article>
 
-            <!-- Tile 2 (Tall): Tactile 3D Flashcards -->
-            <article class="nl-tile nl-row-span-2" data-reveal>
-                <div class="nl-tile-head">
+            <!-- BENTO 2 (Tall): 3D Flashcard Deck -->
+            <article class="nl-bcard nl-row-span-2" data-reveal>
+                <div class="nl-bcard-top">
                     <div>
                         <h3 class="nl-h3">Active Recall Deck</h3>
-                        <p class="nl-tile-desc">Click or press Space to flip. Rate confidence to step through the deck.</p>
+                        <p class="nl-bcard-sub">Click or press <kbd>Space</kbd> to flip, then rate recall to cycle cards.</p>
                     </div>
                 </div>
 
                 <div class="nl-deck-wrap">
                     <div class="nl-flashcard" id="demoFlipCard" tabindex="0" role="button" aria-label="Interactive flashcard. Click or press Space to flip.">
                         <div class="nl-flash-face nl-flash-front">
-                            <div class="nl-surface-meta">
+                            <div class="nl-stage-row">
                                 <span class="nl-cite" id="flashCounterNum">1 / 3</span>
-                                <span class="nl-mono-muted" id="flashStatusNote">Click to flip</span>
+                                <span class="nl-mono-dim" id="flashStatusNote">Click to flip</span>
                             </div>
                             <h4 class="nl-flash-q" id="flashQuestionText">What four conditions must hold for a deadlock?</h4>
-                            <span class="nl-mono-muted">Spaced repetition deck</span>
+                            <span class="nl-mono-dim">Spaced repetition deck</span>
                         </div>
                         <div class="nl-flash-face nl-flash-back">
-                            <div class="nl-surface-meta">
+                            <div class="nl-stage-row">
                                 <span class="nl-cite" id="flashPageNum">[Page 4]</span>
-                                <span class="nl-mono-muted">Rate recall</span>
+                                <span class="nl-mono-dim">Rate recall</span>
                             </div>
                             <ol class="nl-flash-list" id="flashAnswerList">
-                                <li>Mutual exclusion on non-shareable resources.</li>
-                                <li>Hold and wait while requesting more units.</li>
-                                <li>No preemption of allocated resources.</li>
-                                <li>Circular wait across active processes.</li>
+                                <li>Mutual exclusion on non-shareable resources</li>
+                                <li>Hold and wait while requesting more units</li>
+                                <li>No preemption of allocated resources</li>
+                                <li>Circular wait across active processes</li>
                             </ol>
                             <div class="nl-rate-row">
                                 <button type="button" class="nl-rate-btn">Again</button>
@@ -331,13 +340,13 @@
                 </div>
             </article>
 
-            <!-- Tile 3: Timed Mock Quiz -->
-            <article class="nl-tile" data-reveal>
-                <div class="nl-surface-meta">
+            <!-- BENTO 3: Timed Quiz -->
+            <article class="nl-bcard" data-reveal>
+                <div class="nl-stage-row">
                     <h3 class="nl-h3">Timed Quiz</h3>
-                    <span class="nl-mono-muted">06:42 left</span>
+                    <span class="nl-mono-dim">06:42 left</span>
                 </div>
-                <p class="nl-tile-desc">Which page replacement algorithm exhibits Belady's anomaly?</p>
+                <p class="nl-bcard-sub">Which algorithm exhibits Belady's anomaly?</p>
                 <div class="nl-quiz-list">
                     <button type="button" class="nl-quiz-opt is-correct" data-correct="true">
                         <span>A. FIFO</span>
@@ -355,16 +364,16 @@
                 <p class="nl-quiz-note" id="quizFeedbackText">FIFO lacks stack inclusion [Page 19].</p>
             </article>
 
-            <!-- Tile 4: Voice Tutor -->
-            <article class="nl-tile" data-reveal>
-                <div class="nl-surface-meta">
+            <!-- BENTO 4: Voice Tutor -->
+            <article class="nl-bcard" data-reveal>
+                <div class="nl-stage-row">
                     <h3 class="nl-h3">Voice Tutor</h3>
                     <div class="nl-seg">
                         <button type="button" class="nl-seg-btn is-active" id="voiceHiBtn">Hinglish</button>
                         <button type="button" class="nl-seg-btn" id="voiceEnBtn">English</button>
                     </div>
                 </div>
-                <div class="nl-voice-row">
+                <div class="nl-voice-box">
                     <div class="nl-wave" id="voiceWave" aria-hidden="true">
                         <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
                     </div>
@@ -372,25 +381,24 @@
                         <svg id="voiceIconPlay" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                             <polygon points="7 5 19 12 7 19 7 5"></polygon>
                         </svg>
-                        <svg id="voiceIconPause" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" hidden aria-hidden="true">
-                            <rect x="6" y="5" width="4" height="14" rx="1"></rect>
-                            <rect x="14" y="5" width="4" height="14" rx="1"></rect>
+                        <svg id="voiceIconStop" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" hidden aria-hidden="true">
+                            <rect x="6" y="6" width="12" height="12" rx="1"></rect>
                         </svg>
                     </button>
                 </div>
-                <p class="nl-voice-quote" id="voiceQuote">
+                <p class="nl-voice-line" id="voiceQuote">
                     "Deadlock se bachne ke liye chaar conditions me se ek ko tod do."
                 </p>
             </article>
 
-            <!-- Tile 5 (Wide 2 cols): Ask Your PDF & Exam Mark Formats -->
-            <article class="nl-tile nl-span-2" data-reveal>
-                <div class="nl-tile-head">
+            <!-- BENTO 5 (2 cols): Ask PDF & Exam Mode -->
+            <article class="nl-bcard nl-span-2" data-reveal>
+                <div class="nl-bcard-top">
                     <div>
-                        <h3 class="nl-h3">Ask Your PDF &amp; Exam Answers</h3>
-                        <p class="nl-tile-desc">Toggle between cited Q&amp;A and structured 2, 7, and 10-mark university answer outlines.</p>
+                        <h3 class="nl-h3">Ask Your PDF &amp; Exam Answer Mode</h3>
+                        <p class="nl-bcard-sub">Switch between grounded Q&amp;A and structured 2, 7, and 10-mark university outlines.</p>
                     </div>
-                    <div class="nl-seg" role="group" aria-label="Answer format presets">
+                    <div class="nl-seg" role="group" aria-label="Query presets">
                         <button type="button" class="nl-seg-btn is-active" data-qa="banker">Q&amp;A</button>
                         <button type="button" class="nl-seg-btn" data-qa="2m">2-Mark</button>
                         <button type="button" class="nl-seg-btn" data-qa="7m">7-Mark</button>
@@ -398,28 +406,28 @@
                     </div>
                 </div>
 
-                <div class="nl-tile-surface" id="qaBodyWrap">
-                    <div class="nl-surface-meta">
+                <div class="nl-bcard-stage" id="qaBodyWrap">
+                    <div class="nl-stage-row">
                         <span class="nl-cite" id="qaBadge">[Page 12]</span>
-                        <span class="nl-mono-muted" id="qaModeLabel">Grounded Q&amp;A</span>
+                        <span class="nl-mono-dim" id="qaModeLabel">Grounded Q&amp;A</span>
                     </div>
-                    <h4 class="nl-surface-title" id="qaPrompt">Explain the Banker's Algorithm safety check</h4>
-                    <p class="nl-surface-body" id="qaAnswer">
+                    <h4 class="nl-stage-h" id="qaPrompt">Explain the Banker's Algorithm safety check</h4>
+                    <p class="nl-stage-p" id="qaAnswer">
                         A system stays safe if an execution sequence lets every process satisfy its remaining Need within available Work resources.
                     </p>
                     <div class="nl-flow-bar" id="qaFlow">Request -&gt; Need &lt;= Work? -&gt; Simulate Finish -&gt; Safe Sequence</div>
                 </div>
             </article>
 
-            <!-- Tile 6: OCR & Multi-Format Ingestion -->
-            <article class="nl-tile" data-reveal>
-                <div class="nl-surface-meta">
-                    <h3 class="nl-h3">OCR Extraction</h3>
-                    <span class="nl-mono-muted">Up to 20 MB</span>
+            <!-- BENTO 6: OCR Pipeline -->
+            <article class="nl-bcard" data-reveal>
+                <div class="nl-stage-row">
+                    <h3 class="nl-h3">OCR Pipeline</h3>
+                    <span class="nl-mono-dim">Up to 20 MB</span>
                 </div>
                 <div class="nl-ocr-stack">
                     <div class="nl-ocr-row">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <rect x="3" y="3" width="18" height="18" rx="2"></rect>
                             <circle cx="9" cy="9" r="2"></circle>
                             <path d="m21 15-5-5L5 21"></path>
@@ -427,58 +435,58 @@
                         <span>handwritten_ch3.jpg</span>
                     </div>
                     <div class="nl-ocr-step">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M12 5v14"></path>
                             <path d="m19 12-7 7-7-7"></path>
                         </svg>
                         <span>Gemini Vision &amp; Tesseract OCR</span>
                     </div>
                     <div class="nl-ocr-row is-done">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M20 6 9 17l-5-5"></path>
                         </svg>
                         <span>Indexed text with [Page 4]</span>
                     </div>
                 </div>
-                <p class="nl-tile-desc">Handles selectable PDFs, scanned images, camera photos, DOCX, and TXT files.</p>
+                <p class="nl-bcard-sub">Works on camera photos, scanned PDFs, DOCX, and TXT files.</p>
             </article>
         </div>
     </div>
 </section>
 
-<!-- ================= 4. BEFORE / AFTER DRAG COMPARISON ================= -->
+<!-- ================= 4. BEFORE / AFTER DRAG LOUPE ================= -->
 <section class="nl-section" id="compare">
     <div class="nl-container">
         <div class="nl-sec-head" data-reveal>
-            <h2 class="nl-h2">Compare raw scans with cited output</h2>
+            <h2 class="nl-h2 statement-wipe">Drag to compare raw notes and output</h2>
             <div class="nl-seg" role="group" aria-label="Comparison view presets">
                 <button type="button" class="nl-seg-btn" data-loupe-pct="0">Raw</button>
-                <button type="button" class="nl-seg-btn is-active" data-loupe-pct="52">Split</button>
+                <button type="button" class="nl-seg-btn is-active" data-loupe-pct="50">Split</button>
                 <button type="button" class="nl-seg-btn" data-loupe-pct="100">Cited</button>
             </div>
         </div>
 
         <div class="nl-compare-stage" id="loupeStage" data-reveal>
             <div class="nl-compare-raw">
-                <span class="nl-mono-muted">Before · Scanned page text</span>
+                <span class="nl-mono-dim">Before · Scanned notebook text</span>
                 <p class="nl-raw-copy">
-                    Unit III Deadlocks: A deadlock situation on a resource can arise if and only if four conditions hold simultaneously: (1) Mutual exclusion, (2) Hold and wait, (3) No preemption, (4) Circular wait. P1 holds R1 and waits for R2 while P2 holds R2 and waits for R1.
+                    Unit III Deadlocks — A deadlock situation on a resource can arise if and only if four conditions hold simultaneously: (1) Mutual exclusion, (2) Hold and wait, (3) No preemption, (4) Circular wait. P1 holds R1 and waits for R2 while P2 holds R2 and waits for R1.
                 </p>
             </div>
 
             <div class="nl-compare-cited" id="loupeOverlay">
                 <div class="nl-compare-cited-inner">
-                    <div class="nl-compare-body">
-                        <div class="nl-surface-meta">
+                    <div class="nl-compare-content">
+                        <div class="nl-stage-row">
                             <span class="nl-cite">[Page 4]</span>
-                            <span class="nl-mono-muted">After · Structured by NoteLense</span>
+                            <span class="nl-mono-dim">After · Structured by NoteLense</span>
                         </div>
-                        <h3 class="nl-h3">Coffman conditions for deadlock</h3>
+                        <h3 class="nl-h3" style="margin-block: 10px 12px;">Coffman Conditions for Deadlock</h3>
                         <ul class="nl-cited-list">
-                            <li><strong>Mutual exclusion</strong> — Held exclusively by one process.</li>
-                            <li><strong>Hold and wait</strong> — Holds one unit while requesting another.</li>
-                            <li><strong>No preemption</strong> — Released voluntarily on completion.</li>
-                            <li><strong>Circular wait</strong> — Closed wait chain across processes.</li>
+                            <li><strong>Mutual exclusion:</strong> Resource held exclusively by one process.</li>
+                            <li><strong>Hold and wait:</strong> Holds one unit while requesting another.</li>
+                            <li><strong>No preemption:</strong> Released voluntarily upon task completion.</li>
+                            <li><strong>Circular wait:</strong> Closed wait chain across active processes.</li>
                         </ul>
                     </div>
                 </div>
@@ -490,11 +498,11 @@
                 class="nl-compare-knob"
                 id="loupeHandle"
                 role="slider"
-                aria-label="Drag divider to compare raw note text with structured cited output"
+                aria-label="Drag divider to compare raw note with structured cited output"
                 aria-valuemin="0"
                 aria-valuemax="100"
-                aria-valuenow="52">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                aria-valuenow="50">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <polyline points="15 18 9 12 15 6"></polyline>
                     <polyline points="9 18 15 12 9 6" transform="translate(6 0)"></polyline>
                 </svg>
@@ -503,40 +511,38 @@
     </div>
 </section>
 
-<!-- ================= 5. 3-STEP WORKFLOW ================= -->
+<!-- ================= 5. SCROLL-LINKED 3 STEPS ================= -->
 <section class="nl-section" id="workflow">
     <div class="nl-container">
         <div class="nl-sec-head" data-reveal>
-            <h2 class="nl-h2">From upload to revision in three steps</h2>
-            <p class="nl-lead">Built around real semester workflows so you spend less time formatting and more time learning.</p>
+            <h2 class="nl-h2 statement-wipe">From messy handouts to exam clarity</h2>
+            <p class="nl-lead">Upload your lecture files once and move straight into summaries, questions, and practice tests.</p>
         </div>
 
-        <div class="nl-steps-wrap" id="stepsSection">
-            <div class="nl-steps-track" aria-hidden="true">
-                <div class="nl-steps-fill" id="stepsProgressLine"></div>
-            </div>
-            <div class="nl-steps-grid">
-                <article class="nl-step" data-reveal>
-                    <span class="nl-step-num">1</span>
-                    <h3 class="nl-h3">Upload course material</h3>
-                    <p>Drop lecture PDFs, Word documents, plain text, or handwritten notebook photos up to 20 MB per session.</p>
-                </article>
-                <article class="nl-step" data-reveal>
-                    <span class="nl-step-num">2</span>
-                    <h3 class="nl-h3">Extract and tag every page</h3>
-                    <p>PyPDF2, Gemini Vision, and Tesseract OCR preserve page boundaries so every answer points back to its source.</p>
-                </article>
-                <article class="nl-step" data-reveal>
-                    <span class="nl-step-num">3</span>
-                    <h3 class="nl-h3">Revise and test recall</h3>
-                    <p>Switch between summaries, cited Q&amp;A, 2, 7, and 10-mark answers, flashcards, timed quizzes, and voice explanations.</p>
-                </article>
-            </div>
+        <div class="nl-steps-track" aria-hidden="true">
+            <div class="nl-steps-fill" id="stepsProgressLine"></div>
+        </div>
+        <div class="nl-steps-grid" id="stepsRow">
+            <article class="nl-step" data-step>
+                <span class="nl-step-num">1</span>
+                <h3 class="nl-h3">Upload anything</h3>
+                <p>Drop lecture PDFs, Word docs, plain text, or handwritten notebook photos up to 20 MB per session.</p>
+            </article>
+            <article class="nl-step" data-step>
+                <span class="nl-step-num">2</span>
+                <h3 class="nl-h3">Extract &amp; cite pages</h3>
+                <p>PyPDF2, Gemini Vision, and Tesseract OCR preserve exact page boundary markers across every word.</p>
+            </article>
+            <article class="nl-step" data-step>
+                <span class="nl-step-num">3</span>
+                <h3 class="nl-h3">Revise &amp; test</h3>
+                <p>Jump between summaries, cited Q&amp;A, 2, 7, and 10-mark answers, 3D flashcards, quizzes, and voice recaps.</p>
+            </article>
         </div>
     </div>
 </section>
 
-<!-- ================= 6. TEAM, REAL WORLD PHOTO & FAQ ================= -->
+<!-- ================= 6. TEAM & FAQ ================= -->
 <section class="nl-section" id="team">
     <div class="nl-container">
         <div class="nl-team-grid" data-reveal>
@@ -544,7 +550,7 @@
                 <div class="nl-photo-shell">
                     <img
                         src="{{ url_for('static', filename='images/photo1-notelense.jpg') }}"
-                        alt="NoteLense project team and faculty mentor presenting at SRMCEM Lucknow"
+                        alt="NoteLense project team and faculty mentor at SRMCEM Lucknow"
                         width="800"
                         height="600"
                         loading="lazy">
@@ -553,7 +559,7 @@
             </figure>
 
             <div class="nl-team-copy">
-                <h2 class="nl-h2">Built by students at SRMCEM Lucknow</h2>
+                <h2 class="nl-h2">Built by students, for real exams</h2>
                 <p class="nl-lead">
                     Developed for SRDT Academic Research 2026 using Flask, Google Gemini AI, Tesseract OCR, Poppler, and MySQL with SQLite fallback.
                 </p>
@@ -585,7 +591,7 @@
                 <div class="nl-faq-item">
                     <button class="nl-faq-trigger" type="button" aria-expanded="false">
                         <span>Can NoteLense read handwritten notebook scans?</span>
-                        <svg class="nl-faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        <svg class="nl-faq-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
                     </button>
                     <div class="nl-faq-body"><div class="nl-faq-inner">
                         <p>Yes. Digital PDFs extract directly with PyPDF2 while scanned PDFs and PNG or JPG photos run through Gemini Vision with Poppler and Tesseract OCR fallback.</p>
@@ -594,28 +600,28 @@
                 <div class="nl-faq-item">
                     <button class="nl-faq-trigger" type="button" aria-expanded="false">
                         <span>How does Ask Your PDF keep exact page numbers?</span>
-                        <svg class="nl-faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        <svg class="nl-faq-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
                     </button>
                     <div class="nl-faq-body"><div class="nl-faq-inner">
-                        <p>Every extracted page is tagged with its boundary marker such as [Page 4] so summaries and Q&amp;A responses trace directly back to the original page.</p>
+                        <p>Every extracted page is tagged with its boundary marker such as [Page 4] so summaries and Q&amp;A responses trace directly back to the source page.</p>
                     </div></div>
                 </div>
                 <div class="nl-faq-item">
                     <button class="nl-faq-trigger" type="button" aria-expanded="false">
                         <span>How does weak topic detection work?</span>
-                        <svg class="nl-faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        <svg class="nl-faq-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
                     </button>
                     <div class="nl-faq-body"><div class="nl-faq-inner">
-                        <p>Quiz answers are scored by topic. Anything below 60% moves into your mistake notebook for targeted revision.</p>
+                        <p>Mock quiz answers are grouped by topic. Anything scoring below 60% moves into your mistake notebook for focused revision.</p>
                     </div></div>
                 </div>
                 <div class="nl-faq-item">
                     <button class="nl-faq-trigger" type="button" aria-expanded="false">
                         <span>Is an account required to open the Studio?</span>
-                        <svg class="nl-faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        <svg class="nl-faq-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
                     </button>
                     <div class="nl-faq-body"><div class="nl-faq-inner">
-                        <p>You can open the Study Studio directly. Creating a free account saves generated study guides into your personal Study History.</p>
+                        <p>You can open the Study Studio directly. Creating an account saves generated study guides into your personal Study History.</p>
                     </div></div>
                 </div>
             </div>
@@ -623,15 +629,21 @@
     </div>
 </section>
 
-<!-- ================= 7. EDITORIAL CLOSING CTA ================= -->
+<!-- ================= 7. EDITORIAL SPLIT CLOSING CTA ================= -->
 <section class="nl-cta-section">
     <div class="nl-container">
         <div class="nl-cta-card" data-reveal>
             <div class="nl-cta-copy">
-                <h2 class="nl-cta-title">Open your next study session with clarity</h2>
-                <p class="nl-cta-sub">Upload a lecture PDF or handwritten scan and get cited summaries, flashcards, and exam practice immediately.</p>
+                <h2 class="nl-cta-title">Turn tonight's notes into tomorrow's confidence</h2>
+                <p class="nl-cta-sub">Upload your first lecture PDF or handwritten scan and walk into exams prepared.</p>
                 <div class="nl-cta-btns">
-                    <a href="{{ url_for('studio') }}" class="nl-btn nl-btn-primary nl-btn-lg" data-magnetic>Open Study Studio</a>
+                    <a href="{{ url_for('studio') }}" class="nl-btn nl-btn-primary nl-btn-lg">
+                        <span>Open Study Studio</span>
+                        <svg class="nl-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M5 12h14"></path>
+                            <path d="m12 5 7 7-7 7"></path>
+                        </svg>
+                    </a>
                     {% if user %}
                     <a href="{{ url_for('history') }}" class="nl-btn nl-btn-secondary nl-btn-lg">View History</a>
                     {% else %}
@@ -639,11 +651,10 @@
                     {% endif %}
                 </div>
             </div>
-
             <div class="nl-cta-photo">
                 <img
                     src="{{ url_for('static', filename='images/hero-student.jpg') }}"
-                    alt="Student studying notes beside a laptop in a bright library"
+                    alt="Student studying handwritten notes beside a laptop in a sunlit library"
                     width="800"
                     height="560"
                     loading="lazy">
@@ -656,24 +667,25 @@
 
 <!-- ================= FOOTER ================= -->
 <footer class="nl-footer">
-    <div class="nl-container">
+    <div class="container nl-footer-inner">
         <div class="nl-footer-top">
             <div>
                 <a href="#home" class="nl-brand" aria-label="NoteLense Home">
-                    <span class="nl-brand-mark" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="3" y="4" width="14" height="16" rx="2.5"></rect>
-                            <path d="M7 9h6M7 13h4"></path>
-                            <circle cx="17.5" cy="7.5" r="3" fill="var(--nl-accent)" stroke="var(--nl-bg)" stroke-width="1.5"></circle>
+                    <span class="nl-brand-badge" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="4" y="3" width="14" height="18" rx="2"></rect>
+                            <line x1="8" y1="8" x2="14" y2="8"></line>
+                            <line x1="8" y1="12" x2="12" y2="12"></line>
+                            <circle cx="17" cy="7" r="3" fill="var(--nl-accent)" stroke="var(--nl-bg)" stroke-width="1.5"></circle>
                         </svg>
                     </span>
                     <span class="nl-brand-name">NoteLense</span>
                 </a>
-                <p class="nl-footer-tag">Zoom into what matters.</p>
+                <p class="nl-footer-tag">Zoom into what matters</p>
             </div>
 
             <nav class="nl-footer-links" aria-label="Footer navigation">
-                <a href="#workspace">Workspace</a>
+                <a href="#bento">Features</a>
                 <a href="#compare">Compare</a>
                 <a href="#workflow">How it works</a>
                 <a href="{{ url_for('studio') }}">Studio</a>
@@ -689,7 +701,7 @@
     </div>
 </footer>
 
-<script src="{{ url_for('static', filename='js/landing.js') }}?v=6.0"></script>
+<script src="{{ url_for('static', filename='js/landing.js') }}?v=9.0"></script>
 
 </body>
 </html>
