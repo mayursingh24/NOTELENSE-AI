@@ -13,7 +13,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
     <!-- Stylesheets -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=14.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=15.0">
 
     <!-- Markdown & KaTeX Math Rendering -->
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
@@ -116,29 +116,29 @@
 
         <!-- Sliding Tab Navigation -->
         <div class="studio-tabs-scroller">
-            <div class="sliding-tabs-nav" id="studioTabsNav">
+            <div class="sliding-tabs-nav" id="studioTabsNav" role="tablist" aria-label="Study tools">
                 <div class="sliding-pill" id="slidingTabPill"></div>
-                <button type="button" class="tab-btn active" data-view="summary">
+                <button type="button" class="tab-btn active" data-view="summary" role="tab" aria-selected="true">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
                     <span>Smart Summary</span>
                 </button>
-                <button type="button" class="tab-btn" data-view="ask">
+                <button type="button" class="tab-btn" data-view="ask" role="tab" aria-selected="false">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
                     <span>Ask Your PDF</span>
                 </button>
-                <button type="button" class="tab-btn" data-view="aktu">
+                <button type="button" class="tab-btn" data-view="aktu" role="tab" aria-selected="false">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
                     <span>Exam Mode</span>
                 </button>
-                <button type="button" class="tab-btn" data-view="flashcards">
+                <button type="button" class="tab-btn" data-view="flashcards" role="tab" aria-selected="false">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"></rect><line x1="3" y1="10" x2="21" y2="10"></line></svg>
                     <span>Flashcards</span>
                 </button>
-                <button type="button" class="tab-btn" data-view="quiz">
+                <button type="button" class="tab-btn" data-view="quiz" role="tab" aria-selected="false">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
                     <span>Quiz & Mock Test</span>
                 </button>
-                <button type="button" class="tab-btn" data-view="voice">
+                <button type="button" class="tab-btn" data-view="voice" role="tab" aria-selected="false">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path></svg>
                     <span>Voice Tutor</span>
                 </button>
@@ -193,7 +193,7 @@
                 </form>
 
                 <!-- Processing Feedback -->
-                <div class="analysis-progress-card" id="loading">
+                <div class="analysis-progress-card" id="loading" aria-live="polite">
                     <div class="progress-header">
                         <div class="spinner-clean"></div>
                         <div class="progress-title">Analyzing study notes</div>

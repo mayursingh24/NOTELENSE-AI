@@ -59,18 +59,65 @@ document.addEventListener("DOMContentLoaded", function () {
     const tabPill = document.getElementById("slidingTabPill");
     const tabButtons = tabsNav ? tabsNav.querySelectorAll(".tab-btn") : [];
 
+    function showToast(message, tone = "info") {
+        let stack = document.getElementById("nlToastStack");
+        if (!stack) {
+            stack = document.createElement("div");
+            stack.id = "nlToastStack";
+            stack.className = "nl-toast-stack";
+            stack.setAttribute("role", "status");
+            stack.setAttribute("aria-live", "polite");
+            document.body.appendChild(stack);
+        }
+        const toast = document.createElement("div");
+        toast.className = `nl-toast${tone !== "info" ? ` nl-toast--${tone}` : ""}`;
+        const textSpan = document.createElement("span");
+        textSpan.textContent = message;
+        const closeBtn = document.createElement("button");
+        closeBtn.type = "button";
+        closeBtn.className = "nl-toast-close";
+        closeBtn.setAttribute("aria-label", "Dismiss notification");
+        closeBtn.textContent = "\u00d7";
+        closeBtn.addEventListener("click", () => toast.remove());
+        toast.appendChild(textSpan);
+        toast.appendChild(closeBtn);
+        stack.appendChild(toast);
+        setTimeout(() => {
+            if (toast.parentNode) toast.remove();
+        }, 4200);
+    }
+
     function updateSlidingPill(activeBtn) {
         if (!tabsNav || !tabPill || !activeBtn) return;
         tabPill.style.left = activeBtn.offsetLeft + "px";
         tabPill.style.width = activeBtn.offsetWidth + "px";
     }
 
-    tabButtons.forEach(btn => {
+    function activateTabButton(btn) {
+        tabButtons.forEach(b => {
+            b.classList.remove("active");
+            b.setAttribute("aria-selected", "false");
+        });
+        btn.classList.add("active");
+        btn.setAttribute("aria-selected", "true");
+        updateSlidingPill(btn);
+        switchStudioView(btn.dataset.view);
+    }
+
+    tabButtons.forEach((btn, idx) => {
         btn.addEventListener("click", function () {
-            tabButtons.forEach(b => b.classList.remove("active"));
-            this.classList.add("active");
-            updateSlidingPill(this);
-            switchStudioView(this.dataset.view);
+            activateTabButton(this);
+        });
+        btn.addEventListener("keydown", function (e) {
+            if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+                e.preventDefault();
+                const dir = e.key === "ArrowRight" ? 1 : -1;
+                const nextBtn = tabButtons[(idx + dir + tabButtons.length) % tabButtons.length];
+                if (nextBtn) {
+                    nextBtn.focus();
+                    activateTabButton(nextBtn);
+                }
+            }
         });
     });
 
@@ -214,7 +261,7 @@ document.addEventListener("DOMContentLoaded", function () {
             e.preventDefault();
 
             if (!fileInput.files || fileInput.files.length === 0) {
-                alert("Select at least one study notes file (PDF, DOCX, TXT, PNG, or JPG).");
+                showToast("Select at least one study notes file (PDF, DOCX, TXT, PNG, or JPG).", "warning");
                 return;
             }
 
@@ -261,7 +308,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 clearTimeout(t2);
 
                 if (response.status === 401) {
-                    alert("Please log in or create an account before analyzing study documents.");
+                    showToast("Please log in or create an account before analyzing study documents.", "warning");
                     window.location.href = "/login";
                     return;
                 }
@@ -269,7 +316,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 const data = await response.json();
 
                 if (data.error) {
-                    alert("Analysis error: " + data.error);
+                    showToast("Analysis error: " + data.error, "error");
                     return;
                 }
 
@@ -304,7 +351,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 clearTimeout(t1);
                 clearTimeout(t2);
                 console.error("Analysis request failed:", err);
-                alert("Connection failed. Check your internet connection or server status.");
+                showToast("Connection failed. Check your internet connection or server status.", "error");
             } finally {
                 if (loadingElem) loadingElem.style.display = "none";
                 if (analyzeBtn) {
@@ -360,7 +407,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     window.inspectCitation = function (pageNum) {
-        alert(`Source reference: Page ${pageNum} in ${activeDocName ? activeDocName.textContent : "your uploaded notes"}.`);
+        showToast(`Source reference: Page ${pageNum} in ${activeDocName ? activeDocName.textContent : "your uploaded notes"}.`);
     };
 
     // =======================================================
@@ -450,7 +497,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 if (loadingBubble && loadingBubble.parentNode) {
                     loadingBubble.parentNode.removeChild(loadingBubble);
                 }
-                alert("Could not send question. Ensure you are logged in and notes are uploaded.");
+                showToast("Could not send question. Ensure you are logged in and notes are uploaded.", "warning");
             } finally {
                 if (btnSendChat) btnSendChat.disabled = false;
             }
@@ -812,7 +859,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     window.playVoiceNarration = function (textOverride) {
         if (!('speechSynthesis' in window)) {
-            alert("Web Speech API is not supported in this browser. Try Chrome, Edge, or Safari.");
+            showToast("Web Speech API is not supported in this browser. Try Chrome, Edge, or Safari.", "warning");
             return;
         }
 
@@ -941,7 +988,7 @@ document.addEventListener("DOMContentLoaded", function () {
     window.startVoiceInput = function () {
         const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (!SpeechRecognition) {
-            alert("Speech recognition is not supported in this browser. Try Chrome or Edge.");
+            showToast("Speech recognition is not supported in this browser. Try Chrome or Edge.", "warning");
             return;
         }
 
@@ -993,7 +1040,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (copyBtn) {
         copyBtn.addEventListener("click", function () {
             if (!currentMarkdownResult) {
-                alert("Upload and analyze notes before copying.");
+                showToast("Upload and analyze notes before copying.", "warning");
                 return;
             }
 
@@ -1004,7 +1051,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     copyBtn.innerHTML = originalHtml;
                 }, 2000);
             }).catch(() => {
-                alert("Failed to copy text to clipboard.");
+                showToast("Failed to copy text to clipboard.", "error");
             });
         });
     }
@@ -1012,7 +1059,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (downloadBtn) {
         downloadBtn.addEventListener("click", function () {
             if (!currentMarkdownResult) {
-                alert("Upload and analyze notes before downloading.");
+                showToast("Upload and analyze notes before downloading.", "warning");
                 return;
             }
 
