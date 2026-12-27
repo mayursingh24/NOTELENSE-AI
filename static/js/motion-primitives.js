@@ -98,4 +98,47 @@
       });
     });
   }
+  // 5. WATERMELON UI: CONTINUOUS SPRING-GLIDING TAB INDICATORS
+  document.querySelectorAll(".nl-seg, .nl-win-switch").forEach(function (group) {
+    var btns = group.querySelectorAll("button");
+    if (btns.length < 2) return;
+
+    group.classList.add("wm-seg-host");
+    var thumb = document.createElement("span");
+    thumb.className = "wm-seg-thumb";
+    thumb.setAttribute("aria-hidden", "true");
+    group.insertBefore(thumb, group.firstChild);
+
+    function syncThumb() {
+      var active = group.querySelector(".is-active") || btns[0];
+      if (!active) return;
+      thumb.style.width = active.offsetWidth + "px";
+      thumb.style.transform = "translateX(" + active.offsetLeft + "px)";
+    }
+
+    requestAnimationFrame(syncThumb);
+    window.addEventListener("resize", syncThumb, { passive: true });
+    btns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        requestAnimationFrame(syncThumb);
+      });
+    });
+  });
+
+  // 6. WATERMELON UI: CLICK-TO-COPY CONFIRM ON CITATION CHIPS
+  var COPY_CHECK_SVG = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="margin-right:4px;"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+  document.querySelectorAll(".nl-cite").forEach(function (badge) {
+    badge.style.cursor = "pointer";
+    badge.title = "Click to copy citation";
+    badge.addEventListener("click", function () {
+      var original = badge.textContent.trim();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(original).catch(function () {});
+      }
+      badge.innerHTML = COPY_CHECK_SVG + "Copied";
+      setTimeout(function () {
+        badge.textContent = original;
+      }, 1200);
+    });
+  });
 })();
