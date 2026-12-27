@@ -619,6 +619,26 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   });
 
+  // Interactive Upwise Spaced Repetition Streak Dots
+  var CHECK_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+  document.querySelectorAll(".nl-streak-dot").forEach(function (dot, idx) {
+    dot.setAttribute("role", "button");
+    dot.setAttribute("tabindex", "0");
+    dot.setAttribute("aria-label", "Toggle Day " + (idx + 1) + " review");
+    function toggle() {
+      var done = dot.classList.toggle("is-today");
+      dot.classList.remove("is-done");
+      dot.innerHTML = done ? CHECK_SVG : String(idx + 1);
+      if (!reduceMotion && typeof gsap !== "undefined") {
+        gsap.fromTo(dot, { scale: 0.78 }, { scale: 1, duration: 0.36, ease: "back.out(2.2)" });
+      }
+    }
+    dot.addEventListener("click", toggle);
+    dot.addEventListener("keydown", function (e) {
+      if (e.key === " " || e.key === "Enter") { e.preventDefault(); toggle(); }
+    });
+  });
+
   // 11. FAQ Accordion
   document.querySelectorAll(".nl-faq-trigger").forEach(function (btn) {
     btn.addEventListener("click", function () {
