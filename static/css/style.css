@@ -4,7 +4,7 @@
    ======================================================= */
 
 @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
-@import url('themes.css?v=4.0');
+@import url('themes.css?v=5.0');
 
 :root {
   /* Typography */
@@ -12,12 +12,12 @@
   --font-sans: var(--nl-font-body);
   --font-mono: var(--nl-font-mono);
 
-  /* Nested Radii (4px grid) */
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
-  --radius-2xl: 16px;
+  /* Nested Radii (Upwise tactile 16-22px cards) */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 22px;
+  --radius-2xl: 24px;
   --radius-pill: 9999px;
 
   /* Single Motion Curve */

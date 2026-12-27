@@ -264,13 +264,194 @@ kbd {
   color: var(--nl-ink-3);
 }
 
-/* ================= 1. HERO + 3D STAGE (EXPLODED ASYMMETRIC) ================= */
+/* ================= 1. HERO + 3D STAGE (UPWISE EDITORIAL DARK/CREAM) ================= */
 .nl-hero {
   position: relative;
   z-index: 2;
-  padding-top: 48px;
-  padding-bottom: 88px;
+  padding-top: 44px;
+  padding-bottom: 84px;
   overflow: hidden;
+}
+
+.nl-hero::before {
+  content: "";
+  position: absolute;
+  top: -120px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(1100px, 120vw);
+  height: 440px;
+  background: radial-gradient(ellipse 60% 55% at 50% 35%, var(--nl-accent-bg) 0%, transparent 72%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Upwise Glassmorphic Folder Pockets Row */
+.nl-folders-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 48px;
+}
+
+.nl-folder-tile {
+  position: relative;
+  border-radius: 20px;
+  background: var(--nl-surface);
+  border: 1px solid var(--nl-rule-strong);
+  overflow: hidden;
+  padding: 20px 20px 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 148px;
+  text-decoration: none;
+  transition: transform 220ms var(--nl-ease), border-color 220ms var(--nl-ease);
+}
+
+.nl-folder-tile:hover {
+  transform: translateY(-3px);
+  border-color: var(--nl-accent-border);
+}
+
+.nl-folder-file {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 58px;
+  border-radius: 10px;
+  font-family: var(--nl-font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: #ffffff;
+  letter-spacing: 0.02em;
+  margin-bottom: -14px;
+  transform: rotate(-4deg);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+  transition: transform 240ms var(--nl-ease);
+}
+
+.nl-folder-tile:hover .nl-folder-file {
+  transform: translateY(-6px) rotate(0deg);
+}
+
+.nl-file-pdf { background: #e53935; }
+.nl-file-doc { background: #2b7de9; }
+.nl-file-ocr { background: #21a366; }
+
+.nl-folder-pocket {
+  position: relative;
+  z-index: 2;
+  margin-inline: -20px;
+  padding: 16px 20px;
+  background: var(--nl-nav-bg);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border-top: 1px solid var(--nl-rule-strong);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.nl-folder-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--nl-ink);
+}
+
+.nl-folder-meta {
+  font-family: var(--nl-font-mono);
+  font-size: 11px;
+  color: var(--nl-ink-3);
+}
+
+/* Upwise Streak / Spaced Repetition Strip */
+.nl-streak-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 18px 22px;
+  border-radius: 20px;
+  background: var(--nl-surface);
+  border: 1px solid var(--nl-rule-strong);
+  margin-top: 20px;
+}
+
+.nl-streak-days {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.nl-streak-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--nl-font-mono);
+  font-size: 11px;
+  color: var(--nl-ink-3);
+}
+
+.nl-streak-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: var(--nl-raised);
+  border: 1px solid var(--nl-rule-strong);
+  color: var(--nl-ink-3);
+}
+
+.nl-streak-dot.is-done {
+  background: var(--nl-accent-bg);
+  border-color: var(--nl-accent-border);
+  color: var(--nl-accent);
+}
+
+.nl-streak-dot.is-today {
+  background: var(--nl-accent-grad, var(--nl-accent));
+  border-color: transparent;
+  color: #ffffff;
+}
+
+/* Upwise Perforated Ticket-Edge Quiz Card */
+.nl-bcard-ticket {
+  position: relative;
+  padding-right: 34px;
+}
+
+.nl-bcard-ticket::before {
+  content: "";
+  position: absolute;
+  top: 18px;
+  bottom: 18px;
+  right: 11px;
+  width: 8px;
+  background-image: radial-gradient(circle, var(--nl-bg) 3.5px, transparent 4px);
+  background-size: 8px 18px;
+  background-repeat: repeat-y;
+  pointer-events: none;
+  z-index: 3;
+}
+
+@media (max-width: 760px) {
+  .nl-folders-row {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .nl-bcard-ticket {
+    padding-right: 20px;
+  }
+  .nl-bcard-ticket::before {
+    display: none;
+  }
 }
 
 .nl-hero-canvas {

@@ -35,8 +35,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
     <!-- Stylesheet -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/themes.css') }}?v=4.0">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}?v=15.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/themes.css') }}?v=5.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}?v=16.0">
 
     <!-- Three.js r188 ESM Import Map -->
     <script type="importmap">
@@ -173,6 +173,31 @@
             <div class="nl-hero-3d-stage" data-tilt data-tilt-factor="4" aria-label="Interactive 3D Optical Lens over Study Notes">
                 <canvas id="threeHeroCanvas" class="nl-three-canvas"></canvas>
             </div>
+        </div>
+
+        <!-- Upwise Glassmorphic Quick-Access Folder Pockets -->
+        <div class="nl-folders-row" data-reveal>
+            <a href="{{ url_for('studio') }}" class="nl-folder-tile">
+                <div class="nl-folder-file nl-file-pdf">PDF</div>
+                <div class="nl-folder-pocket">
+                    <span class="nl-folder-name">Lecture PDFs</span>
+                    <span class="nl-folder-meta">[Page X] cited</span>
+                </div>
+            </a>
+            <a href="{{ url_for('studio') }}" class="nl-folder-tile">
+                <div class="nl-folder-file nl-file-doc">W</div>
+                <div class="nl-folder-pocket">
+                    <span class="nl-folder-name">Word Handouts</span>
+                    <span class="nl-folder-meta">2M · 7M · 10M</span>
+                </div>
+            </a>
+            <a href="{{ url_for('studio') }}" class="nl-folder-tile">
+                <div class="nl-folder-file nl-file-ocr">OCR</div>
+                <div class="nl-folder-pocket">
+                    <span class="nl-folder-name">Handwritten Scans</span>
+                    <span class="nl-folder-meta">Vision + Tesseract</span>
+                </div>
+            </a>
         </div>
 
         <!-- 3D Perspective Interactive Studio Stage -->
@@ -370,8 +395,8 @@
                 </div>
             </article>
 
-            <!-- BENTO 3: Timed Quiz -->
-            <article class="nl-bcard" data-reveal data-tilt data-tilt-factor="5" data-spotlight>
+            <!-- BENTO 3: Timed Quiz (Upwise Perforated Ticket Card) -->
+            <article class="nl-bcard nl-bcard-ticket" data-reveal data-tilt data-tilt-factor="5" data-spotlight>
                 <div class="nl-quiz-ring-row">
                     <svg class="nl-quiz-ring" viewBox="0 0 44 44" aria-hidden="true">
                         <circle class="nl-quiz-ring-bg" cx="22" cy="22" r="18"></circle>
@@ -488,6 +513,38 @@
                 </div>
                 <p class="nl-bcard-sub">Works on camera photos, scanned PDFs, DOCX, and TXT files.</p>
             </article>
+        </div>
+
+        <!-- Upwise Spaced Repetition Streak Strip -->
+        <div class="nl-streak-strip" data-reveal aria-label="Spaced repetition review schedule">
+            <div>
+                <h3 class="nl-h3" style="margin-bottom:2px;">Spaced Repetition Rhythm</h3>
+                <p class="nl-mono-dim" style="margin:0;">Active recall intervals triggered automatically after every flashcard deck</p>
+            </div>
+            <div class="nl-streak-days">
+                <div class="nl-streak-day">
+                    <span class="nl-streak-dot is-done" aria-hidden="true">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    </span>
+                    <span>D1</span>
+                </div>
+                <div class="nl-streak-day">
+                    <span class="nl-streak-dot is-done" aria-hidden="true">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    </span>
+                    <span>D2</span>
+                </div>
+                <div class="nl-streak-day">
+                    <span class="nl-streak-dot is-today" aria-hidden="true">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    </span>
+                    <span>D3</span>
+                </div>
+                <div class="nl-streak-day"><span class="nl-streak-dot">4</span><span>D4</span></div>
+                <div class="nl-streak-day"><span class="nl-streak-dot">5</span><span>D5</span></div>
+                <div class="nl-streak-day"><span class="nl-streak-dot">6</span><span>D6</span></div>
+                <div class="nl-streak-day"><span class="nl-streak-dot">7</span><span>D7</span></div>
+            </div>
         </div>
     </div>
 </section>
