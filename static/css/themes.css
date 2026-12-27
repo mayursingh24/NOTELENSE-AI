@@ -188,7 +188,7 @@
   --nl-font-display: 'Bricolage Grotesque', 'DM Sans', system-ui, sans-serif;
   --nl-font-body: 'DM Sans', system-ui, -apple-system, sans-serif;
   --nl-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-  --nl-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --nl-ease: cubic-bezier(0.32, 0.72, 0, 1);
   --nl-max: 1200px;
 
   --bg-deepest: var(--nl-bg);

@@ -639,6 +639,15 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   });
 
+  // Interactive iOS tactile spring pop on Bento switches
+  document.querySelectorAll(".nl-seg-btn, .nl-quiz-opt").forEach(function (el) {
+    el.addEventListener("click", function () {
+      if (!reduceMotion && typeof gsap !== "undefined") {
+        gsap.fromTo(el, { scale: 0.94 }, { scale: 1, duration: 0.38, ease: "back.out(2.0)", clearProps: "transform" });
+      }
+    });
+  });
+
   // 11. FAQ Accordion
   document.querySelectorAll(".nl-faq-trigger").forEach(function (btn) {
     btn.addEventListener("click", function () {

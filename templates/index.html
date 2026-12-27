@@ -35,8 +35,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
     <!-- Stylesheet -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/themes.css') }}?v=5.0">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}?v=17.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/themes.css') }}?v=6.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}?v=18.0">
 
     <!-- Three.js r188 ESM Import Map -->
     <script type="importmap">
@@ -173,31 +173,6 @@
             <div class="nl-hero-3d-stage" data-tilt data-tilt-factor="4" aria-label="Interactive 3D Optical Lens over Study Notes">
                 <canvas id="threeHeroCanvas" class="nl-three-canvas"></canvas>
             </div>
-        </div>
-
-        <!-- Upwise Glassmorphic Quick-Access Folder Pockets -->
-        <div class="nl-folders-row" data-reveal>
-            <a href="{{ url_for('studio') }}" class="nl-folder-tile">
-                <div class="nl-folder-file nl-file-pdf">PDF</div>
-                <div class="nl-folder-pocket">
-                    <span class="nl-folder-name">Lecture PDFs</span>
-                    <span class="nl-folder-meta">[Page X] cited</span>
-                </div>
-            </a>
-            <a href="{{ url_for('studio') }}" class="nl-folder-tile">
-                <div class="nl-folder-file nl-file-doc">W</div>
-                <div class="nl-folder-pocket">
-                    <span class="nl-folder-name">Word Handouts</span>
-                    <span class="nl-folder-meta">2M · 7M · 10M</span>
-                </div>
-            </a>
-            <a href="{{ url_for('studio') }}" class="nl-folder-tile">
-                <div class="nl-folder-file nl-file-ocr">OCR</div>
-                <div class="nl-folder-pocket">
-                    <span class="nl-folder-name">Handwritten Scans</span>
-                    <span class="nl-folder-meta">Vision + Tesseract</span>
-                </div>
-            </a>
         </div>
 
         <!-- 3D Perspective Interactive Studio Stage -->
@@ -842,7 +817,7 @@
 
 <script type="module" src="{{ url_for('static', filename='js/three-hero.js') }}?v=3.0"></script>
 <script src="{{ url_for('static', filename='js/motion-primitives.js') }}?v=1.0"></script>
-<script src="{{ url_for('static', filename='js/landing.js') }}?v=15.0"></script>
+<script src="{{ url_for('static', filename='js/landing.js') }}?v=16.0"></script>
 
 </body>
 </html>

@@ -264,7 +264,7 @@ kbd {
   color: var(--nl-ink-3);
 }
 
-/* ================= 1. HERO + 3D STAGE (UPWISE EDITORIAL DARK/CREAM) ================= */
+/* ================= 1. HERO + 3D STAGE (UPWISE + iOS SPRING FEEL) ================= */
 .nl-hero {
   position: relative;
   z-index: 2;
@@ -286,85 +286,38 @@ kbd {
   z-index: 0;
 }
 
-/* Upwise Glassmorphic Folder Pockets Row */
-.nl-folders-row {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  margin-bottom: 48px;
+/* iOS Tactile Press & Frosted Chrome */
+.nl-nav,
+.nl-dock,
+.nl-cmd-modal {
+  backdrop-filter: saturate(180%) blur(24px);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
 }
 
-.nl-folder-tile {
-  position: relative;
-  border-radius: 20px;
-  background: var(--nl-surface);
-  border: 1px solid var(--nl-rule-strong);
-  overflow: hidden;
-  padding: 20px 20px 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  min-height: 148px;
-  text-decoration: none;
-  transition: transform 220ms var(--nl-ease), border-color 220ms var(--nl-ease);
+.nl-btn,
+.nl-seg-btn,
+.nl-win-tab,
+.nl-quiz-opt,
+.nl-rate-btn,
+.nl-faq-trigger,
+.nl-swatch,
+.nl-dock-item {
+  transition: transform 280ms cubic-bezier(0.32, 0.72, 0, 1), background-color 180ms ease, border-color 180ms ease, color 180ms ease, opacity 180ms ease;
 }
 
-.nl-folder-tile:hover {
-  transform: translateY(-3px);
-  border-color: var(--nl-accent-border);
+.nl-btn:active,
+.nl-seg-btn:active,
+.nl-win-tab:active,
+.nl-quiz-opt:active,
+.nl-rate-btn:active,
+.nl-swatch:active,
+.nl-dock-item:active {
+  transform: scale(0.95);
 }
 
-.nl-folder-file {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 48px;
-  height: 58px;
-  border-radius: 10px;
-  font-family: var(--nl-font-mono);
-  font-size: 12px;
-  font-weight: 600;
-  color: #ffffff;
-  letter-spacing: 0.02em;
-  margin-bottom: -14px;
-  transform: rotate(-4deg);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
-  transition: transform 240ms var(--nl-ease);
-}
-
-.nl-folder-tile:hover .nl-folder-file {
-  transform: translateY(-6px) rotate(0deg);
-}
-
-.nl-file-pdf { background: #e53935; }
-.nl-file-doc { background: #2b7de9; }
-.nl-file-ocr { background: #21a366; }
-
-.nl-folder-pocket {
-  position: relative;
-  z-index: 2;
-  margin-inline: -20px;
-  padding: 16px 20px;
-  background: var(--nl-nav-bg);
-  backdrop-filter: blur(16px) saturate(140%);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
-  border-top: 1px solid var(--nl-rule-strong);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.nl-folder-name {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--nl-ink);
-}
-
-.nl-folder-meta {
-  font-family: var(--nl-font-mono);
-  font-size: 11px;
-  color: var(--nl-ink-3);
+.nl-bcard {
+  border-radius: 22px;
+  transition: transform 380ms cubic-bezier(0.32, 0.72, 0, 1), border-color 220ms ease, box-shadow 320ms cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 /* Upwise Streak / Spaced Repetition Strip */
