@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="obsidian">
 
 <head>
     <meta charset="UTF-8">
@@ -7,13 +7,32 @@
     <title>NoteLense — Study Studio</title>
     <link rel="icon" href="{{ url_for('static', filename='images/favicon.png') }}">
 
+    <!-- Zero-FOUC 4-Theme Bootstrap (2 Dark + 2 Light) -->
+    <script>
+        (function () {
+            try {
+                var valid = ['obsidian', 'paper', 'midnight', 'sand'];
+                var saved = localStorage.getItem('notelense-theme');
+                if (saved === 'dark') saved = 'obsidian';
+                if (saved === 'light') saved = 'paper';
+                if (valid.indexOf(saved) === -1) {
+                    var prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+                    saved = prefersLight ? 'paper' : 'obsidian';
+                }
+                document.documentElement.setAttribute('data-theme', saved);
+            } catch (e) {
+                document.documentElement.setAttribute('data-theme', 'obsidian');
+            }
+        })();
+    </script>
+
     <!-- Typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500&family=DM+Sans:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
     <!-- Stylesheets -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=20.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=22.0">
 
     <!-- Markdown & KaTeX Math Rendering -->
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
@@ -33,13 +52,16 @@
 <header class="workbench-app-header">
     <nav class="workbench-app-navbar">
         <div class="workbench-brand-group">
-            <a href="{{ url_for('home', view='landing') }}" class="brand-lockup" title="Return to NoteLense overview">
-                <svg class="brand-mark-svg" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-                    <rect x="1" y="1" width="26" height="26" rx="7" fill="#131926" stroke="rgba(148,163,184,0.28)"/>
-                    <path d="M8 9.5h8a2.5 2.5 0 0 1 2.5 2.5v7.5H10A2.5 2.5 0 0 1 7.5 17V9.5H8Z" stroke="#F8FAFC" stroke-width="1.5"/>
-                    <circle cx="17.5" cy="10.5" r="2.5" fill="#E11D48"/>
-                </svg>
-                <span class="brand-wordmark">NoteLense<span class="brand-wordmark-accent">.</span></span>
+            <a href="{{ url_for('home', view='landing') }}" class="nl-brand" title="Return to NoteLense overview">
+                <span class="nl-brand-badge" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="4" y="3" width="14" height="18" rx="2"></rect>
+                        <line x1="8" y1="8" x2="14" y2="8"></line>
+                        <line x1="8" y1="12" x2="12" y2="12"></line>
+                        <circle cx="17" cy="7" r="3" fill="var(--nl-accent)" stroke="var(--nl-nav-solid)" stroke-width="1.5"></circle>
+                    </svg>
+                </span>
+                <span>NoteLense</span>
             </a>
             <span class="workbench-breadcrumb-tag">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
@@ -64,6 +86,16 @@
         </div>
 
         <div class="nav-actions">
+            <button type="button" class="nl-cmd-trigger nav-desktop-only" id="cmdPaletteTrigger" aria-label="Open command menu">
+                <span>Command</span>
+                <kbd>Ctrl K</kbd>
+            </button>
+            <div class="nl-theme-bar" role="group" aria-label="Color theme">
+                <button type="button" class="nl-swatch" data-set-theme="obsidian" title="Obsidian Dark" aria-label="Obsidian Dark theme"><span class="nl-swatch-dot dot-obsidian"></span></button>
+                <button type="button" class="nl-swatch" data-set-theme="paper" title="Paper Light" aria-label="Paper Light theme"><span class="nl-swatch-dot dot-paper"></span></button>
+                <button type="button" class="nl-swatch" data-set-theme="midnight" title="Slate Teal Dark" aria-label="Slate Teal Dark theme"><span class="nl-swatch-dot dot-midnight"></span></button>
+                <button type="button" class="nl-swatch" data-set-theme="sand" title="Sand Light" aria-label="Sand Light theme"><span class="nl-swatch-dot dot-sand"></span></button>
+            </div>
             <a href="{{ url_for('home', view='landing') }}" class="btn-quiet-link nav-desktop-only">Overview</a>
             {% if user %}
             <a href="{{ url_for('history') }}" class="btn-quiet-link nav-desktop-only">History</a>
@@ -153,7 +185,7 @@
         <!-- Main Cockpit Layout: Left Ingestion Panel + Right Study Workspace -->
         <div class="studio-grid" id="upload">
             <!-- Left: Document Ingestion Panel -->
-            <div class="studio-panel">
+            <div class="studio-panel" data-spotlight>
                 <div class="panel-header">
                     <h2 class="panel-title">Upload study material</h2>
                     <p class="panel-subtitle">Select single or multiple PDFs, Word documents, text files, or scanned note images.</p>
@@ -161,6 +193,10 @@
 
                 <form action="/analyze" method="POST" enctype="multipart/form-data" id="uploadForm">
                     <div class="dropzone-container" id="dropZone">
+                        <span class="dropzone-corner tl" aria-hidden="true"></span>
+                        <span class="dropzone-corner tr" aria-hidden="true"></span>
+                        <span class="dropzone-corner bl" aria-hidden="true"></span>
+                        <span class="dropzone-corner br" aria-hidden="true"></span>
                         <input type="file" id="fileUpload" name="notes" accept=".pdf,.docx,.txt,.png,.jpg,.jpeg" multiple class="file-input-hidden" required>
                         <div class="dropzone-icon">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
@@ -241,7 +277,7 @@
             </div>
 
             <!-- Right: Multi-Tool Active Study Workspace -->
-            <div class="studio-workspace" id="dashboard">
+            <div class="studio-workspace" id="dashboard" data-spotlight>
                 <!-- VIEW 1: SMART SUMMARY & CHAPTERS -->
                 <div class="cockpit-view-container active-view" id="viewSummary">
                     <div class="workspace-body" id="result-container">
@@ -420,8 +456,10 @@
                             </div>
 
                             <div class="voice-controls-row">
-                                <button type="button" class="btn-voice-round" id="btnPlayVoice" onclick="playVoiceNarration()" title="Play narration">
-                                    <span id="btnPlayVoiceIcon">▶</span>
+                                <button type="button" class="btn-voice-round" id="btnPlayVoice" onclick="playVoiceNarration()" title="Play narration" aria-label="Play narration">
+                                    <span id="btnPlayVoiceIcon" style="display:inline-flex;align-items:center;justify-content:center;">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="7 5 19 12 7 19 7 5"></polygon></svg>
+                                    </span>
                                 </button>
                                 <button type="button" class="btn-voice-round btn-voice-stop" id="btnPauseVoice" onclick="pauseVoiceNarration()" title="Stop narration">
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="6" y="6" width="12" height="12" rx="1"></rect></svg>
@@ -475,8 +513,57 @@
     </div>
 </footer>
 
+<!-- ================= COMMAND PALETTE (Ctrl+K) ================= -->
+<div class="nl-cmd-backdrop" id="nlCmdPalette" role="dialog" aria-modal="true" aria-label="Command palette">
+    <div class="nl-cmd-modal">
+        <div class="nl-cmd-input-row">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input type="text" class="nl-cmd-input" id="nlCmdInput" placeholder="Switch studio tab, complexity, or theme..." autocomplete="off">
+            <kbd>ESC</kbd>
+        </div>
+        <div class="nl-cmd-list" id="nlCmdList">
+            <button type="button" class="nl-cmd-item" data-cmd-tab="summary"><span>Tab: Smart Summary</span><span class="nl-cmd-item-tag">Studio</span></button>
+            <button type="button" class="nl-cmd-item" data-cmd-tab="ask"><span>Tab: Ask Your PDF</span><span class="nl-cmd-item-tag">Studio</span></button>
+            <button type="button" class="nl-cmd-item" data-cmd-tab="aktu"><span>Tab: Exam Mode (2M / 7M / 10M)</span><span class="nl-cmd-item-tag">Studio</span></button>
+            <button type="button" class="nl-cmd-item" data-cmd-tab="flashcards"><span>Tab: 3D Flashcards</span><span class="nl-cmd-item-tag">Studio</span></button>
+            <button type="button" class="nl-cmd-item" data-cmd-tab="quiz"><span>Tab: Timed Mock Quiz</span><span class="nl-cmd-item-tag">Studio</span></button>
+            <button type="button" class="nl-cmd-item" data-cmd-tab="voice"><span>Tab: Hinglish &amp; English Voice Tutor</span><span class="nl-cmd-item-tag">Studio</span></button>
+            <button type="button" class="nl-cmd-item" data-cmd-theme="obsidian"><span>Theme: Noir Cobalt (Dark)</span><span class="nl-cmd-item-tag">Dark</span></button>
+            <button type="button" class="nl-cmd-item" data-cmd-theme="paper"><span>Theme: Swiss Alabaster (Light)</span><span class="nl-cmd-item-tag">Light</span></button>
+            <button type="button" class="nl-cmd-item" data-cmd-theme="midnight"><span>Theme: Emerald Studio (Dark)</span><span class="nl-cmd-item-tag">Dark</span></button>
+            <button type="button" class="nl-cmd-item" data-cmd-theme="sand"><span>Theme: Warm Ivory (Light)</span><span class="nl-cmd-item-tag">Light</span></button>
+            <button type="button" class="nl-cmd-item" data-cmd-href="{{ url_for('home', view='landing') }}"><span>Back to Landing Overview</span><span class="nl-cmd-item-tag">Navigate</span></button>
+        </div>
+    </div>
+</div>
+
+<!-- ================= SPRING-MAGNIFYING FLOATING DOCK ================= -->
+<div class="nl-dock-wrap" aria-label="Studio quick dock">
+    <nav class="nl-dock" id="nlFloatingDock">
+        <a href="{{ url_for('home', view='landing') }}" class="nl-dock-item" title="Overview" aria-label="Overview">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+        </a>
+        <a href="{{ url_for('studio') }}" class="nl-dock-item is-active" title="Study Studio" aria-label="Study Studio">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+        </a>
+        {% if user %}
+        <a href="{{ url_for('history') }}" class="nl-dock-item" title="Study History" aria-label="Study History">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+        </a>
+        <a href="{{ url_for('profile') }}" class="nl-dock-item" title="Profile" aria-label="Profile">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+        </a>
+        {% endif %}
+        <span class="nl-dock-sep" aria-hidden="true"></span>
+        <button type="button" class="nl-dock-item" onclick="document.getElementById('cmdPaletteTrigger').click()" title="Command Palette (Ctrl+K)" aria-label="Command Palette">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        </button>
+    </nav>
+</div>
+
 <!-- ================= SCRIPTS ================= -->
-<script src="{{ url_for('static', filename='js/app.js') }}?v=19.0"></script>
+<script src="{{ url_for('static', filename='js/motion-primitives.js') }}?v=1.0"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}?v=22.0"></script>
 </body>
 
 </html>

@@ -83,6 +83,140 @@ document.addEventListener("DOMContentLoaded", function () {
     miniFlip.addEventListener("click", function () { miniFlip.classList.toggle("is-flipped"); });
   }
 
+  // Kinetic Scroll-Scrubbed Statement & 3D Stage Scroll Un-Tilt
+  if (!reduceMotion && typeof gsap !== "undefined" && typeof ScrollTrigger !== "undefined") {
+    gsap.registerPlugin(ScrollTrigger);
+
+    var kineticLine = document.getElementById("kineticScrollLine");
+    if (kineticLine) {
+      gsap.fromTo(kineticLine, { x: 40 }, {
+        x: -220,
+        ease: "none",
+        scrollTrigger: {
+          trigger: ".nl-kinetic-band",
+          start: "top bottom",
+          end: "bottom top",
+          scrub: 1
+        }
+      });
+    }
+
+    var stageWin = document.querySelector(".nl-studio-win");
+    if (stageWin && window.innerWidth >= 900) {
+      gsap.fromTo(stageWin,
+        { rotateX: 16, scale: 0.93, y: 24 },
+        {
+          rotateX: 0,
+          scale: 1,
+          y: 0,
+          ease: "none",
+          scrollTrigger: {
+            trigger: "#heroStageWrap",
+            start: "top 90%",
+            end: "center center",
+            scrub: 0.7
+          }
+        }
+      );
+      gsap.to(".nl-sat-left", {
+        y: -26,
+        ease: "none",
+        scrollTrigger: { trigger: "#heroStageWrap", start: "top bottom", end: "bottom top", scrub: 1 }
+      });
+      gsap.to(".nl-sat-right", {
+        y: -40,
+        ease: "none",
+        scrollTrigger: { trigger: "#heroStageWrap", start: "top bottom", end: "bottom top", scrub: 1 }
+      });
+    }
+  }
+
+  // Magnetic Primary CTA Buttons
+  if (finePointer && !reduceMotion && typeof gsap !== "undefined") {
+    document.querySelectorAll(".nl-btn-primary.nl-btn-lg").forEach(function (btn) {
+      var mx = gsap.quickTo(btn, "x", { duration: 0.35, ease: "power3.out" });
+      var my = gsap.quickTo(btn, "y", { duration: 0.35, ease: "power3.out" });
+      btn.addEventListener("pointermove", function (e) {
+        var r = btn.getBoundingClientRect();
+        mx(((e.clientX - r.left) / r.width - 0.5) * 10);
+        my(((e.clientY - r.top) / r.height - 0.5) * 8);
+      });
+      btn.addEventListener("pointerleave", function () { mx(0); my(0); });
+    });
+  }
+
+  // Command Palette (Ctrl+K / Cmd+K)
+  var cmdBackdrop = document.getElementById("nlCmdPalette");
+  var cmdTrigger = document.getElementById("cmdPaletteTrigger");
+  var cmdInput = document.getElementById("nlCmdInput");
+  var cmdItems = document.querySelectorAll("#nlCmdList .nl-cmd-item");
+
+  var lastFocusedEl = null;
+
+  function openCmd() {
+    if (!cmdBackdrop) return;
+    lastFocusedEl = document.activeElement;
+    cmdBackdrop.classList.add("is-open");
+    if (cmdInput) { cmdInput.value = ""; cmdInput.focus(); }
+    cmdItems.forEach(function (it) { it.style.display = "flex"; });
+  }
+  function closeCmd() {
+    if (!cmdBackdrop) return;
+    cmdBackdrop.classList.remove("is-open");
+    if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+      lastFocusedEl.focus();
+    }
+  }
+  if (cmdTrigger) cmdTrigger.addEventListener("click", openCmd);
+  if (cmdBackdrop) {
+    cmdBackdrop.addEventListener("click", function (e) {
+      if (e.target === cmdBackdrop) closeCmd();
+    });
+  }
+  document.addEventListener("keydown", function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      if (cmdBackdrop && cmdBackdrop.classList.contains("is-open")) closeCmd();
+      else openCmd();
+    } else if (e.key === "Escape" && cmdBackdrop && cmdBackdrop.classList.contains("is-open")) {
+      closeCmd();
+    }
+  });
+  if (cmdInput) {
+    cmdInput.addEventListener("input", function () {
+      var q = cmdInput.value.trim().toLowerCase();
+      cmdItems.forEach(function (it) {
+        it.style.display = it.textContent.toLowerCase().indexOf(q) !== -1 ? "flex" : "none";
+      });
+    });
+  }
+  cmdItems.forEach(function (it) {
+    it.addEventListener("click", function () {
+      var href = it.getAttribute("data-cmd-href");
+      var theme = it.getAttribute("data-cmd-theme");
+      var scrollTarget = it.getAttribute("data-cmd-scroll");
+      closeCmd();
+      if (href) { window.location.href = href; }
+      else if (theme) { applyTheme(theme); }
+      else if (scrollTarget) {
+        var el = document.querySelector(scrollTarget);
+        if (el) el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+      }
+    });
+  });
+
+  // Interactive Citation Cross-Highlight in Hero Stage
+  document.querySelectorAll(".nl-out-item").forEach(function (item) {
+    item.addEventListener("mouseenter", function () {
+      item.classList.add("is-linked");
+      var mark = document.querySelector(".nl-source-mark");
+      if (mark) mark.style.background = "var(--nl-accent-bg)";
+    });
+    item.addEventListener("mouseleave", function () {
+      item.classList.remove("is-linked");
+    });
+  });
+
   // 4. Live Hero Studio Format Switcher (PDF / Scan / DOCX)
   var STAGE_SAMPLES = {
     pdf: {
@@ -172,6 +306,12 @@ document.addEventListener("DOMContentLoaded", function () {
           return '<div class="nl-out-item"><strong>' + pair[0] + '</strong><span>' + pair[1] + '</span></div>';
         }).join("");
         if (stageBody) stageBody.classList.remove("is-swapping");
+        var srcPane = document.querySelector(".nl-win-source");
+        if (srcPane && !reduceMotion) {
+          srcPane.classList.remove("is-scanning");
+          void srcPane.offsetWidth;
+          srcPane.classList.add("is-scanning");
+        }
       }, reduceMotion ? 0 : 110);
     });
   });
@@ -278,6 +418,7 @@ document.addEventListener("DOMContentLoaded", function () {
         document.getElementById("flashStatusNote").textContent = "Rated " + btn.textContent.trim();
         flashcard.style.transform = "";
         flashcard.classList.remove("is-flipped");
+        flashcard.classList.add("is-swiping");
         setTimeout(function () {
           cardIdx = (cardIdx + 1) % CARDS.length;
           var c = CARDS[cardIdx];
@@ -285,14 +426,16 @@ document.addEventListener("DOMContentLoaded", function () {
           document.getElementById("flashPageNum").textContent = c.page;
           document.getElementById("flashQuestionText").textContent = c.q;
           document.getElementById("flashAnswerList").innerHTML = c.items.map(function (t) { return "<li>" + t + "</li>"; }).join("");
-        }, reduceMotion ? 0 : 180);
+          flashcard.classList.remove("is-swiping");
+        }, reduceMotion ? 0 : 210);
       });
     });
   }
 
-  // 7. Bento 3: Timed Quiz
+  // 7. Bento 3: Timed Quiz + SVG Accuracy Ring
   var quizOpts = document.querySelectorAll(".nl-quiz-opt");
   var quizNote = document.getElementById("quizFeedbackText");
+  var quizRing = document.getElementById("quizRingFg");
   quizOpts.forEach(function (opt) {
     opt.addEventListener("click", function () {
       var ok = opt.getAttribute("data-correct") === "true";
@@ -302,6 +445,10 @@ document.addEventListener("DOMContentLoaded", function () {
       });
       opt.classList.add(ok ? "is-correct" : "is-wrong");
       opt.querySelector(".nl-quiz-tag").textContent = ok ? "Correct" : "Review";
+      if (quizRing) {
+        quizRing.style.strokeDashoffset = ok ? "14" : "68";
+        quizRing.style.stroke = ok ? "var(--nl-ok)" : "var(--nl-bad)";
+      }
       if (quizNote) {
         quizNote.textContent = ok
           ? "FIFO lacks stack inclusion [Page 19]."
@@ -499,68 +646,71 @@ document.addEventListener("DOMContentLoaded", function () {
   window.addEventListener("scroll", syncBar, { passive: true });
   syncBar();
 
-  if (!reduceMotion && typeof gsap !== "undefined") {
-    var tl = gsap.timeline({ defaults: { ease: "power4.out" } });
-    tl.from(".nl-line", { yPercent: 112, duration: 0.78, stagger: 0.09, clearProps: "transform" })
-      .from("[data-hero-anim]", { y: 18, opacity: 0, duration: 0.6, stagger: 0.08, clearProps: "transform,opacity" }, "-=0.45")
-      .from("#heroStage3D", { y: 36, opacity: 0, scale: 0.97, rotationX: 8, duration: 0.85, clearProps: "opacity" }, "-=0.5")
-      .from(".nl-sat", { y: 20, opacity: 0, duration: 0.6, stagger: 0.1, clearProps: "opacity" }, "-=0.45");
+  if (typeof gsap !== "undefined") {
+    var mm = gsap.matchMedia();
+    mm.add("(prefers-reduced-motion: no-preference)", function () {
+      var tl = gsap.timeline({ defaults: { ease: "power4.out" } });
+      tl.from(".nl-line", { yPercent: 112, duration: 0.78, stagger: 0.09, clearProps: "transform" })
+        .from("[data-hero-anim]", { y: 18, autoAlpha: 0, duration: 0.6, stagger: 0.08, clearProps: "transform,visibility,opacity" }, "-=0.45")
+        .from("#heroStage3D", { y: 36, autoAlpha: 0, scale: 0.97, rotationX: 8, duration: 0.85, clearProps: "visibility,opacity" }, "-=0.5")
+        .from(".nl-sat", { y: 20, autoAlpha: 0, duration: 0.6, stagger: 0.1, clearProps: "visibility,opacity" }, "-=0.45");
 
-    if (typeof ScrollTrigger !== "undefined") {
-      gsap.registerPlugin(ScrollTrigger);
+      if (typeof ScrollTrigger !== "undefined") {
+        gsap.registerPlugin(ScrollTrigger);
 
-      gsap.to("#heroStage3D", {
-        y: -20,
-        rotationX: 0,
-        scale: 1,
-        ease: "none",
-        scrollTrigger: { trigger: "#home", start: "top top", end: "bottom top", scrub: 0.55 }
-      });
-
-      var stepsFill = document.getElementById("stepsProgressLine");
-      if (stepsFill) {
-        gsap.fromTo(stepsFill, { scaleX: 0.1 }, {
-          scaleX: 1,
+        gsap.to("#heroStage3D", {
+          y: -20,
+          rotationX: 0,
+          scale: 1,
           ease: "none",
-          scrollTrigger: { trigger: "#stepsRow", start: "top 85%", end: "bottom 55%", scrub: 0.5 }
+          scrollTrigger: { trigger: "#home", start: "top top", end: "bottom top", scrub: 0.55 }
         });
-      }
 
-      gsap.from("[data-step]", {
-        y: 18,
-        opacity: 0,
-        duration: 0.55,
-        stagger: 0.1,
-        ease: "power3.out",
-        clearProps: "transform,opacity",
-        scrollTrigger: { trigger: "#stepsRow", start: "top 84%", once: true }
-      });
+        var stepsFill = document.getElementById("stepsProgressLine");
+        if (stepsFill) {
+          gsap.fromTo(stepsFill, { scaleX: 0.1 }, {
+            scaleX: 1,
+            ease: "none",
+            scrollTrigger: { trigger: "#stepsRow", start: "top 85%", end: "bottom 55%", scrub: 0.5 }
+          });
+        }
 
-      gsap.utils.toArray(".statement-wipe").forEach(function (el) {
-        gsap.fromTo(el,
-          { clipPath: "inset(0 18% 0 0)" },
-          {
-            clipPath: "inset(0 0% 0 0)",
-            duration: 0.7,
-            ease: "power3.out",
-            clearProps: "clipPath",
-            scrollTrigger: { trigger: el, start: "top 86%", once: true }
-          }
-        );
-      });
-
-      gsap.utils.toArray("[data-reveal]").forEach(function (el) {
-        gsap.from(el, {
-          y: 22,
-          opacity: 0,
-          duration: 0.58,
+        gsap.from("[data-step]", {
+          y: 18,
+          autoAlpha: 0,
+          duration: 0.55,
+          stagger: 0.1,
           ease: "power3.out",
-          clearProps: "transform,opacity",
-          scrollTrigger: { trigger: el, start: "top 88%", once: true }
+          clearProps: "transform,visibility,opacity",
+          scrollTrigger: { trigger: "#stepsRow", start: "top 84%", once: true }
         });
-      });
 
-      window.addEventListener("load", function () { ScrollTrigger.refresh(); });
-    }
+        gsap.utils.toArray(".statement-wipe").forEach(function (el) {
+          gsap.fromTo(el,
+            { clipPath: "inset(0 18% 0 0)" },
+            {
+              clipPath: "inset(0 0% 0 0)",
+              duration: 0.7,
+              ease: "power3.out",
+              clearProps: "clipPath",
+              scrollTrigger: { trigger: el, start: "top 86%", once: true }
+            }
+          );
+        });
+
+        gsap.utils.toArray("[data-reveal]").forEach(function (el) {
+          gsap.from(el, {
+            y: 22,
+            autoAlpha: 0,
+            duration: 0.58,
+            ease: "power3.out",
+            clearProps: "transform,visibility,opacity",
+            scrollTrigger: { trigger: el, start: "top 88%", once: true }
+          });
+        });
+
+        window.addEventListener("load", function () { ScrollTrigger.refresh(); });
+      }
+    });
   }
 });

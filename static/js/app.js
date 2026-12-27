@@ -5,6 +5,156 @@
 // =======================================================
 
 document.addEventListener("DOMContentLoaded", function () {
+    // ---- 4-Theme Switcher (Obsidian / Paper / Midnight / Sand) ----
+    (function initAppThemeSwitcher() {
+        const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const root = document.documentElement;
+        const swatches = document.querySelectorAll(".nl-swatch[data-set-theme]");
+        const allowed = ["obsidian", "paper", "midnight", "sand"];
+
+        function applyTheme(theme) {
+            const next = allowed.indexOf(theme) !== -1 ? theme : "obsidian";
+            const commit = function () {
+                root.setAttribute("data-theme", next);
+                try { localStorage.setItem("notelense-theme", next); } catch (e) {}
+                swatches.forEach(function (btn) {
+                    const active = btn.getAttribute("data-set-theme") === next;
+                    btn.classList.toggle("is-active", active);
+                    btn.setAttribute("aria-pressed", active ? "true" : "false");
+                });
+            };
+            if (!reduceMotion && typeof document.startViewTransition === "function") {
+                document.startViewTransition(commit);
+            } else {
+                commit();
+            }
+        }
+
+        applyTheme(root.getAttribute("data-theme") || "obsidian");
+        swatches.forEach(function (btn) {
+            btn.addEventListener("click", function () {
+                applyTheme(btn.getAttribute("data-set-theme"));
+            });
+        });
+
+        // Interactive Auth Showcase Specimen Tabs (Login & Signup)
+        const SPECIMENS = {
+            summary: {
+                file: "Operating_Systems_Unit3.pdf",
+                badge: "[Page 4]",
+                title: "Deadlock Coffman Conditions",
+                body: "Mutual exclusion, hold and wait, no preemption, and circular wait must hold simultaneously before deadlock occurs."
+            },
+            exam: {
+                file: "Semester Exam Breakdown",
+                badge: "Section B (7 Marks)",
+                title: "Virtual Memory Address Translation",
+                body: "[Logical Address] -> [Page Table Base + Offset] -> [TLB Hit / Physical Frame]"
+            },
+            flashcard: {
+                file: "Active Recall · Spaced Repetition",
+                badge: "Good · 3d",
+                title: "When is a system state safe?",
+                body: "When an ordering <P1, P2, ..., Pn> lets every process satisfy Need[i] within Available + released resources."
+            }
+        };
+        const specTabs = document.querySelectorAll(".auth-specimen-tab[data-specimen]");
+        if (specTabs.length) {
+            const specFile = document.getElementById("authSpecimenFile");
+            const specBadge = document.getElementById("authSpecimenBadge");
+            const specTitle = document.getElementById("authSpecimenTitle");
+            const specBody = document.getElementById("authSpecimenBody");
+            specTabs.forEach(function (tab) {
+                tab.addEventListener("click", function () {
+                    const data = SPECIMENS[tab.getAttribute("data-specimen")];
+                    if (!data) return;
+                    specTabs.forEach(function (t) {
+                        const on = t === tab;
+                        t.classList.toggle("is-active", on);
+                        t.setAttribute("aria-selected", on ? "true" : "false");
+                    });
+                    if (specFile) specFile.textContent = data.file;
+                    if (specBadge) specBadge.textContent = data.badge;
+                    if (specTitle) specTitle.textContent = data.title;
+                    if (specBody) specBody.textContent = data.body;
+                });
+            });
+        }
+
+        // Command Palette (Ctrl+K / Cmd+K)
+        const cmdBackdrop = document.getElementById("nlCmdPalette");
+        const cmdTrigger = document.getElementById("cmdPaletteTrigger");
+        const cmdInput = document.getElementById("nlCmdInput");
+        const cmdItems = document.querySelectorAll("#nlCmdList .nl-cmd-item");
+
+        function openCmd() {
+            if (!cmdBackdrop) return;
+            cmdBackdrop.classList.add("is-open");
+            if (cmdInput) { cmdInput.value = ""; cmdInput.focus(); }
+            cmdItems.forEach(function (it) { it.style.display = "flex"; });
+        }
+        function closeCmd() {
+            if (cmdBackdrop) cmdBackdrop.classList.remove("is-open");
+        }
+        if (cmdTrigger) cmdTrigger.addEventListener("click", openCmd);
+        if (cmdBackdrop) {
+            cmdBackdrop.addEventListener("click", function (e) {
+                if (e.target === cmdBackdrop) closeCmd();
+            });
+        }
+        document.addEventListener("keydown", function (e) {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+                e.preventDefault();
+                if (cmdBackdrop && cmdBackdrop.classList.contains("is-open")) closeCmd();
+                else openCmd();
+            } else if (e.key === "Escape" && cmdBackdrop && cmdBackdrop.classList.contains("is-open")) {
+                closeCmd();
+            }
+        });
+        if (cmdInput) {
+            cmdInput.addEventListener("input", function () {
+                const q = cmdInput.value.trim().toLowerCase();
+                cmdItems.forEach(function (it) {
+                    it.style.display = it.textContent.toLowerCase().indexOf(q) !== -1 ? "flex" : "none";
+                });
+            });
+        }
+        cmdItems.forEach(function (it) {
+            it.addEventListener("click", function () {
+                const tab = it.getAttribute("data-cmd-tab");
+                const theme = it.getAttribute("data-cmd-theme");
+                const href = it.getAttribute("data-cmd-href");
+                closeCmd();
+                if (tab) {
+                    const btn = document.querySelector('.tab-btn[data-view="' + tab + '"]');
+                    if (btn) btn.click();
+                } else if (theme) {
+                    applyTheme(theme);
+                } else if (href) {
+                    window.location.href = href;
+                }
+            });
+        });
+
+        // Live Password Strength Meter (Signup)
+        const signupPw = document.getElementById("signupPassword");
+        const pwBars = document.querySelectorAll("#pwStrengthMeter .pw-strength-bar");
+        if (signupPw && pwBars.length) {
+            signupPw.addEventListener("input", function () {
+                const v = signupPw.value || "";
+                let score = 0;
+                if (v.length >= 6) score++;
+                if (v.length >= 10) score++;
+                if (/[A-Z]/.test(v) && /[0-9]/.test(v)) score++;
+                if (/[^A-Za-z0-9]/.test(v)) score++;
+                const cls = score <= 1 ? "is-weak" : score <= 2 ? "is-mid" : "is-good";
+                pwBars.forEach(function (bar, i) {
+                    bar.className = "pw-strength-bar" + (i < score ? " " + cls : "");
+                });
+            });
+        }
+    })();
+
     // ---- DOM Elements ----
     const uploadForm = document.getElementById("uploadForm");
     const fileInput = document.getElementById("fileUpload");
@@ -877,9 +1027,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
     renderVoiceScript(null);
 
+    const PLAY_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="7 5 19 12 7 19 7 5"></polygon></svg>';
+    const PAUSE_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg>';
+
     function resetVoiceUI() {
         if (voiceWave) voiceWave.classList.remove("playing");
-        if (btnPlayVoiceIcon) btnPlayVoiceIcon.textContent = "▶";
+        if (btnPlayVoiceIcon) btnPlayVoiceIcon.innerHTML = PLAY_SVG;
         if (voiceStatusBadge) voiceStatusBadge.textContent = "";
     }
 
@@ -913,7 +1066,7 @@ document.addEventListener("DOMContentLoaded", function () {
         utterance.pitch = 1.0;
 
         if (voiceWave) voiceWave.classList.add("playing");
-        if (btnPlayVoiceIcon) btnPlayVoiceIcon.textContent = "⏸";
+        if (btnPlayVoiceIcon) btnPlayVoiceIcon.innerHTML = PAUSE_SVG;
         if (voiceStatusBadge) voiceStatusBadge.textContent = "Speaking lecture explanation";
 
         utterance.onend = resetVoiceUI;
