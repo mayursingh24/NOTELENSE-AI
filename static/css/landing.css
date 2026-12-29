@@ -661,20 +661,38 @@ kbd {
 
 /* ================= SRDT TEAM & PROVENANCE ================= */
 .nl-team {
-  padding-block: 56px;
+  padding-block: 64px;
   border-bottom: 1px solid var(--nl-rule);
 }
 .nl-team-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 40px;
-  align-items: start;
+  gap: 44px;
+  align-items: center;
+}
+.nl-team-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid var(--nl-rule-strong);
+}
+.nl-team-photo figcaption {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--nl-ink-3);
+}
+.nl-team-info {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 .nl-team-title {
   font-size: clamp(22px, 2.4vw, 28px);
   line-height: 1.15;
   letter-spacing: -0.02em;
-  margin-bottom: 10px;
 }
 .nl-team-sub {
   font-size: 14.5px;
@@ -685,7 +703,9 @@ kbd {
 .nl-credits {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px 28px;
+  gap: 18px 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--nl-rule);
 }
 .nl-credits dt {
   font-size: 12px;

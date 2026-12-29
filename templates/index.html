@@ -35,7 +35,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
     <!-- Minimal Frontend-Design Stylesheet -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}?v=11.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}?v=12.0">
 
     <!-- GSAP + ScrollTrigger -->
     <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
@@ -303,29 +303,39 @@
 <!-- ================= SRDT TRAINING & TEAM PROVENANCE ================= -->
 <section class="nl-team" id="team">
     <div class="nl-container nl-team-grid">
-        <div class="nl-team-intro">
+        <figure class="nl-team-photo">
+            <img
+                src="{{ url_for('static', filename='images/photo1-notelense.jpg') }}"
+                alt="NoteLense project team and faculty mentor at SRMCEM Lucknow"
+                width="800"
+                height="600"
+                loading="lazy">
+            <figcaption>Mayur, Manya, and Kritika presenting NoteLense at SRMCEM Lucknow.</figcaption>
+        </figure>
+
+        <div class="nl-team-info">
             <h2 class="nl-team-title">Built during SRDT training at SRMCEM Lucknow</h2>
             <p class="nl-team-sub">Developed for SRDT Academic Research 2026 using Flask, Google Gemini AI, Tesseract OCR, Poppler, and MySQL with SQLite fallback.</p>
-        </div>
 
-        <dl class="nl-credits">
-            <div>
-                <dt>Project lead</dt>
-                <dd>Mayur Kumar Singh</dd>
-            </div>
-            <div>
-                <dt>Core team</dt>
-                <dd>Manya Vishwakarma, Kritika Gaur</dd>
-            </div>
-            <div>
-                <dt>Faculty mentor</dt>
-                <dd>Mr. Suryamani Sir</dd>
-            </div>
-            <div>
-                <dt>Department</dt>
-                <dd>B.Tech CSE (AI &amp; ML)</dd>
-            </div>
-        </dl>
+            <dl class="nl-credits">
+                <div>
+                    <dt>Project lead</dt>
+                    <dd>Mayur Kumar Singh</dd>
+                </div>
+                <div>
+                    <dt>Core team</dt>
+                    <dd>Manya Vishwakarma, Kritika Gaur</dd>
+                </div>
+                <div>
+                    <dt>Faculty mentor</dt>
+                    <dd>Mr. Suryamani Sir</dd>
+                </div>
+                <div>
+                    <dt>Department</dt>
+                    <dd>B.Tech CSE (AI &amp; ML)</dd>
+                </div>
+            </dl>
+        </div>
     </div>
 </section>
 
