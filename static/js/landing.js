@@ -34,6 +34,36 @@ document.addEventListener("DOMContentLoaded", function () {
     btn.addEventListener("click", function () { applyTheme(btn.getAttribute("data-set-theme")); });
   });
 
+  // 1b. Mobile Navigation Drawer
+  var menuBtn = document.getElementById("mobileMenuToggle");
+  var navLinks = document.getElementById("primaryNavLinks");
+  var MENU_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="17" x2="20" y2="17"></line></svg>';
+  var CLOSE_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
+
+  function closeMenu() {
+    if (!navLinks || !menuBtn) return;
+    navLinks.classList.remove("is-open");
+    menuBtn.innerHTML = MENU_SVG;
+    menuBtn.setAttribute("aria-expanded", "false");
+  }
+
+  if (menuBtn && navLinks) {
+    menuBtn.addEventListener("click", function () {
+      var open = navLinks.classList.toggle("is-open");
+      menuBtn.innerHTML = open ? CLOSE_SVG : MENU_SVG;
+      menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    navLinks.querySelectorAll("a").forEach(function (a) {
+      a.addEventListener("click", closeMenu);
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && navLinks.classList.contains("is-open")) {
+        closeMenu();
+        menuBtn.focus();
+      }
+    });
+  }
+
   // 2. Workbench Tab Switcher
   var wbFile = document.getElementById("wbFile");
   var tabs = document.querySelectorAll(".nl-wb-tab[data-tab]");

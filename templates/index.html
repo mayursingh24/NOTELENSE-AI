@@ -35,7 +35,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
     <!-- Minimal Frontend-Design Stylesheet -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}?v=10.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}?v=11.0">
 
     <!-- GSAP + ScrollTrigger -->
     <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
@@ -49,15 +49,36 @@
 <!-- ================= MINIMAL HEADER ================= -->
 <header class="nl-header">
     <div class="nl-container nl-header-inner">
-        <a href="#home" class="nl-brand" aria-label="NoteLense">
-            <svg class="nl-brand-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="4" y="3" width="14" height="18" rx="2"></rect>
-                <line x1="8" y1="8" x2="14" y2="8"></line>
-                <line x1="8" y1="12" x2="12" y2="12"></line>
-                <circle cx="17" cy="7" r="3" fill="var(--nl-accent)" stroke="var(--nl-bg)" stroke-width="1.5"></circle>
-            </svg>
-            <span class="nl-brand-name">NoteLense</span>
-        </a>
+        <div class="nl-header-left">
+            <a href="#home" class="nl-brand" aria-label="NoteLense">
+                <svg class="nl-brand-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="4" y="3" width="14" height="18" rx="2"></rect>
+                    <line x1="8" y1="8" x2="14" y2="8"></line>
+                    <line x1="8" y1="12" x2="12" y2="12"></line>
+                    <circle cx="17" cy="7" r="3" fill="var(--nl-accent)" stroke="var(--nl-bg)" stroke-width="1.5"></circle>
+                </svg>
+                <span class="nl-brand-name">NoteLense</span>
+            </a>
+
+            <nav class="nl-nav-links" id="primaryNavLinks" aria-label="Primary">
+                <a href="#workbench">Workbench</a>
+                <a href="#capabilities">Capabilities</a>
+                <a href="#team">Team</a>
+
+                <div class="nl-mobile-auth">
+                    {% if user %}
+                    <a href="{{ url_for('studio') }}" class="nl-btn nl-btn-primary">Open Study Studio</a>
+                    <a href="{{ url_for('history') }}" class="nl-btn nl-btn-secondary">Study History</a>
+                    <a href="{{ url_for('profile') }}" class="nl-btn nl-btn-secondary">Profile</a>
+                    <a href="{{ url_for('logout') }}" class="nl-btn nl-btn-secondary">Log out</a>
+                    {% else %}
+                    <a href="{{ url_for('login', next=url_for('studio')) }}" class="nl-btn nl-btn-primary">Open Study Studio</a>
+                    <a href="{{ url_for('login') }}" class="nl-btn nl-btn-secondary">Log in</a>
+                    <a href="{{ url_for('signup') }}" class="nl-btn nl-btn-secondary">Create account</a>
+                    {% endif %}
+                </div>
+            </nav>
+        </div>
 
         <div class="nl-header-right">
             <!-- 4-Theme Switcher (2 Dark + 2 Light) -->
@@ -77,12 +98,26 @@
             </div>
 
             {% if user %}
-            <a href="{{ url_for('history') }}" class="nl-link-quiet nl-hide-sm">History</a>
-            <a href="{{ url_for('studio') }}" class="nl-btn nl-btn-primary">Open Study Studio</a>
+            <a href="{{ url_for('history') }}" class="nl-link-quiet nl-hide-md">History</a>
+            <a href="{{ url_for('studio') }}" class="nl-btn nl-btn-primary nl-hide-md">Open Study Studio</a>
             {% else %}
-            <a href="{{ url_for('login') }}" class="nl-link-quiet nl-hide-sm">Log in</a>
-            <a href="{{ url_for('login', next=url_for('studio')) }}" class="nl-btn nl-btn-primary">Open Study Studio</a>
+            <a href="{{ url_for('login') }}" class="nl-link-quiet nl-hide-md">Log in</a>
+            <a href="{{ url_for('login', next=url_for('studio')) }}" class="nl-btn nl-btn-primary nl-hide-md">Open Study Studio</a>
             {% endif %}
+
+            <button
+                type="button"
+                class="nl-menu-btn"
+                id="mobileMenuToggle"
+                aria-label="Open menu"
+                aria-expanded="false"
+                aria-controls="primaryNavLinks">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                    <line x1="4" y1="7" x2="20" y2="7"></line>
+                    <line x1="4" y1="12" x2="20" y2="12"></line>
+                    <line x1="4" y1="17" x2="20" y2="17"></line>
+                </svg>
+            </button>
         </div>
     </div>
 </header>
@@ -114,7 +149,7 @@
         </div>
 
         <!-- The One Bold Interactive Showcase: NoteLense Workbench -->
-        <div class="nl-stage-wrap">
+        <div class="nl-stage-wrap" id="workbench">
             <div class="nl-workbench" id="workbenchStage">
                 <div class="nl-wb-bar">
                     <span class="nl-wb-file" id="wbFile">Operating_Systems_Unit3.pdf</span>
@@ -248,7 +283,7 @@
 </section>
 
 <!-- ================= QUIET 3-COLUMN CAPABILITY STRIP ================= -->
-<section class="nl-strip" aria-label="Core capabilities">
+<section class="nl-strip" id="capabilities" aria-label="Core capabilities">
     <div class="nl-container nl-strip-grid">
         <div class="nl-strip-item">
             <h2 class="nl-strip-title">PDF, DOCX, and scanned notes</h2>
@@ -262,6 +297,35 @@
             <h2 class="nl-strip-title">Revision built in</h2>
             <p class="nl-strip-text">Practice with active-recall flashcards, 8-minute timed mock quizzes, weak-topic tracking, and English or Hinglish voice playback.</p>
         </div>
+    </div>
+</section>
+
+<!-- ================= SRDT TRAINING & TEAM PROVENANCE ================= -->
+<section class="nl-team" id="team">
+    <div class="nl-container nl-team-grid">
+        <div class="nl-team-intro">
+            <h2 class="nl-team-title">Built during SRDT training at SRMCEM Lucknow</h2>
+            <p class="nl-team-sub">Developed for SRDT Academic Research 2026 using Flask, Google Gemini AI, Tesseract OCR, Poppler, and MySQL with SQLite fallback.</p>
+        </div>
+
+        <dl class="nl-credits">
+            <div>
+                <dt>Project lead</dt>
+                <dd>Mayur Kumar Singh</dd>
+            </div>
+            <div>
+                <dt>Core team</dt>
+                <dd>Manya Vishwakarma, Kritika Gaur</dd>
+            </div>
+            <div>
+                <dt>Faculty mentor</dt>
+                <dd>Mr. Suryamani Sir</dd>
+            </div>
+            <div>
+                <dt>Department</dt>
+                <dd>B.Tech CSE (AI &amp; ML)</dd>
+            </div>
+        </dl>
     </div>
 </section>
 
@@ -285,7 +349,7 @@
     </div>
 </footer>
 
-<script src="{{ url_for('static', filename='js/landing.js') }}?v=10.0"></script>
+<script src="{{ url_for('static', filename='js/landing.js') }}?v=11.0"></script>
 
 </body>
 </html>
