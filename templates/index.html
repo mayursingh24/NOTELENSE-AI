@@ -1,365 +1,335 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="obsidian">
-
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NoteLense AI | Zoom Into What Matters</title>
+  <meta name="description" content="Turn lecture PDFs, Word handouts, and handwritten scans into page-cited summaries, exam answers, flashcards, and timed quizzes.">
+  <link rel="icon" href="{{ url_for('static', filename='images/favicon.png') }}">
 
-    <title>NoteLense — Zoom into what matters</title>
-    <meta name="description" content="Turn lecture PDFs, Word handouts, and handwritten scans into page-cited summaries, exam answers, flashcards, and timed quizzes.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
 
-    <link rel="icon" href="{{ url_for('static', filename='images/favicon.png') }}">
-
-    <!-- Zero-FOUC 4-Theme Bootstrap (2 Dark + 2 Light) -->
-    <script>
-        (function () {
-            try {
-                var valid = ['obsidian', 'paper', 'midnight', 'sand'];
-                var saved = localStorage.getItem('notelense-theme');
-                if (saved === 'dark') saved = 'obsidian';
-                if (saved === 'light') saved = 'paper';
-                if (valid.indexOf(saved) === -1) {
-                    var prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
-                    saved = prefersLight ? 'paper' : 'obsidian';
-                }
-                document.documentElement.setAttribute('data-theme', saved);
-            } catch (e) {
-                document.documentElement.setAttribute('data-theme', 'obsidian');
-            }
-        })();
-    </script>
-
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-
-    <!-- Minimal Frontend-Design Stylesheet -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}?v=12.0">
-
-    <!-- GSAP + ScrollTrigger -->
-    <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/srijan-landing.css') }}?v=1.0">
 </head>
-
 <body>
+  <canvas id="gridCanvas" aria-hidden="true"></canvas>
+  <div class="spot" aria-hidden="true"></div>
 
-<a href="#main-content" class="nl-skip">Skip to content</a>
+  <!-- Top Announcement Bar -->
+  <div class="announce-bar">
+    <span class="announce-pill">AI STUDY ENGINE</span>
+    <span>Turn lecture PDFs, Word handouts &amp; handwritten scans into page-cited study kits.</span>
+  </div>
 
-<!-- ================= MINIMAL HEADER ================= -->
-<header class="nl-header">
-    <div class="nl-container nl-header-inner">
-        <div class="nl-header-left">
-            <a href="#home" class="nl-brand" aria-label="NoteLense">
-                <svg class="nl-brand-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <rect x="4" y="3" width="14" height="18" rx="2"></rect>
-                    <line x1="8" y1="8" x2="14" y2="8"></line>
-                    <line x1="8" y1="12" x2="12" y2="12"></line>
-                    <circle cx="17" cy="7" r="3" fill="var(--nl-accent)" stroke="var(--nl-bg)" stroke-width="1.5"></circle>
-                </svg>
-                <span class="nl-brand-name">NoteLense</span>
-            </a>
-
-            <nav class="nl-nav-links" id="primaryNavLinks" aria-label="Primary">
-                <a href="#workbench">Workbench</a>
-                <a href="#capabilities">Capabilities</a>
-                <a href="#team">Team</a>
-
-                <div class="nl-mobile-auth">
-                    {% if user %}
-                    <a href="{{ url_for('studio') }}" class="nl-btn nl-btn-primary">Open Study Studio</a>
-                    <a href="{{ url_for('history') }}" class="nl-btn nl-btn-secondary">Study History</a>
-                    <a href="{{ url_for('profile') }}" class="nl-btn nl-btn-secondary">Profile</a>
-                    <a href="{{ url_for('logout') }}" class="nl-btn nl-btn-secondary">Log out</a>
-                    {% else %}
-                    <a href="{{ url_for('login', next=url_for('studio')) }}" class="nl-btn nl-btn-primary">Open Study Studio</a>
-                    <a href="{{ url_for('login') }}" class="nl-btn nl-btn-secondary">Log in</a>
-                    <a href="{{ url_for('signup') }}" class="nl-btn nl-btn-secondary">Create account</a>
-                    {% endif %}
-                </div>
-            </nav>
+  <!-- Sticky Frosted Header -->
+  <header class="top">
+    <div class="top-inner">
+      <a href="#home" class="brand-group" aria-label="NoteLense AI Home">
+        <div class="brand-emblem">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff6a00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4" y="3" width="14" height="18" rx="2"></rect>
+            <line x1="8" y1="8" x2="14" y2="8"></line>
+            <line x1="8" y1="12" x2="12" y2="12"></line>
+            <circle cx="17" cy="7" r="3" fill="#ff6a00" stroke="#0a0a0a" stroke-width="1.5"></circle>
+          </svg>
         </div>
+        <span class="brand-text">NOTE<span>LENSE</span></span>
+      </a>
 
-        <div class="nl-header-right">
-            <!-- 4-Theme Switcher (2 Dark + 2 Light) -->
-            <div class="nl-theme-bar" role="group" aria-label="Color theme">
-                <button type="button" class="nl-swatch" data-set-theme="obsidian" title="Obsidian dark" aria-label="Obsidian dark theme">
-                    <span class="nl-dot dot-obsidian"></span>
-                </button>
-                <button type="button" class="nl-swatch" data-set-theme="paper" title="Paper light" aria-label="Paper light theme">
-                    <span class="nl-dot dot-paper"></span>
-                </button>
-                <button type="button" class="nl-swatch" data-set-theme="midnight" title="Slate teal dark" aria-label="Slate teal dark theme">
-                    <span class="nl-dot dot-midnight"></span>
-                </button>
-                <button type="button" class="nl-swatch" data-set-theme="sand" title="Sand light" aria-label="Sand light theme">
-                    <span class="nl-dot dot-sand"></span>
-                </button>
-            </div>
+      <nav class="nav-capsule-pill" id="navCapsule" aria-label="Primary">
+        <a href="#about">About</a>
+        <a href="#capabilities">Capabilities</a>
+        <a href="#workflow">Workflow</a>
+        <a href="#team">Team</a>
+        <a href="#faq">FAQ</a>
+      </nav>
 
-            {% if user %}
-            <a href="{{ url_for('history') }}" class="nl-link-quiet nl-hide-md">History</a>
-            <a href="{{ url_for('studio') }}" class="nl-btn nl-btn-primary nl-hide-md">Open Study Studio</a>
-            {% else %}
-            <a href="{{ url_for('login') }}" class="nl-link-quiet nl-hide-md">Log in</a>
-            <a href="{{ url_for('login', next=url_for('studio')) }}" class="nl-btn nl-btn-primary nl-hide-md">Open Study Studio</a>
-            {% endif %}
-
-            <button
-                type="button"
-                class="nl-menu-btn"
-                id="mobileMenuToggle"
-                aria-label="Open menu"
-                aria-expanded="false"
-                aria-controls="primaryNavLinks">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
-                    <line x1="4" y1="7" x2="20" y2="7"></line>
-                    <line x1="4" y1="12" x2="20" y2="12"></line>
-                    <line x1="4" y1="17" x2="20" y2="17"></line>
-                </svg>
-            </button>
-        </div>
+      <div class="header-actions">
+        {% if user %}
+          <a href="{{ url_for('history') }}" class="btn-link-quiet">History</a>
+          <a href="{{ url_for('studio') }}" class="btn-orange-pill">Open Studio</a>
+        {% else %}
+          <a href="{{ url_for('login') }}" class="btn-link-quiet">Log in</a>
+          <a href="{{ url_for('login', next=url_for('studio')) }}" class="btn-orange-pill">Open Studio</a>
+        {% endif %}
+        <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="navCapsule">MENU</button>
+      </div>
     </div>
-</header>
+  </header>
 
-<main id="main-content">
+  <!-- Hero Frame (.frame.f1) -->
+  <main id="home">
+    <section class="frame f1">
+      <div class="streak" aria-hidden="true"></div>
+      <div class="streak-thin" aria-hidden="true"></div>
+      <div class="lit" aria-hidden="true"></div>
 
-<!-- ================= HERO + ONE INTERACTIVE PRODUCT STAGE ================= -->
-<section class="nl-hero" id="home">
-    <div class="nl-container">
-        <div class="nl-hero-head">
-            <h1 class="nl-hero-title">
-                <span class="nl-mask"><span class="nl-line">Zoom into</span></span>
-                <span class="nl-mask"><span class="nl-line">what matters</span></span>
-            </h1>
+      <!-- Dark Skyline Silhouette -->
+      <svg class="sky city" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0,220 L0,165 L45,165 L45,110 L95,110 L95,150 L140,150 L140,80 L195,80 L195,145 L250,145 L250,120 L310,120 L310,170 L370,170 L370,95 L430,95 L430,155 L495,155 L495,130 L560,130 L560,175 L630,175 L630,105 L695,105 L695,160 L760,160 L760,85 L825,85 L825,145 L890,145 L890,115 L960,115 L960,165 L1030,165 L1030,70 L1100,70 L1100,150 L1170,150 L1170,100 L1245,100 L1245,160 L1320,160 L1320,120 L1390,120 L1390,170 L1440,170 L1440,220 Z" fill="#0d0f14"></path>
+        <rect x="155" y="96" width="8" height="10" fill="#ff8a33" opacity="0.55"></rect>
+        <rect x="172" y="114" width="8" height="10" fill="#ff8a33" opacity="0.35"></rect>
+        <rect x="385" y="110" width="8" height="10" fill="#ff8a33" opacity="0.5"></rect>
+        <rect x="778" y="102" width="10" height="12" fill="#ff8a33" opacity="0.6"></rect>
+        <rect x="1048" y="88" width="10" height="12" fill="#ff8a33" opacity="0.65"></rect>
+        <rect x="1068" y="112" width="10" height="12" fill="#ff8a33" opacity="0.4"></rect>
+        <rect x="1190" y="118" width="8" height="10" fill="#ff8a33" opacity="0.5"></rect>
+      </svg>
 
-            <p class="nl-hero-lead" data-hero-anim>
-                Convert lecture PDFs, Word handouts, and handwritten scans into page-cited summaries, exam answers, flashcards, and timed quizzes.
-            </p>
+      <div class="hero-in">
+        <h1 class="hero-title">NOTE<span class="accent">L</span>ENSE</h1>
 
-            <div class="nl-hero-actions" data-hero-anim>
-                {% if user %}
-                <a href="{{ url_for('studio') }}" class="nl-btn nl-btn-primary nl-btn-lg">Open Study Studio</a>
-                <a href="{{ url_for('history') }}" class="nl-btn nl-btn-secondary nl-btn-lg">View Study History</a>
-                {% else %}
-                <a href="{{ url_for('login', next=url_for('studio')) }}" class="nl-btn nl-btn-primary nl-btn-lg">Open Study Studio</a>
-                <a href="{{ url_for('signup') }}" class="nl-btn nl-btn-secondary nl-btn-lg">Create account</a>
-                {% endif %}
-            </div>
+        <div class="hero-year-row">
+          <span class="hero-year-line"></span>
+          <span class="hero-year">AI</span>
+          <span class="hero-year-line"></span>
         </div>
 
-        <!-- The One Bold Interactive Showcase: NoteLense Workbench -->
-        <div class="nl-stage-wrap" id="workbench">
-            <div class="nl-workbench" id="workbenchStage">
-                <div class="nl-wb-bar">
-                    <span class="nl-wb-file" id="wbFile">Operating_Systems_Unit3.pdf</span>
-                    <div class="nl-wb-tabs" role="tablist" aria-label="Study modes">
-                        <button type="button" class="nl-wb-tab is-active" role="tab" aria-selected="true" data-tab="summary" data-file="Operating_Systems_Unit3.pdf">Summary</button>
-                        <button type="button" class="nl-wb-tab" role="tab" aria-selected="false" data-tab="ask" data-file="Operating_Systems_Unit3.pdf">Ask PDF</button>
-                        <button type="button" class="nl-wb-tab" role="tab" aria-selected="false" data-tab="cards" data-file="notebook_scan_p4.jpg">Flashcards</button>
-                        <button type="button" class="nl-wb-tab" role="tab" aria-selected="false" data-tab="quiz" data-file="Unit3_Mock_Test">Quiz</button>
-                    </div>
-                </div>
+        <p class="hero-tagline">UPLOAD. ANALYZE. MASTER.</p>
+        <p class="hero-sub">PAGE-CITED AI STUDY WORKBENCH</p>
 
-                <!-- Tab 1: Summary -->
-                <div class="nl-wb-panel is-active" data-panel="summary">
-                    <div class="nl-panel-top">
-                        <div>
-                            <h2 class="nl-panel-title">Coffman conditions for deadlock</h2>
-                            <p class="nl-panel-sub">Page-cited digest generated from uploaded notes</p>
-                        </div>
-                        <div class="nl-seg" role="group" aria-label="Explanation depth">
-                            <button type="button" class="nl-seg-btn is-active" data-level="standard">Standard</button>
-                            <button type="button" class="nl-seg-btn" data-level="eli5">ELI5</button>
-                            <button type="button" class="nl-seg-btn" data-level="exam">Exam</button>
-                        </div>
-                    </div>
-
-                    <div class="nl-panel-body" id="summaryBody">
-                        <p class="nl-doc-lead" id="summaryLead">
-                            Deadlock occurs only when mutual exclusion, hold and wait, no preemption, and circular wait hold simultaneously <span class="nl-cite">[Page 4]</span>
-                        </p>
-                        <ul class="nl-doc-list">
-                            <li><strong>Mutual exclusion</strong> — Resource held exclusively by one process</li>
-                            <li><strong>Hold and wait</strong> — Retains an allocated unit while requesting another</li>
-                            <li><strong>No preemption</strong> — Released voluntarily upon task completion</li>
-                            <li><strong>Circular wait</strong> — Closed waiting cycle across active processes</li>
-                        </ul>
-                        <p class="nl-doc-quote" id="summaryQuote">
-                            Source: "A deadlock situation on a resource can arise if and only if four conditions hold simultaneously."
-                        </p>
-                    </div>
-                </div>
-
-                <!-- Tab 2: Ask PDF -->
-                <div class="nl-wb-panel" data-panel="ask">
-                    <div class="nl-panel-top">
-                        <div>
-                            <h2 class="nl-panel-title">Ask your PDF</h2>
-                            <p class="nl-panel-sub">Answers stay grounded in exact page boundaries</p>
-                        </div>
-                        <span class="nl-cite" id="askCite">[Page 12]</span>
-                    </div>
-
-                    <div class="nl-seg" role="group" aria-label="Sample questions" style="margin-bottom: 20px;">
-                        <button type="button" class="nl-seg-btn is-active" data-ask="banker">Banker's safety check</button>
-                        <button type="button" class="nl-seg-btn" data-ask="thrashing">Thrashing</button>
-                        <button type="button" class="nl-seg-btn" data-ask="prevention">Prevention vs avoidance</button>
-                    </div>
-
-                    <div class="nl-panel-body" id="askBody">
-                        <h3 class="nl-qa-q" id="askQuestion">Explain the Banker's Algorithm safety check</h3>
-                        <p class="nl-doc-lead" id="askAnswer">A system stays safe if an execution sequence lets every process satisfy its remaining Need within available Work resources.</p>
-                        <p class="nl-doc-quote" id="askQuote">Source: "Safety algorithm checks whether Need &lt;= Work before granting allocation."</p>
-                    </div>
-                </div>
-
-                <!-- Tab 3: Flashcards -->
-                <div class="nl-wb-panel" data-panel="cards">
-                    <div class="nl-panel-top">
-                        <div>
-                            <h2 class="nl-panel-title">Active recall flashcards</h2>
-                            <p class="nl-panel-sub">Click the card or press <kbd>Space</kbd> to flip</p>
-                        </div>
-                        <span class="nl-cite" id="cardCounter">1 / 3</span>
-                    </div>
-
-                    <div class="nl-card-stage">
-                        <div class="nl-flashcard" id="demoCard" tabindex="0" role="button" aria-label="Interactive flashcard. Click or press Space to flip">
-                            <div class="nl-card-face nl-card-front">
-                                <span class="nl-mono-dim" id="cardPage">[Page 4]</span>
-                                <p class="nl-card-q" id="cardQuestion">What four conditions must hold for a deadlock?</p>
-                                <span class="nl-mono-dim" id="cardHint">Click to reveal answer</span>
-                            </div>
-                            <div class="nl-card-face nl-card-back">
-                                <span class="nl-mono-dim">Answer</span>
-                                <ol class="nl-card-list" id="cardAnswer">
-                                    <li>Mutual exclusion on non-shareable resources</li>
-                                    <li>Hold and wait while requesting more units</li>
-                                    <li>No preemption of allocated resources</li>
-                                    <li>Circular wait across active processes</li>
-                                </ol>
-                                <div class="nl-rate-row">
-                                    <button type="button" class="nl-rate-btn">Again</button>
-                                    <button type="button" class="nl-rate-btn">Hard</button>
-                                    <button type="button" class="nl-rate-btn">Good</button>
-                                    <button type="button" class="nl-rate-btn">Easy</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Tab 4: Quiz -->
-                <div class="nl-wb-panel" data-panel="quiz">
-                    <div class="nl-panel-top">
-                        <div>
-                            <h2 class="nl-panel-title">Timed mock quiz</h2>
-                            <p class="nl-panel-sub">Topics below 60% save to your mistake notebook</p>
-                        </div>
-                        <span class="nl-mono-dim">06:42 left</span>
-                    </div>
-
-                    <h3 class="nl-qa-q">Which page replacement algorithm exhibits Belady's anomaly?</h3>
-                    <div class="nl-quiz-list">
-                        <button type="button" class="nl-quiz-opt is-correct" data-correct="true">
-                            <span>A. FIFO (First In First Out)</span>
-                            <span class="nl-quiz-tag">Correct</span>
-                        </button>
-                        <button type="button" class="nl-quiz-opt" data-correct="false">
-                            <span>B. LRU (Least Recently Used)</span>
-                            <span class="nl-quiz-tag"></span>
-                        </button>
-                        <button type="button" class="nl-quiz-opt" data-correct="false">
-                            <span>C. Optimal Page Replacement</span>
-                            <span class="nl-quiz-tag"></span>
-                        </button>
-                    </div>
-                    <p class="nl-doc-quote" id="quizNote">FIFO lacks the stack inclusion property [Page 19], so adding frames can increase page faults.</p>
-                </div>
-            </div>
+        <div class="hero-meta-pills">
+          <span class="meta-pill">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            PDF · DOCX · SCANS
+          </span>
+          <span class="meta-pill">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            PAGE-CITED ANSWERS
+          </span>
         </div>
+
+        <div class="hero-cta-row">
+          {% if user %}
+            <a href="{{ url_for('studio') }}" class="btn-orange-pill">OPEN STUDY STUDIO</a>
+          {% else %}
+            <a href="{{ url_for('login', next=url_for('studio')) }}" class="btn-orange-pill">OPEN STUDY STUDIO</a>
+          {% endif %}
+          <a href="#capabilities" class="btn-glass-pill">EXPLORE CAPABILITIES ↓</a>
+        </div>
+
+        <!-- #partners strip anchored at bottom of hero -->
+        <div id="partners" class="sponsored hero-bottom-sponsors">
+          <p class="sp-label">POWERED BY &amp; BUILT WITH</p>
+          <ul class="sp-logos">
+            <li class="sp-tile">Gemini AI</li>
+            <li class="sp-tile purple">PyMuPDF</li>
+            <li class="sp-tile light">Flask</li>
+            <li class="sp-tile orange">NoteLense OCR</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Continuous Horizontal Marquee Ticker -->
+    <div class="ticker-wrap" aria-hidden="true">
+      <div class="ticker-track">
+        <div class="ticker-item">PAGE-CITED SUMMARIES <span>•</span> EXAM ANSWERS <span>•</span> FLASHCARDS <span>•</span> TIMED QUIZZES <span>•</span> HANDWRITTEN OCR <span>•</span> PDF &amp; DOCX <span>•</span></div>
+        <div class="ticker-item">PAGE-CITED SUMMARIES <span>•</span> EXAM ANSWERS <span>•</span> FLASHCARDS <span>•</span> TIMED QUIZZES <span>•</span> HANDWRITTEN OCR <span>•</span> PDF &amp; DOCX <span>•</span></div>
+      </div>
     </div>
-</section>
 
-<!-- ================= QUIET 3-COLUMN CAPABILITY STRIP ================= -->
-<section class="nl-strip" id="capabilities" aria-label="Core capabilities">
-    <div class="nl-container nl-strip-grid">
-        <div class="nl-strip-item">
-            <h2 class="nl-strip-title">PDF, DOCX, and scanned notes</h2>
-            <p class="nl-strip-text">Reads selectable PDFs with PyPDF2 and extracts handwritten notebook photos through Gemini Vision and Tesseract OCR.</p>
-        </div>
-        <div class="nl-strip-item">
-            <h2 class="nl-strip-title">Exact page citations</h2>
-            <p class="nl-strip-text">Preserves page markers internally so summaries, Q&amp;A responses, and 2, 7, and 10-mark answers link back to source pages.</p>
-        </div>
-        <div class="nl-strip-item">
-            <h2 class="nl-strip-title">Revision built in</h2>
-            <p class="nl-strip-text">Practice with active-recall flashcards, 8-minute timed mock quizzes, weak-topic tracking, and English or Hinglish voice playback.</p>
-        </div>
-    </div>
-</section>
+    <!-- #about -->
+    <section id="about" class="sec alt">
+      <div class="sec-in">
+        <p class="sec-eyebrow">01 / AT A GLANCE</p>
+        <h2 class="sec-title">BUILT FOR HIGH-SPEED EXAM PREP</h2>
+        <p class="sec-desc">NoteLense AI turns dense lecture slides, textbooks, and handwritten notes into structured, page-cited study material in seconds.</p>
+        <ul class="glance">
+          <li>
+            <div class="stat-num">100%</div>
+            <div class="stat-label">Page-Cited</div>
+            <div class="stat-sub">Every answer links back to exact source pages.</div>
+          </li>
+          <li>
+            <div class="stat-num">4</div>
+            <div class="stat-label">Study Modes</div>
+            <div class="stat-sub">Summaries, Q&amp;A, Flashcards, and Timed Quizzes.</div>
+          </li>
+          <li>
+            <div class="stat-num">&lt;10s</div>
+            <div class="stat-label">Fast Analysis</div>
+            <div class="stat-sub">Instant extraction from multi-page PDFs &amp; scans.</div>
+          </li>
+          <li>
+            <div class="stat-num">3+</div>
+            <div class="stat-label">Input Formats</div>
+            <div class="stat-sub">Supports PDF, DOCX, and handwritten images.</div>
+          </li>
+        </ul>
+      </div>
+    </section>
 
-<!-- ================= SRDT TRAINING & TEAM PROVENANCE ================= -->
-<section class="nl-team" id="team">
-    <div class="nl-container nl-team-grid">
-        <figure class="nl-team-photo">
-            <img
-                src="{{ url_for('static', filename='images/photo1-notelense.jpg') }}"
-                alt="NoteLense project team and faculty mentor at SRMCEM Lucknow"
-                width="800"
-                height="600"
-                loading="lazy">
+    <!-- #capabilities -->
+    <section id="capabilities" class="sec">
+      <div class="sec-in">
+        <p class="sec-eyebrow">02 / CAPABILITIES</p>
+        <h2 class="sec-title">EVERYTHING YOU NEED TO ACE THE EXAM</h2>
+        <p class="sec-desc">Four focused tools inside one dark-mode Study Studio.</p>
+        <div class="grid-2">
+          <div class="glass-card">
+            <span class="card-tag">MODE 01</span>
+            <h3>Page-Cited Summaries</h3>
+            <p>Distill 50-page lecture decks into crisp, structured bullet points with exact page references so you can verify every fact.</p>
+          </div>
+          <div class="glass-card">
+            <span class="card-tag">MODE 02</span>
+            <h3>Exam-Ready Answers</h3>
+            <p>Ask any question from your syllabus and get clear, step-by-step explanations grounded strictly in your uploaded notes.</p>
+          </div>
+          <div class="glass-card">
+            <span class="card-tag">MODE 03</span>
+            <h3>Smart Flashcards</h3>
+            <p>Auto-generate active-recall flashcards for key definitions, formulas, and concepts directly from your handouts.</p>
+          </div>
+          <div class="glass-card">
+            <span class="card-tag">MODE 04</span>
+            <h3>Timed Quizzes</h3>
+            <p>Test your readiness with AI-generated MCQs and instant feedback before you walk into the exam hall.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- #workflow -->
+    <section id="workflow" class="sec alt">
+      <div class="sec-in">
+        <p class="sec-eyebrow">03 / WORKFLOW</p>
+        <h2 class="sec-title">THREE STEPS TO MASTERY</h2>
+        <p class="sec-desc">Zero setup. Upload your material and start studying immediately.</p>
+        <div class="grid-3">
+          <div class="glass-card">
+            <span class="card-tag">STEP 01</span>
+            <h3>Upload Notes</h3>
+            <p>Drop your lecture PDF, Word document, or handwritten scan into the NoteLense Study Studio.</p>
+          </div>
+          <div class="glass-card">
+            <span class="card-tag">STEP 02</span>
+            <h3>AI Indexes Pages</h3>
+            <p>NoteLense extracts text and OCR content page-by-page, preserving exact citations.</p>
+          </div>
+          <div class="glass-card">
+            <span class="card-tag">STEP 03</span>
+            <h3>Study &amp; Verify</h3>
+            <p>Switch seamlessly between summaries, Q&amp;A, flashcards, and timed quizzes.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- #team -->
+    <section id="team" class="sec">
+      <div class="sec-in">
+        <p class="sec-eyebrow">04 / TEAM &amp; MENTORSHIP</p>
+        <h2 class="sec-title">BUILT DURING SRDT TRAINING AT SRMCEM LUCKNOW</h2>
+        <p class="sec-desc">Developed for SRDT Academic Research 2026 · B.Tech CSE (AI &amp; ML) using Flask, Google Gemini AI, Tesseract OCR, Poppler, and MySQL.</p>
+        <div class="team-layout">
+          <figure class="team-photo-card">
+            <img src="{{ url_for('static', filename='images/photo1-notelense.jpg') }}" alt="Mayur, Manya, and Kritika presenting NoteLense at SRMCEM Lucknow" loading="lazy">
             <figcaption>Mayur, Manya, and Kritika presenting NoteLense at SRMCEM Lucknow.</figcaption>
-        </figure>
-
-        <div class="nl-team-info">
-            <h2 class="nl-team-title">Built during SRDT training at SRMCEM Lucknow</h2>
-            <p class="nl-team-sub">Developed for SRDT Academic Research 2026 using Flask, Google Gemini AI, Tesseract OCR, Poppler, and MySQL with SQLite fallback.</p>
-
-            <dl class="nl-credits">
-                <div>
-                    <dt>Project lead</dt>
-                    <dd>Mayur Kumar Singh</dd>
-                </div>
-                <div>
-                    <dt>Core team</dt>
-                    <dd>Manya Vishwakarma, Kritika Gaur</dd>
-                </div>
-                <div>
-                    <dt>Faculty mentor</dt>
-                    <dd>Mr. Suryamani Sir</dd>
-                </div>
-                <div>
-                    <dt>Department</dt>
-                    <dd>B.Tech CSE (AI &amp; ML)</dd>
-                </div>
-            </dl>
+          </figure>
+          <div class="grid-2">
+            <div class="person-card">
+              <div class="person-avatar">MY</div>
+              <div>
+                <div class="person-name">Mayur</div>
+                <div class="person-role">Lead Developer · Architecture &amp; AI</div>
+              </div>
+            </div>
+            <div class="person-card">
+              <div class="person-avatar">MV</div>
+              <div>
+                <div class="person-name">Manya Vishwakarma</div>
+                <div class="person-role">Core Team · B.Tech CSE (AI &amp; ML)</div>
+              </div>
+            </div>
+            <div class="person-card">
+              <div class="person-avatar">KG</div>
+              <div>
+                <div class="person-name">Kritika Gaur</div>
+                <div class="person-role">Core Team · B.Tech CSE (AI &amp; ML)</div>
+              </div>
+            </div>
+            <div class="person-card">
+              <div class="person-avatar">SS</div>
+              <div>
+                <div class="person-name">Mr. Suryamani Sir</div>
+                <div class="person-role">Faculty Mentor · SRMCEM Lucknow</div>
+              </div>
+            </div>
+          </div>
         </div>
+      </div>
+    </section>
+
+    <!-- #faq -->
+    <section id="faq" class="sec alt">
+      <div class="sec-in">
+        <p class="sec-eyebrow">05 / FAQ</p>
+        <h2 class="sec-title">FREQUENTLY ASKED QUESTIONS</h2>
+        <div class="faq-list">
+          <div class="faq-item">
+            <button type="button" class="faq-q">What file formats does NoteLense AI support? <span>+</span></button>
+            <div class="faq-a">NoteLense AI supports PDFs, Word documents (.docx), and handwritten note scans/images.</div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-q">How do page citations work? <span>+</span></button>
+            <div class="faq-a">Every summary point and Q&amp;A response includes the exact page number from your uploaded document so you can double-check the source.</div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-q">Is my study history saved? <span>+</span></button>
+            <div class="faq-a">Yes, once logged in, your uploaded sessions and generated study kits are accessible from your Study History page.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="footer-grid">
+      <div>
+        <div class="brand-text" style="margin-bottom: 0.75rem;">NOTE<span>LENSE</span></div>
+        <p style="color: var(--muted); font-size: 0.86rem; max-width: 280px;">
+          Zoom into what matters. Turn dense lecture notes into page-cited summaries, flashcards, and quizzes.
+        </p>
+      </div>
+      <div>
+        <div class="footer-h">Navigation</div>
+        <ul class="footer-links">
+          <li><a href="#about">About</a></li>
+          <li><a href="#capabilities">Capabilities</a></li>
+          <li><a href="#workflow">Workflow</a></li>
+          <li><a href="#faq">FAQ</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-h">Workspace</div>
+        <ul class="footer-links">
+          <li><a href="{{ url_for('studio') }}">Study Studio</a></li>
+          <li><a href="{{ url_for('history') }}">Study History</a></li>
+          <li><a href="{{ url_for('profile') }}">Profile</a></li>
+          <li><a href="{{ url_for('login') }}">Log In</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-h">Powered By</div>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem;">
+          <span class="sp-tile">Gemini AI</span>
+          <span class="sp-tile orange">PyMuPDF</span>
+        </div>
+        <a href="{{ url_for('studio') }}" class="btn-glass-pill">OPEN STUDIO →</a>
+      </div>
     </div>
-</section>
 
-</main>
-
-<!-- ================= MINIMAL FOOTER ================= -->
-<footer class="nl-footer">
-    <div class="nl-container nl-footer-inner">
-        <span>&copy; 2026 NoteLense, SRMCEM Lucknow</span>
-        <nav class="nl-footer-links" aria-label="Footer">
-            {% if user %}
-            <a href="{{ url_for('studio') }}">Open Study Studio</a>
-            <a href="{{ url_for('history') }}">Study History</a>
-            <a href="{{ url_for('profile') }}">Profile</a>
-            {% else %}
-            <a href="{{ url_for('login') }}">Log in</a>
-            <a href="{{ url_for('signup') }}">Create account</a>
-            <a href="{{ url_for('login', next=url_for('studio')) }}">Open Study Studio</a>
-            {% endif %}
-        </nav>
+    <div class="footer-bottom">
+      <span>© 2026 NoteLense AI. All rights reserved.</span>
+      <a href="#home" class="btn-glass-pill" style="padding: 0.4rem 0.9rem; font-size: 0.74rem;">Back to top ↑</a>
     </div>
-</footer>
+  </footer>
 
-<script src="{{ url_for('static', filename='js/landing.js') }}?v=11.0"></script>
-
+  <script src="{{ url_for('static', filename='js/srijan-landing.js') }}?v=1.0"></script>
 </body>
 </html>
