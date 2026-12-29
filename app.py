@@ -1898,6 +1898,7 @@ def history():
 
 
 @app.route("/studio")
+@login_required
 def studio():
     """Serves the dedicated full-screen NoteLense Academic Study Studio."""
     return render_template("studio.html", user=current_user(), db_ready=db_ready)
