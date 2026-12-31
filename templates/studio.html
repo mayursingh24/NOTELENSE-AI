@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NoteLense — Study Studio</title>
+    <title>Study studio | NoteLense</title>
     <link rel="icon" href="{{ url_for('static', filename='images/favicon.png') }}">
 
     <!-- Zero-FOUC 4-Theme Bootstrap (2 Dark + 2 Light) -->
@@ -29,10 +29,12 @@
     <!-- Typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 
     <!-- Stylesheets -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=24.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/themes.css') }}?v=9.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=27.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/lusion-app-override.css') }}?v=2.0">
 
     <!-- Markdown & KaTeX Math Rendering -->
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
@@ -41,7 +43,8 @@
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 </head>
 
-<body class="studio-page-body">
+<body class="studio-page-body nl-ambient-surface">
+<canvas class="lu-ambient-3d" data-3d-mode="ambient" aria-hidden="true"></canvas>
 
 <!-- ================= SCROLL PROGRESS TOP BAR ================= -->
 <div class="scroll-progress-line" id="scrollProgressLine">
@@ -67,10 +70,6 @@
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
                 <span>Study Studio</span>
             </span>
-            <div class="workbench-engine-status">
-                <span class="status-dot-live"></span>
-                <span>Gemini &amp; OCR ready</span>
-            </div>
         </div>
 
         <div class="nav-links workbench-mobile-nav" id="primaryNavLinks">
@@ -78,7 +77,7 @@
             {% if user %}
             <a href="{{ url_for('history') }}">Study History</a>
             <a href="{{ url_for('profile') }}">Profile ({{ user.name }})</a>
-            <a href="{{ url_for('logout') }}" class="nav-logout-link">Logout</a>
+            <a href="{{ url_for('logout') }}" class="nav-logout-link">Log out</a>
             {% else %}
             <a href="{{ url_for('login') }}">Log in</a>
             <a href="{{ url_for('signup') }}">Create account</a>
@@ -91,16 +90,16 @@
                 <kbd>Ctrl K</kbd>
             </button>
             <div class="nl-theme-bar" role="group" aria-label="Color theme">
-                <button type="button" class="nl-swatch" data-set-theme="obsidian" title="Obsidian Dark" aria-label="Obsidian Dark theme"><span class="nl-swatch-dot dot-obsidian"></span></button>
-                <button type="button" class="nl-swatch" data-set-theme="paper" title="Paper Light" aria-label="Paper Light theme"><span class="nl-swatch-dot dot-paper"></span></button>
-                <button type="button" class="nl-swatch" data-set-theme="midnight" title="Slate Teal Dark" aria-label="Slate Teal Dark theme"><span class="nl-swatch-dot dot-midnight"></span></button>
-                <button type="button" class="nl-swatch" data-set-theme="sand" title="Sand Light" aria-label="Sand Light theme"><span class="nl-swatch-dot dot-sand"></span></button>
+                <button type="button" class="nl-swatch" data-set-theme="obsidian" title="Obsidian dark" aria-label="Obsidian dark theme"><span class="nl-swatch-dot dot-obsidian"></span></button>
+                <button type="button" class="nl-swatch" data-set-theme="paper" title="Paper light" aria-label="Paper light theme"><span class="nl-swatch-dot dot-paper"></span></button>
+                <button type="button" class="nl-swatch" data-set-theme="midnight" title="Slate teal dark" aria-label="Slate teal dark theme"><span class="nl-swatch-dot dot-midnight"></span></button>
+                <button type="button" class="nl-swatch" data-set-theme="sand" title="Sand light" aria-label="Sand light theme"><span class="nl-swatch-dot dot-sand"></span></button>
             </div>
             <a href="{{ url_for('home', view='landing') }}" class="btn-quiet-link nav-desktop-only">Overview</a>
             {% if user %}
             <a href="{{ url_for('history') }}" class="btn-quiet-link nav-desktop-only">History</a>
             <a href="{{ url_for('profile') }}" class="btn-quiet-link nav-desktop-only">Profile</a>
-            <a href="{{ url_for('logout') }}" class="btn-quiet-link nav-logout-link nav-desktop-only">Logout</a>
+            <a href="{{ url_for('logout') }}" class="btn-quiet-link nav-logout-link nav-desktop-only">Log out</a>
             {% else %}
             <a href="{{ url_for('login') }}" class="btn-quiet-link nav-desktop-only">Log in</a>
             <a href="{{ url_for('signup') }}" class="btn-primary nav-desktop-only">Sign up</a>
@@ -157,7 +156,7 @@
                 <div class="sliding-pill" id="slidingTabPill"></div>
                 <button type="button" class="tab-btn active" data-view="summary" role="tab" aria-selected="true">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
-                    <span>Smart Summary</span>
+                    <span>Summary</span>
                 </button>
                 <button type="button" class="tab-btn" data-view="ask" role="tab" aria-selected="false">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
@@ -177,7 +176,7 @@
                 </button>
                 <button type="button" class="tab-btn" data-view="voice" role="tab" aria-selected="false">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path></svg>
-                    <span>Voice Tutor</span>
+                    <span>Voice tutor</span>
                 </button>
             </div>
         </div>
@@ -228,7 +227,7 @@
                     <!-- Submit Button -->
                     <button type="submit" id="analyzeBtn" class="btn-submit-analyze">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
-                        Analyze With Gemini
+                        Analyze with Gemini
                     </button>
                 </form>
 
@@ -286,17 +285,17 @@
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="24" height="24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg>
                             </div>
                             <h3 class="empty-state-heading">Study workspace ready</h3>
-                            <p class="empty-state-sub">Upload notes on the left and click Analyze With Gemini to generate structured summaries, exam breakdowns, flashcards, quizzes, and voice explanations.</p>
+                            <p class="empty-state-sub">Upload notes on the left and click Analyze with Gemini to generate structured summaries, exam breakdowns, flashcards, quizzes, and voice explanations.</p>
                             
                             <div class="empty-sections-checklist">
-                                <span class="empty-check-item"><svg class="checklist-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> Chapter Summary</span>
-                                <span class="empty-check-item"><svg class="checklist-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> Key Takeaways</span>
-                                <span class="empty-check-item"><svg class="checklist-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> Exam Answers (2M / 7M / 10M)</span>
-                                <span class="empty-check-item"><svg class="checklist-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> Ask Your PDF Q&amp;A</span>
-                                <span class="empty-check-item"><svg class="checklist-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> 3D Flip Flashcards</span>
-                                <span class="empty-check-item"><svg class="checklist-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> Timed Mock Quiz</span>
-                                <span class="empty-check-item"><svg class="checklist-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> Voice Tutor Scripts</span>
-                                <span class="empty-check-item"><svg class="checklist-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> Source Page Citations</span>
+                                <span class="empty-check-item"><svg class="checklist-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> Chapter summary</span>
+                                <span class="empty-check-item"><svg class="checklist-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> Key takeaways</span>
+                                <span class="empty-check-item"><svg class="checklist-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> Exam answers (2M / 7M / 10M)</span>
+                                <span class="empty-check-item"><svg class="checklist-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> Ask your PDF</span>
+                                <span class="empty-check-item"><svg class="checklist-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> Flashcards</span>
+                                <span class="empty-check-item"><svg class="checklist-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> Timed mock quiz</span>
+                                <span class="empty-check-item"><svg class="checklist-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> Voice tutor scripts</span>
+                                <span class="empty-check-item"><svg class="checklist-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> Source page citations</span>
                             </div>
                         </div>
                     </div>
@@ -349,7 +348,7 @@
                                 <div class="empty-state-icon">
                                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
                                 </div>
-                                <h3 class="empty-state-heading">Exam Format Mode</h3>
+                                <h3 class="empty-state-heading">Exam format mode</h3>
                                 <p class="empty-state-sub">Upload notes on the left to generate structured 2-mark definitions, 7-mark conceptual steps, and 10-mark answer outlines.</p>
                             </div>
                         </div>
@@ -373,7 +372,7 @@
                                         <div class="flashcard-hint-click">Click or press Space to reveal answer</div>
                                     </div>
                                     <div class="flashcard-face flashcard-back">
-                                        <span class="flashcard-topic-tag" style="color:var(--accent-blue);">Model answer</span>
+                                        <span class="flashcard-topic-tag fc-answer-tag">Model answer</span>
                                         <div class="flashcard-def-text" id="fcBackDef">Definitions extracted from your notes will appear here.</div>
                                         <div class="flashcard-hint-click">Click again to return to front</div>
                                     </div>
@@ -396,7 +395,7 @@
                         <div class="quiz-cockpit" id="quizWorkspace">
                             <div class="quiz-header-bar">
                                 <div>
-                                    <strong class="quiz-header-title">Timed MCQ Practice</strong>
+                                    <strong class="quiz-header-title">Timed practice quiz</strong>
                                 </div>
                                 <div class="quiz-timer-badge">
                                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
@@ -412,13 +411,13 @@
                                     <div class="empty-state-icon">
                                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
                                     </div>
-                                    <h3 class="empty-state-heading">Timed Mock Quiz</h3>
+                                    <h3 class="empty-state-heading">Timed mock quiz</h3>
                                     <p class="empty-state-sub">Analyze a document to generate topic-based multiple-choice questions with instant feedback and mistake tracking.</p>
                                 </div>
                             </div>
 
                             <!-- Weak Topics & Mistake Notebook Drawer -->
-                            <div class="weak-topics-tray" id="weakTopicsTray" style="display:none;">
+                            <div class="weak-topics-tray weak-topics-tray-hidden" id="weakTopicsTray">
                                 <div class="weak-topics-title">Topics flagged for review</div>
                                 <div class="weak-tags-list" id="weakTopicsList"></div>
                             </div>
@@ -430,7 +429,7 @@
                 <div class="cockpit-view-container" id="viewVoice">
                     <div class="workspace-body">
                         <div class="voice-tutor-cockpit">
-                            <h2 class="voice-cockpit-title">AI Voice Tutor</h2>
+                            <h2 class="voice-cockpit-title">Voice tutor</h2>
                             <p class="voice-cockpit-sub">
                                 Listen to summaries in English or conversational Hinglish, or send a specific topic question to hear an answer aloud.
                             </p>
@@ -457,7 +456,7 @@
 
                             <div class="voice-controls-row">
                                 <button type="button" class="btn-voice-round" id="btnPlayVoice" onclick="playVoiceNarration()" title="Play narration" aria-label="Play narration">
-                                    <span id="btnPlayVoiceIcon" style="display:inline-flex;align-items:center;justify-content:center;">
+                                    <span id="btnPlayVoiceIcon" class="voice-play-icon">
                                         <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="7 5 19 12 7 19 7 5"></polygon></svg>
                                     </span>
                                 </button>
@@ -501,7 +500,7 @@
 <footer class="studio-footer">
     <div class="container studio-footer-inner">
         <div>
-            <span>© 2026 NoteLense — SRDT Academic Research, SRMCEM Lucknow</span>
+            <span>&copy; 2026 NoteLense, SRMCEM Lucknow</span>
         </div>
         <div class="studio-footer-links">
             <a href="{{ url_for('home', view='landing') }}">Overview</a>
@@ -519,51 +518,28 @@
         <div class="nl-cmd-input-row">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
             <input type="text" class="nl-cmd-input" id="nlCmdInput" placeholder="Switch studio tab, complexity, or theme..." autocomplete="off">
-            <kbd>ESC</kbd>
+            <kbd>Esc</kbd>
         </div>
         <div class="nl-cmd-list" id="nlCmdList">
-            <button type="button" class="nl-cmd-item" data-cmd-tab="summary"><span>Tab: Smart Summary</span><span class="nl-cmd-item-tag">Studio</span></button>
-            <button type="button" class="nl-cmd-item" data-cmd-tab="ask"><span>Tab: Ask Your PDF</span><span class="nl-cmd-item-tag">Studio</span></button>
-            <button type="button" class="nl-cmd-item" data-cmd-tab="aktu"><span>Tab: Exam Mode (2M / 7M / 10M)</span><span class="nl-cmd-item-tag">Studio</span></button>
-            <button type="button" class="nl-cmd-item" data-cmd-tab="flashcards"><span>Tab: 3D Flashcards</span><span class="nl-cmd-item-tag">Studio</span></button>
-            <button type="button" class="nl-cmd-item" data-cmd-tab="quiz"><span>Tab: Timed Mock Quiz</span><span class="nl-cmd-item-tag">Studio</span></button>
-            <button type="button" class="nl-cmd-item" data-cmd-tab="voice"><span>Tab: Hinglish &amp; English Voice Tutor</span><span class="nl-cmd-item-tag">Studio</span></button>
-            <button type="button" class="nl-cmd-item" data-cmd-theme="obsidian"><span>Theme: Noir Cobalt (Dark)</span><span class="nl-cmd-item-tag">Dark</span></button>
-            <button type="button" class="nl-cmd-item" data-cmd-theme="paper"><span>Theme: Swiss Alabaster (Light)</span><span class="nl-cmd-item-tag">Light</span></button>
-            <button type="button" class="nl-cmd-item" data-cmd-theme="midnight"><span>Theme: Emerald Studio (Dark)</span><span class="nl-cmd-item-tag">Dark</span></button>
-            <button type="button" class="nl-cmd-item" data-cmd-theme="sand"><span>Theme: Warm Ivory (Light)</span><span class="nl-cmd-item-tag">Light</span></button>
-            <button type="button" class="nl-cmd-item" data-cmd-href="{{ url_for('home', view='landing') }}"><span>Back to Landing Overview</span><span class="nl-cmd-item-tag">Navigate</span></button>
+            <button type="button" class="nl-cmd-item" data-cmd-tab="summary"><span>Tab: Summary</span><span class="nl-cmd-item-tag">Studio</span></button>
+            <button type="button" class="nl-cmd-item" data-cmd-tab="ask"><span>Tab: Ask your PDF</span><span class="nl-cmd-item-tag">Studio</span></button>
+            <button type="button" class="nl-cmd-item" data-cmd-tab="aktu"><span>Tab: Exam mode (2M / 7M / 10M)</span><span class="nl-cmd-item-tag">Studio</span></button>
+            <button type="button" class="nl-cmd-item" data-cmd-tab="flashcards"><span>Tab: Flashcards</span><span class="nl-cmd-item-tag">Studio</span></button>
+            <button type="button" class="nl-cmd-item" data-cmd-tab="quiz"><span>Tab: Timed mock quiz</span><span class="nl-cmd-item-tag">Studio</span></button>
+            <button type="button" class="nl-cmd-item" data-cmd-tab="voice"><span>Tab: Voice tutor (EN / HI)</span><span class="nl-cmd-item-tag">Studio</span></button>
+            <button type="button" class="nl-cmd-item" data-cmd-theme="obsidian"><span>Theme: Obsidian dark</span><span class="nl-cmd-item-tag">Dark</span></button>
+            <button type="button" class="nl-cmd-item" data-cmd-theme="paper"><span>Theme: Paper light</span><span class="nl-cmd-item-tag">Light</span></button>
+            <button type="button" class="nl-cmd-item" data-cmd-theme="midnight"><span>Theme: Slate teal dark</span><span class="nl-cmd-item-tag">Dark</span></button>
+            <button type="button" class="nl-cmd-item" data-cmd-theme="sand"><span>Theme: Sand light</span><span class="nl-cmd-item-tag">Light</span></button>
+            <button type="button" class="nl-cmd-item" data-cmd-href="{{ url_for('home', view='landing') }}"><span>Back to overview</span><span class="nl-cmd-item-tag">Navigate</span></button>
         </div>
     </div>
-</div>
-
-<!-- ================= SPRING-MAGNIFYING FLOATING DOCK ================= -->
-<div class="nl-dock-wrap" aria-label="Studio quick dock">
-    <nav class="nl-dock" id="nlFloatingDock">
-        <a href="{{ url_for('home', view='landing') }}" class="nl-dock-item" title="Overview" aria-label="Overview">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
-        </a>
-        <a href="{{ url_for('studio') }}" class="nl-dock-item is-active" title="Study Studio" aria-label="Study Studio">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
-        </a>
-        {% if user %}
-        <a href="{{ url_for('history') }}" class="nl-dock-item" title="Study History" aria-label="Study History">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-        </a>
-        <a href="{{ url_for('profile') }}" class="nl-dock-item" title="Profile" aria-label="Profile">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-        </a>
-        {% endif %}
-        <span class="nl-dock-sep" aria-hidden="true"></span>
-        <button type="button" class="nl-dock-item" onclick="document.getElementById('cmdPaletteTrigger').click()" title="Command Palette (Ctrl+K)" aria-label="Command Palette">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-        </button>
-    </nav>
 </div>
 
 <!-- ================= SCRIPTS ================= -->
 <script src="{{ url_for('static', filename='js/motion-primitives.js') }}?v=2.0"></script>
 <script src="{{ url_for('static', filename='js/app.js') }}?v=22.0"></script>
+<script type="module" src="{{ url_for('static', filename='js/lusion-3d.js') }}?v=2.0"></script>
 </body>
 
 </html>

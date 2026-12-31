@@ -1,0 +1,756 @@
+/* ==========================================================================
+   NOTELENSE AI — LUSION-INSPIRED LANDING PAGE STYLES
+   Alternating Monolithic Obsidian 3D Canvas & Alabaster Editorial Sections
+   ========================================================================== */
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--lu-obsidian);
+  color: var(--lu-ink-light);
+  font-family: var(--lu-font-body);
+  overflow-x: hidden;
+}
+
+/* ==========================================================================
+   1. FULL-BLEED 3D HERO
+   ========================================================================== */
+.lu-hero {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(104px, 14vh, 148px) clamp(18px, 4.5vw, 56px) clamp(28px, 4vh, 44px);
+  background:
+    radial-gradient(ellipse 62% 52% at 50% 42%, rgba(217, 38, 38, 0.18) 0%, rgba(110, 12, 12, 0.06) 46%, transparent 72%),
+    var(--lu-obsidian);
+  overflow: hidden;
+}
+
+.lu-hero-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.lu-hero-inner {
+  position: relative;
+  z-index: 3;
+  max-width: 1380px;
+  width: 100%;
+  margin: auto;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(18px, 2.8vh, 28px);
+}
+
+.lu-hero-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  border-radius: var(--lu-radius-pill);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--lu-line-dark);
+  backdrop-filter: blur(12px);
+  font-family: var(--lu-font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #e6dfdf;
+}
+
+.lu-hero-kicker-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--lu-cobalt-bright);
+  box-shadow: 0 0 12px var(--lu-cobalt-bright);
+}
+
+.lu-hero-title {
+  margin: 0;
+  font-family: var(--lu-font-display);
+  font-size: clamp(3.3rem, 11.2vw, 9.6rem);
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  color: #f6f8fd;
+  text-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+.lu-hero-title .lu-outline {
+  display: block;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(244, 246, 251, 0.72);
+}
+
+.lu-hero-sub {
+  margin: 0;
+  max-width: 560px;
+  font-size: clamp(0.98rem, 1.5vw, 1.18rem);
+  line-height: 1.6;
+  color: #b5c0d8;
+}
+
+.lu-hero-cta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.lu-hero-bottom {
+  position: relative;
+  z-index: 3;
+  max-width: 1380px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  padding-top: 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.lu-hero-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lu-chip {
+  padding: 6px 12px;
+  border-radius: var(--lu-radius-pill);
+  border: 1px solid var(--lu-line-dark);
+  background: rgba(13, 17, 27, 0.55);
+  backdrop-filter: blur(8px);
+  font-family: var(--lu-font-mono);
+  font-size: 0.68rem;
+  color: #b5c0d8;
+  letter-spacing: 0.04em;
+}
+
+.lu-scroll-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #9aa6bf;
+  text-decoration: none;
+  font-family: var(--lu-font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.lu-scroll-line {
+  width: 36px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--lu-cobalt-bright), transparent);
+}
+
+/* ==========================================================================
+   2. KINETIC MARQUEE BAND (Cobalt Strip)
+   ========================================================================== */
+.lu-marquee {
+  background: var(--lu-cobalt);
+  color: #ffffff;
+  overflow: hidden;
+  padding: 16px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.lu-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: lu-marquee-scroll 26s linear infinite;
+}
+
+.lu-marquee-item {
+  font-family: var(--lu-font-display);
+  font-size: clamp(1rem, 1.8vw, 1.35rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding-right: 40px;
+  white-space: nowrap;
+}
+
+.lu-marquee-item span {
+  opacity: 0.5;
+  margin-left: 40px;
+}
+
+@keyframes lu-marquee-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lu-marquee-track {
+    animation: none;
+  }
+}
+
+/* ==========================================================================
+   3. MONOLITHIC SECTIONS (Alabaster & Obsidian Alternation)
+   ========================================================================== */
+.lu-sec {
+  padding: clamp(72px, 11vw, 148px) clamp(18px, 4.5vw, 56px);
+  position: relative;
+}
+
+.lu-sec-light {
+  background: var(--lu-alabaster);
+  color: var(--lu-ink-dark);
+}
+
+.lu-sec-dark {
+  background: var(--lu-obsidian);
+  color: var(--lu-ink-light);
+}
+
+.lu-sec-in {
+  max-width: 1380px;
+  margin: 0 auto;
+}
+
+.lu-sec-head {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: clamp(20px, 4vw, 64px);
+  align-items: end;
+  margin-bottom: clamp(44px, 7vw, 84px);
+}
+
+.lu-eyebrow {
+  font-family: var(--lu-font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--lu-cobalt);
+  margin: 0 0 14px;
+}
+
+.lu-sec-dark .lu-eyebrow {
+  color: var(--lu-cyan-rim);
+}
+
+.lu-title {
+  margin: 0;
+  font-family: var(--lu-font-display);
+  font-size: clamp(2.2rem, 5.4vw, 4.6rem);
+  font-weight: 700;
+  line-height: 0.96;
+  letter-spacing: -0.04em;
+}
+
+.lu-lead {
+  margin: 0;
+  font-size: clamp(1rem, 1.45vw, 1.18rem);
+  line-height: 1.65;
+  color: var(--lu-ink-dark-muted);
+  max-width: 560px;
+}
+
+.lu-sec-dark .lu-lead {
+  color: var(--lu-ink-light-muted);
+}
+
+/* Statement Metrics Grid (Lusion oversized typographic stats) */
+.lu-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: var(--lu-line-light);
+  border-top: 1px solid var(--lu-line-light);
+  border-bottom: 1px solid var(--lu-line-light);
+}
+
+.lu-stat {
+  background: var(--lu-alabaster);
+  padding: clamp(28px, 4vw, 48px) clamp(18px, 2.5vw, 32px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: background 0.3s var(--lu-ease);
+}
+
+.lu-stat:hover {
+  background: #ffffff;
+}
+
+.lu-stat-num {
+  font-family: var(--lu-font-display);
+  font-size: clamp(2.4rem, 4.8vw, 4rem);
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  color: var(--lu-cobalt);
+}
+
+.lu-stat-label {
+  font-family: var(--lu-font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.lu-stat-desc {
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--lu-ink-dark-muted);
+}
+
+/* Asymmetric 3D Bento Capability Showcase */
+.lu-bento {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 20px;
+}
+
+.lu-card {
+  position: relative;
+  border-radius: var(--lu-radius-lg);
+  padding: clamp(28px, 3.6vw, 44px);
+  background: #101014;
+  border: 1px solid var(--lu-line-dark);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 270px;
+  transition: transform 0.3s var(--lu-ease), border-color 0.3s var(--lu-ease), background 0.3s var(--lu-ease);
+}
+
+.lu-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 20%), rgba(217, 38, 38, 0.14), transparent 62%);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+
+.lu-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(239, 59, 59, 0.45);
+}
+
+.lu-card:hover::before {
+  opacity: 1;
+}
+
+.lu-card-lg {
+  grid-column: span 7;
+}
+
+.lu-card-sm {
+  grid-column: span 5;
+}
+
+.lu-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 32px;
+}
+
+.lu-card-tag {
+  font-family: var(--lu-font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--lu-cyan-rim);
+  padding: 5px 11px;
+  border-radius: var(--lu-radius-pill);
+  border: 1px solid rgba(255, 107, 107, 0.28);
+  background: rgba(217, 38, 38, 0.08);
+}
+
+.lu-card-num {
+  font-family: var(--lu-font-mono);
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.35);
+}
+
+.lu-card h3 {
+  margin: 0 0 12px;
+  font-family: var(--lu-font-display);
+  font-size: clamp(1.5rem, 2.6vw, 2.15rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: #f6f8fd;
+}
+
+.lu-card p {
+  margin: 0;
+  font-size: 0.96rem;
+  line-height: 1.6;
+  color: var(--lu-ink-light-muted);
+  max-width: 480px;
+}
+
+.lu-card-accent {
+  background: linear-gradient(145deg, #d92626 0%, #8a1111 100%);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.lu-card-accent .lu-card-tag {
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.lu-card-accent p {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+/* Interactive Workflow Steps (Alabaster Editorial) */
+.lu-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.lu-step {
+  background: #ffffff;
+  border: 1px solid var(--lu-line-light);
+  border-radius: var(--lu-radius-lg);
+  padding: clamp(28px, 3vw, 40px);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  transition: transform 0.3s var(--lu-ease), box-shadow 0.3s var(--lu-ease);
+}
+
+.lu-step:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 22px 48px rgba(10, 13, 20, 0.08);
+}
+
+.lu-step-num {
+  font-family: var(--lu-font-display);
+  font-size: 2.6rem;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  color: var(--lu-cobalt);
+  line-height: 1;
+}
+
+.lu-step h3 {
+  margin: 0;
+  font-family: var(--lu-font-display);
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.lu-step p {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.6;
+  color: var(--lu-ink-dark-muted);
+}
+
+/* Team Layout */
+.lu-team-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 24px;
+  align-items: stretch;
+}
+
+.lu-team-photo {
+  margin: 0;
+  border-radius: var(--lu-radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--lu-line-dark);
+  background: var(--lu-obsidian-2);
+  display: flex;
+  flex-direction: column;
+}
+
+.lu-team-photo img {
+  width: 100%;
+  height: 100%;
+  min-height: 300px;
+  object-fit: cover;
+  display: block;
+}
+
+.lu-team-photo figcaption {
+  padding: 16px 20px;
+  font-size: 0.84rem;
+  color: var(--lu-ink-light-muted);
+  border-top: 1px solid var(--lu-line-dark);
+}
+
+.lu-people {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.lu-person {
+  border-radius: var(--lu-radius-md);
+  padding: 24px;
+  background: var(--lu-obsidian-2);
+  border: 1px solid var(--lu-line-dark);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  transition: border-color 0.25s ease, transform 0.25s var(--lu-ease);
+}
+
+.lu-person:hover {
+  border-color: rgba(239, 59, 59, 0.45);
+  transform: translateY(-3px);
+}
+
+.lu-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #d92626 0%, #8a1111 100%);
+  color: #ffffff;
+  font-family: var(--lu-font-display);
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  font-size: 0.95rem;
+}
+
+.lu-person-name {
+  font-family: var(--lu-font-display);
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: #f6f8fd;
+}
+
+.lu-person-role {
+  font-size: 0.82rem;
+  color: var(--lu-ink-light-muted);
+  margin-top: 4px;
+}
+
+/* FAQ Accordion */
+.lu-faq {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--lu-line-light);
+}
+
+.lu-faq-item {
+  border-bottom: 1px solid var(--lu-line-light);
+}
+
+.lu-faq-q {
+  width: 100%;
+  background: none;
+  border: none;
+  padding: 26px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  text-align: left;
+  font-family: var(--lu-font-display);
+  font-size: clamp(1.1rem, 2vw, 1.45rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--lu-ink-dark);
+  cursor: pointer;
+}
+
+.lu-faq-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--lu-line-light-strong);
+  display: grid;
+  place-items: center;
+  font-family: var(--lu-font-mono);
+  font-size: 1.1rem;
+  flex-shrink: 0;
+  transition: transform 0.3s var(--lu-ease), background 0.3s ease, color 0.3s ease;
+}
+
+.lu-faq-item.is-open .lu-faq-icon {
+  transform: rotate(45deg);
+  background: var(--lu-cobalt);
+  border-color: var(--lu-cobalt);
+  color: #ffffff;
+}
+
+.lu-faq-a {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.4s var(--lu-ease), padding 0.4s var(--lu-ease);
+  font-size: 0.96rem;
+  line-height: 1.65;
+  color: var(--lu-ink-dark-muted);
+  max-width: 740px;
+}
+
+.lu-faq-item.is-open .lu-faq-a {
+  max-height: 220px;
+  padding-bottom: 26px;
+}
+
+/* ==========================================================================
+   4. ELECTRIC COBALT CLOSING CTA & FOOTER
+   ========================================================================== */
+.lu-cta-band {
+  background: linear-gradient(150deg, #d92626 0%, #7d1010 100%);
+  color: #ffffff;
+  padding: clamp(72px, 11vw, 132px) clamp(18px, 4.5vw, 56px);
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.lu-cta-band h2 {
+  margin: 0 auto 24px;
+  max-width: 900px;
+  font-family: var(--lu-font-display);
+  font-size: clamp(2.4rem, 7vw, 6.2rem);
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: -0.04em;
+}
+
+.lu-cta-band p {
+  margin: 0 auto 34px;
+  max-width: 520px;
+  color: rgba(255, 255, 255, 0.84);
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+.lu-footer {
+  background: var(--lu-obsidian);
+  color: var(--lu-ink-light);
+  padding: clamp(48px, 6vw, 72px) clamp(18px, 4.5vw, 56px) 36px;
+  border-top: 1px solid var(--lu-line-dark);
+}
+
+.lu-footer-in {
+  max-width: 1380px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr 1fr;
+  gap: 32px;
+  padding-bottom: 40px;
+  border-bottom: 1px solid var(--lu-line-dark);
+}
+
+.lu-footer h4 {
+  margin: 0 0 14px;
+  font-family: var(--lu-font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--lu-ink-light-muted);
+}
+
+.lu-footer ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lu-footer a {
+  color: #dce2f0;
+  text-decoration: none;
+  font-size: 0.9rem;
+  transition: color 0.2s ease;
+}
+
+.lu-footer a:hover {
+  color: var(--lu-cobalt-bright);
+}
+
+.lu-footer-bottom {
+  max-width: 1380px;
+  margin: 26px auto 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.82rem;
+  color: var(--lu-ink-light-muted);
+}
+
+/* ==========================================================================
+   5. FULL RESPONSIVENESS (Tablet & Mobile)
+   ========================================================================== */
+@media (max-width: 1024px) {
+  .lu-sec-head {
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+  .lu-stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .lu-card-lg,
+  .lu-card-sm {
+    grid-column: span 12;
+    min-height: 240px;
+  }
+  .lu-steps {
+    grid-template-columns: 1fr;
+  }
+  .lu-team-grid {
+    grid-template-columns: 1fr;
+  }
+  .lu-footer-in {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .lu-hero {
+    padding-top: 98px;
+  }
+  .lu-hero-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .lu-stats-grid {
+    grid-template-columns: 1fr;
+  }
+  .lu-people {
+    grid-template-columns: 1fr;
+  }
+  .lu-footer-in {
+    grid-template-columns: 1fr;
+  }
+  .lu-hero-cta .lu-btn {
+    width: 100%;
+    max-width: 300px;
+  }
+}

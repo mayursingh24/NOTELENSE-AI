@@ -138,7 +138,7 @@ class RouteTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertIn(b'Study Cockpit', response.data)
-        self.assertIn(b'Analyze With Gemini', response.data)
+        self.assertIn(b'Analyze with Gemini', response.data)
         self.assertIn(b'id="uploadForm"', response.data)
         self.assertIn(b'id="mobileMenuToggle"', response.data)
         self.assertIn(b'id="voiceAskForm"', response.data)
@@ -154,7 +154,7 @@ class RouteTests(unittest.TestCase):
         response = self.client.get("/login")
 
         self.assertEqual(response.status_code, 200)
-        self.assertIn(b"Login To NoteLense", response.data)
+        self.assertIn(b"Log in to NoteLense", response.data)
 
     def test_analyze_requires_login(self):
         response = self.client.post("/analyze")

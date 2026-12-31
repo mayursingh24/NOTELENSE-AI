@@ -3,260 +3,321 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NoteLense AI | Zoom Into What Matters</title>
+  <title>NoteLense AI — Study in 3D Clarity</title>
   <meta name="description" content="Turn lecture PDFs, Word handouts, and handwritten scans into page-cited summaries, exam answers, flashcards, and timed quizzes.">
   <link rel="icon" href="{{ url_for('static', filename='images/favicon.png') }}">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/srijan-landing.css') }}?v=1.0">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/lusion-tokens.css') }}?v=2.0">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/lusion-landing.css') }}?v=2.0">
 </head>
 <body>
-  <canvas id="gridCanvas" aria-hidden="true"></canvas>
-  <div class="spot" aria-hidden="true"></div>
-
-  <!-- Top Announcement Bar -->
-  <div class="announce-bar">
-    <span class="announce-pill">AI STUDY ENGINE</span>
-    <span>Turn lecture PDFs, Word handouts &amp; handwritten scans into page-cited study kits.</span>
-  </div>
-
-  <!-- Sticky Frosted Header -->
-  <header class="top">
-    <div class="top-inner">
-      <a href="#home" class="brand-group" aria-label="NoteLense AI Home">
-        <div class="brand-emblem">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff6a00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <!-- Floating Lusion Pill Navbar -->
+  <header class="lu-header">
+    <nav class="lu-nav" id="luNav" aria-label="Primary navigation">
+      <a href="#home" class="lu-brand" aria-label="NoteLense Home">
+        <span class="lu-brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="4" y="3" width="14" height="18" rx="2"></rect>
             <line x1="8" y1="8" x2="14" y2="8"></line>
             <line x1="8" y1="12" x2="12" y2="12"></line>
-            <circle cx="17" cy="7" r="3" fill="#ff6a00" stroke="#0a0a0a" stroke-width="1.5"></circle>
+            <circle cx="17" cy="7" r="3" fill="#ffffff" stroke="#d92626" stroke-width="1.5"></circle>
           </svg>
-        </div>
-        <span class="brand-text">NOTE<span>LENSE</span></span>
+        </span>
+        <span>NoteLense</span>
       </a>
 
-      <nav class="nav-capsule-pill" id="navCapsule" aria-label="Primary">
+      <div class="lu-nav-links">
         <a href="#about">About</a>
         <a href="#capabilities">Capabilities</a>
         <a href="#workflow">Workflow</a>
         <a href="#team">Team</a>
         <a href="#faq">FAQ</a>
-      </nav>
-
-      <div class="header-actions">
-        {% if user %}
-          <a href="{{ url_for('history') }}" class="btn-link-quiet">History</a>
-          <a href="{{ url_for('studio') }}" class="btn-orange-pill">Open Studio</a>
-        {% else %}
-          <a href="{{ url_for('login') }}" class="btn-link-quiet">Log in</a>
-          <a href="{{ url_for('login', next=url_for('studio')) }}" class="btn-orange-pill">Open Studio</a>
-        {% endif %}
-        <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="navCapsule">MENU</button>
       </div>
-    </div>
+
+      <div class="lu-nav-actions">
+        {% if user %}
+          <a href="{{ url_for('history') }}" class="lu-btn lu-btn-ghost-dark lu-btn-sm lu-nav-desktop-only">History</a>
+          <a href="{{ url_for('studio') }}" class="lu-btn lu-btn-cobalt lu-btn-sm lu-nav-desktop-only">
+            Open Studio <span class="lu-btn-dot" aria-hidden="true"></span>
+          </a>
+        {% else %}
+          <a href="{{ url_for('login') }}" class="lu-btn lu-btn-ghost-dark lu-btn-sm lu-nav-desktop-only">Log in</a>
+          <a href="{{ url_for('login', next=url_for('studio')) }}" class="lu-btn lu-btn-cobalt lu-btn-sm lu-nav-desktop-only">
+            Open Studio <span class="lu-btn-dot" aria-hidden="true"></span>
+          </a>
+        {% endif %}
+        <button type="button" class="lu-menu-btn" id="luMenuBtn" aria-expanded="false" aria-controls="luDrawer">Menu</button>
+      </div>
+    </nav>
   </header>
 
-  <!-- Hero Frame (.frame.f1) -->
+  <!-- Fullscreen Mobile Navigation Drawer -->
+  <div class="lu-drawer" id="luDrawer" aria-hidden="true">
+    <nav class="lu-drawer-links" aria-label="Mobile navigation">
+      <a href="#about">About</a>
+      <a href="#capabilities">Capabilities</a>
+      <a href="#workflow">Workflow</a>
+      <a href="#team">Team</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="lu-drawer-cta">
+      {% if user %}
+        <a href="{{ url_for('studio') }}" class="lu-btn lu-btn-cobalt">Open Studio <span class="lu-btn-dot"></span></a>
+        <a href="{{ url_for('history') }}" class="lu-btn lu-btn-ghost-dark">Study History</a>
+      {% else %}
+        <a href="{{ url_for('login', next=url_for('studio')) }}" class="lu-btn lu-btn-cobalt">Open Studio <span class="lu-btn-dot"></span></a>
+        <a href="{{ url_for('signup') }}" class="lu-btn lu-btn-ghost-dark">Create Account</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       HERO — FULL-BLEED INTERACTIVE 3D WEBGL SCENE
+       =================================================================== -->
   <main id="home">
-    <section class="frame f1">
-      <div class="streak" aria-hidden="true"></div>
-      <div class="streak-thin" aria-hidden="true"></div>
-      <div class="lit" aria-hidden="true"></div>
+    <section class="lu-hero">
+      <canvas class="lu-hero-canvas" data-3d-mode="hero" aria-hidden="true"></canvas>
 
-      <!-- Dark Skyline Silhouette -->
-      <svg class="sky city" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0,220 L0,165 L45,165 L45,110 L95,110 L95,150 L140,150 L140,80 L195,80 L195,145 L250,145 L250,120 L310,120 L310,170 L370,170 L370,95 L430,95 L430,155 L495,155 L495,130 L560,130 L560,175 L630,175 L630,105 L695,105 L695,160 L760,160 L760,85 L825,85 L825,145 L890,145 L890,115 L960,115 L960,165 L1030,165 L1030,70 L1100,70 L1100,150 L1170,150 L1170,100 L1245,100 L1245,160 L1320,160 L1320,120 L1390,120 L1390,170 L1440,170 L1440,220 Z" fill="#0d0f14"></path>
-        <rect x="155" y="96" width="8" height="10" fill="#ff8a33" opacity="0.55"></rect>
-        <rect x="172" y="114" width="8" height="10" fill="#ff8a33" opacity="0.35"></rect>
-        <rect x="385" y="110" width="8" height="10" fill="#ff8a33" opacity="0.5"></rect>
-        <rect x="778" y="102" width="10" height="12" fill="#ff8a33" opacity="0.6"></rect>
-        <rect x="1048" y="88" width="10" height="12" fill="#ff8a33" opacity="0.65"></rect>
-        <rect x="1068" y="112" width="10" height="12" fill="#ff8a33" opacity="0.4"></rect>
-        <rect x="1190" y="118" width="8" height="10" fill="#ff8a33" opacity="0.5"></rect>
-      </svg>
-
-      <div class="hero-in">
-        <h1 class="hero-title">NOTE<span class="accent">L</span>ENSE</h1>
-
-        <div class="hero-year-row">
-          <span class="hero-year-line"></span>
-          <span class="hero-year">AI</span>
-          <span class="hero-year-line"></span>
+      <div class="lu-hero-inner">
+        <div class="lu-hero-kicker">
+          <span class="lu-hero-kicker-dot" aria-hidden="true"></span>
+          <span>AI Study Engine · Page-Cited Optical Analysis</span>
         </div>
 
-        <p class="hero-tagline">UPLOAD. ANALYZE. MASTER.</p>
-        <p class="hero-sub">PAGE-CITED AI STUDY WORKBENCH</p>
+        <h1 class="lu-hero-title">
+          NOTE
+          <span class="lu-outline">LENSE</span>
+        </h1>
 
-        <div class="hero-meta-pills">
-          <span class="meta-pill">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-            PDF · DOCX · SCANS
-          </span>
-          <span class="meta-pill">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-            PAGE-CITED ANSWERS
-          </span>
-        </div>
+        <p class="lu-hero-sub">
+          Drop dense lecture PDFs, Word handouts, or handwritten scans. Get instant page-cited summaries, exam-ready answers, 3D flashcards, and timed quizzes inside one sculpted dark workspace.
+        </p>
 
-        <div class="hero-cta-row">
+        <div class="lu-hero-cta">
           {% if user %}
-            <a href="{{ url_for('studio') }}" class="btn-orange-pill">OPEN STUDY STUDIO</a>
+            <a href="{{ url_for('studio') }}" class="lu-btn lu-btn-cobalt">
+              Launch Study Studio <span class="lu-btn-dot" aria-hidden="true"></span>
+            </a>
           {% else %}
-            <a href="{{ url_for('login', next=url_for('studio')) }}" class="btn-orange-pill">OPEN STUDY STUDIO</a>
+            <a href="{{ url_for('login', next=url_for('studio')) }}" class="lu-btn lu-btn-cobalt">
+              Launch Study Studio <span class="lu-btn-dot" aria-hidden="true"></span>
+            </a>
           {% endif %}
-          <a href="#capabilities" class="btn-glass-pill">EXPLORE CAPABILITIES ↓</a>
+          <a href="#capabilities" class="lu-btn lu-btn-ghost-dark">
+            Explore Modes <span class="lu-btn-dot" aria-hidden="true"></span>
+          </a>
         </div>
+      </div>
 
-        <!-- #partners strip anchored at bottom of hero -->
-        <div id="partners" class="sponsored hero-bottom-sponsors">
-          <p class="sp-label">POWERED BY &amp; BUILT WITH</p>
-          <ul class="sp-logos">
-            <li class="sp-tile">Gemini AI</li>
-            <li class="sp-tile purple">PyMuPDF</li>
-            <li class="sp-tile light">Flask</li>
-            <li class="sp-tile orange">NoteLense OCR</li>
-          </ul>
+      <div class="lu-hero-bottom">
+        <div class="lu-hero-stack">
+          <span class="lu-chip">Gemini AI</span>
+          <span class="lu-chip">PyPDF2 + OCR</span>
+          <span class="lu-chip">Flask + MySQL</span>
+          <span class="lu-chip">EN / Hinglish Voice</span>
         </div>
+        <a href="#about" class="lu-scroll-hint">
+          <span class="lu-scroll-line" aria-hidden="true"></span>
+          <span>Scroll to explore</span>
+        </a>
       </div>
     </section>
 
-    <!-- Continuous Horizontal Marquee Ticker -->
-    <div class="ticker-wrap" aria-hidden="true">
-      <div class="ticker-track">
-        <div class="ticker-item">PAGE-CITED SUMMARIES <span>•</span> EXAM ANSWERS <span>•</span> FLASHCARDS <span>•</span> TIMED QUIZZES <span>•</span> HANDWRITTEN OCR <span>•</span> PDF &amp; DOCX <span>•</span></div>
-        <div class="ticker-item">PAGE-CITED SUMMARIES <span>•</span> EXAM ANSWERS <span>•</span> FLASHCARDS <span>•</span> TIMED QUIZZES <span>•</span> HANDWRITTEN OCR <span>•</span> PDF &amp; DOCX <span>•</span></div>
+    <!-- Cobalt Kinetic Marquee -->
+    <div class="lu-marquee" aria-hidden="true">
+      <div class="lu-marquee-track">
+        <div class="lu-marquee-item">Page-Cited Summaries<span>/</span>Exam Answers 2M · 7M · 10M<span>/</span>3D Flashcards<span>/</span>Timed Mock Quizzes<span>/</span>Handwritten OCR<span>/</span>Voice Tutor EN &amp; HI<span>/</span></div>
+        <div class="lu-marquee-item">Page-Cited Summaries<span>/</span>Exam Answers 2M · 7M · 10M<span>/</span>3D Flashcards<span>/</span>Timed Mock Quizzes<span>/</span>Handwritten OCR<span>/</span>Voice Tutor EN &amp; HI<span>/</span></div>
       </div>
     </div>
 
-    <!-- #about -->
-    <section id="about" class="sec alt">
-      <div class="sec-in">
-        <p class="sec-eyebrow">01 / AT A GLANCE</p>
-        <h2 class="sec-title">BUILT FOR HIGH-SPEED EXAM PREP</h2>
-        <p class="sec-desc">NoteLense AI turns dense lecture slides, textbooks, and handwritten notes into structured, page-cited study material in seconds.</p>
-        <ul class="glance">
-          <li>
-            <div class="stat-num">100%</div>
-            <div class="stat-label">Page-Cited</div>
-            <div class="stat-sub">Every answer links back to exact source pages.</div>
-          </li>
-          <li>
-            <div class="stat-num">4</div>
-            <div class="stat-label">Study Modes</div>
-            <div class="stat-sub">Summaries, Q&amp;A, Flashcards, and Timed Quizzes.</div>
-          </li>
-          <li>
-            <div class="stat-num">&lt;10s</div>
-            <div class="stat-label">Fast Analysis</div>
-            <div class="stat-sub">Instant extraction from multi-page PDFs &amp; scans.</div>
-          </li>
-          <li>
-            <div class="stat-num">3+</div>
-            <div class="stat-label">Input Formats</div>
-            <div class="stat-sub">Supports PDF, DOCX, and handwritten images.</div>
-          </li>
-        </ul>
-      </div>
-    </section>
+    <!-- ===================================================================
+         01 / ABOUT — MONOLITHIC ALABASTER SECTION
+         =================================================================== -->
+    <section id="about" class="lu-sec lu-sec-light">
+      <div class="lu-sec-in">
+        <div class="lu-sec-head lu-reveal">
+          <div>
+            <p class="lu-eyebrow">01 / At a Glance</p>
+            <h2 class="lu-title">Built for speed, grounded in source pages.</h2>
+          </div>
+          <p class="lu-lead">
+            Most study tools guess. NoteLense extracts every page from your uploaded PDFs, DOCX files, and handwritten scans so every takeaway links directly back to where it lives in your syllabus.
+          </p>
+        </div>
 
-    <!-- #capabilities -->
-    <section id="capabilities" class="sec">
-      <div class="sec-in">
-        <p class="sec-eyebrow">02 / CAPABILITIES</p>
-        <h2 class="sec-title">EVERYTHING YOU NEED TO ACE THE EXAM</h2>
-        <p class="sec-desc">Four focused tools inside one dark-mode Study Studio.</p>
-        <div class="grid-2">
-          <div class="glass-card">
-            <span class="card-tag">MODE 01</span>
-            <h3>Page-Cited Summaries</h3>
-            <p>Distill 50-page lecture decks into crisp, structured bullet points with exact page references so you can verify every fact.</p>
+        <div class="lu-stats-grid lu-reveal">
+          <div class="lu-stat">
+            <div class="lu-stat-num">100%</div>
+            <div class="lu-stat-label">Page-Cited Output</div>
+            <div class="lu-stat-desc">Every summary bullet and chat reply references exact page markers like [Page 4].</div>
           </div>
-          <div class="glass-card">
-            <span class="card-tag">MODE 02</span>
-            <h3>Exam-Ready Answers</h3>
-            <p>Ask any question from your syllabus and get clear, step-by-step explanations grounded strictly in your uploaded notes.</p>
+          <div class="lu-stat">
+            <div class="lu-stat-num">06</div>
+            <div class="lu-stat-label">Integrated Modes</div>
+            <div class="lu-stat-desc">Summary, Ask PDF, Exam Mode, Flashcards, Timed Quiz, and Voice Tutor.</div>
           </div>
-          <div class="glass-card">
-            <span class="card-tag">MODE 03</span>
-            <h3>Smart Flashcards</h3>
-            <p>Auto-generate active-recall flashcards for key definitions, formulas, and concepts directly from your handouts.</p>
+          <div class="lu-stat">
+            <div class="lu-stat-num">4</div>
+            <div class="lu-stat-label">Complexity Tiers</div>
+            <div class="lu-stat-desc">Switch instantly between ELI5, Beginner, University, and Exam Mode.</div>
           </div>
-          <div class="glass-card">
-            <span class="card-tag">MODE 04</span>
-            <h3>Timed Quizzes</h3>
-            <p>Test your readiness with AI-generated MCQs and instant feedback before you walk into the exam hall.</p>
+          <div class="lu-stat">
+            <div class="lu-stat-num">EN/HI</div>
+            <div class="lu-stat-label">Bilingual Voice</div>
+            <div class="lu-stat-desc">Listen to spoken chapter explanations in English or natural Hinglish.</div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- #workflow -->
-    <section id="workflow" class="sec alt">
-      <div class="sec-in">
-        <p class="sec-eyebrow">03 / WORKFLOW</p>
-        <h2 class="sec-title">THREE STEPS TO MASTERY</h2>
-        <p class="sec-desc">Zero setup. Upload your material and start studying immediately.</p>
-        <div class="grid-3">
-          <div class="glass-card">
-            <span class="card-tag">STEP 01</span>
-            <h3>Upload Notes</h3>
-            <p>Drop your lecture PDF, Word document, or handwritten scan into the NoteLense Study Studio.</p>
+    <!-- ===================================================================
+         02 / CAPABILITIES — ASYMMETRIC DARK BENTO SHOWCASE
+         =================================================================== -->
+    <section id="capabilities" class="lu-sec lu-sec-dark">
+      <div class="lu-sec-in">
+        <div class="lu-sec-head lu-reveal">
+          <div>
+            <p class="lu-eyebrow">02 / Capabilities</p>
+            <h2 class="lu-title">Six precision tools inside one studio.</h2>
           </div>
-          <div class="glass-card">
-            <span class="card-tag">STEP 02</span>
-            <h3>AI Indexes Pages</h3>
-            <p>NoteLense extracts text and OCR content page-by-page, preserving exact citations.</p>
+          <p class="lu-lead">
+            No switching between five tabs. Upload once and move fluidly from high-level chapter summaries to active recall and spoken revision.
+          </p>
+        </div>
+
+        <div class="lu-bento">
+          <article class="lu-card lu-card-lg lu-card-accent lu-reveal">
+            <div class="lu-card-top">
+              <span class="lu-card-tag">Core Engine</span>
+              <span class="lu-card-num">01</span>
+            </div>
+            <div>
+              <h3>Page-Cited Summaries &amp; Ask Your PDF</h3>
+              <p>Distill multi-page lecture decks into crisp structured outlines with formulas, definitions, and exact page citations. Ask follow-up questions grounded strictly in your uploaded notes.</p>
+            </div>
+          </article>
+
+          <article class="lu-card lu-card-sm lu-reveal">
+            <div class="lu-card-top">
+              <span class="lu-card-tag">Exam Format</span>
+              <span class="lu-card-num">02</span>
+            </div>
+            <div>
+              <h3>2M / 7M / 10M Answers</h3>
+              <p>Generate structured university exam answers tailored to mark weightage, complete with diagrams and key focus topics.</p>
+            </div>
+          </article>
+
+          <article class="lu-card lu-card-sm lu-reveal">
+            <div class="lu-card-top">
+              <span class="lu-card-tag">Active Recall</span>
+              <span class="lu-card-num">03</span>
+            </div>
+            <div>
+              <h3>3D Spaced Flashcards</h3>
+              <p>Flip interactive 3D cards with keyboard shortcuts and rate recall confidence — Again, Hard, Good, or Easy.</p>
+            </div>
+          </article>
+
+          <article class="lu-card lu-card-lg lu-reveal">
+            <div class="lu-card-top">
+              <span class="lu-card-tag">Live Practice</span>
+              <span class="lu-card-num">04</span>
+            </div>
+            <div>
+              <h3>Timed Mock Quizzes &amp; Bilingual Voice Tutor</h3>
+              <p>Challenge yourself with an 8-minute MCQ mock quiz that flags weak topics automatically, then hear complex ideas explained aloud in English or Hinglish with mic input.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         03 / WORKFLOW — ALABASTER 3-STEP PIPELINE
+         =================================================================== -->
+    <section id="workflow" class="lu-sec lu-sec-light">
+      <div class="lu-sec-in">
+        <div class="lu-sec-head lu-reveal">
+          <div>
+            <p class="lu-eyebrow">03 / Workflow</p>
+            <h2 class="lu-title">From raw PDF to exam readiness in three steps.</h2>
           </div>
-          <div class="glass-card">
-            <span class="card-tag">STEP 03</span>
-            <h3>Study &amp; Verify</h3>
-            <p>Switch seamlessly between summaries, Q&amp;A, flashcards, and timed quizzes.</p>
+          <p class="lu-lead">Zero configuration. Drop your files and move directly into focused revision.</p>
+        </div>
+
+        <div class="lu-steps">
+          <div class="lu-step lu-reveal">
+            <div class="lu-step-num">01</div>
+            <h3>Upload Material</h3>
+            <p>Drag in single or multiple PDFs, Word documents, text files, or handwritten note scans up to 20 MB.</p>
+          </div>
+          <div class="lu-step lu-reveal">
+            <div class="lu-step-num">02</div>
+            <h3>Optical Indexing</h3>
+            <p>NoteLense extracts text page-by-page using PyPDF2 and OCR, preserving formulas, diagrams, and exact citations.</p>
+          </div>
+          <div class="lu-step lu-reveal">
+            <div class="lu-step-num">03</div>
+            <h3>Master Every Mode</h3>
+            <p>Switch cleanly between summaries, Ask PDF chat, exam outlines, 3D flashcards, timed quizzes, and voice tutoring.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- #team -->
-    <section id="team" class="sec">
-      <div class="sec-in">
-        <p class="sec-eyebrow">04 / TEAM &amp; MENTORSHIP</p>
-        <h2 class="sec-title">BUILT DURING SRDT TRAINING AT SRMCEM LUCKNOW</h2>
-        <p class="sec-desc">Developed for SRDT Academic Research 2026 · B.Tech CSE (AI &amp; ML) using Flask, Google Gemini AI, Tesseract OCR, Poppler, and MySQL.</p>
-        <div class="team-layout">
-          <figure class="team-photo-card">
+    <!-- ===================================================================
+         04 / TEAM — DARK SHOWCASE
+         =================================================================== -->
+    <section id="team" class="lu-sec lu-sec-dark">
+      <div class="lu-sec-in">
+        <div class="lu-sec-head lu-reveal">
+          <div>
+            <p class="lu-eyebrow">04 / Team &amp; Mentorship</p>
+            <h2 class="lu-title">Crafted at SRMCEM Lucknow.</h2>
+          </div>
+          <p class="lu-lead">
+            Developed for SRDT Academic Research 2026 · B.Tech CSE (AI &amp; ML) with Flask, Google Gemini AI, Tesseract OCR, Poppler, and MySQL.
+          </p>
+        </div>
+
+        <div class="lu-team-grid lu-reveal">
+          <figure class="lu-team-photo">
             <img src="{{ url_for('static', filename='images/photo1-notelense.jpg') }}" alt="Mayur, Manya, and Kritika presenting NoteLense at SRMCEM Lucknow" loading="lazy">
             <figcaption>Mayur, Manya, and Kritika presenting NoteLense at SRMCEM Lucknow.</figcaption>
           </figure>
-          <div class="grid-2">
-            <div class="person-card">
-              <div class="person-avatar">MY</div>
+          <div class="lu-people">
+            <div class="lu-person">
+              <div class="lu-avatar">MY</div>
               <div>
-                <div class="person-name">Mayur</div>
-                <div class="person-role">Lead Developer · Architecture &amp; AI</div>
+                <div class="lu-person-name">Mayur</div>
+                <div class="lu-person-role">Lead Developer · Architecture &amp; AI</div>
               </div>
             </div>
-            <div class="person-card">
-              <div class="person-avatar">MV</div>
+            <div class="lu-person">
+              <div class="lu-avatar">MV</div>
               <div>
-                <div class="person-name">Manya Vishwakarma</div>
-                <div class="person-role">Core Team · B.Tech CSE (AI &amp; ML)</div>
+                <div class="lu-person-name">Manya Vishwakarma</div>
+                <div class="lu-person-role">Core Team · B.Tech CSE (AI &amp; ML)</div>
               </div>
             </div>
-            <div class="person-card">
-              <div class="person-avatar">KG</div>
+            <div class="lu-person">
+              <div class="lu-avatar">KG</div>
               <div>
-                <div class="person-name">Kritika Gaur</div>
-                <div class="person-role">Core Team · B.Tech CSE (AI &amp; ML)</div>
+                <div class="lu-person-name">Kritika Gaur</div>
+                <div class="lu-person-role">Core Team · B.Tech CSE (AI &amp; ML)</div>
               </div>
             </div>
-            <div class="person-card">
-              <div class="person-avatar">SS</div>
+            <div class="lu-person">
+              <div class="lu-avatar">SS</div>
               <div>
-                <div class="person-name">Mr. Suryamani Sir</div>
-                <div class="person-role">Faculty Mentor · SRMCEM Lucknow</div>
+                <div class="lu-person-name">Mr. Suryamani Sir</div>
+                <div class="lu-person-role">Faculty Mentor · SRMCEM Lucknow</div>
               </div>
             </div>
           </div>
@@ -264,41 +325,78 @@
       </div>
     </section>
 
-    <!-- #faq -->
-    <section id="faq" class="sec alt">
-      <div class="sec-in">
-        <p class="sec-eyebrow">05 / FAQ</p>
-        <h2 class="sec-title">FREQUENTLY ASKED QUESTIONS</h2>
-        <div class="faq-list">
-          <div class="faq-item">
-            <button type="button" class="faq-q">What file formats does NoteLense AI support? <span>+</span></button>
-            <div class="faq-a">NoteLense AI supports PDFs, Word documents (.docx), and handwritten note scans/images.</div>
-          </div>
-          <div class="faq-item">
-            <button type="button" class="faq-q">How do page citations work? <span>+</span></button>
-            <div class="faq-a">Every summary point and Q&amp;A response includes the exact page number from your uploaded document so you can double-check the source.</div>
-          </div>
-          <div class="faq-item">
-            <button type="button" class="faq-q">Is my study history saved? <span>+</span></button>
-            <div class="faq-a">Yes, once logged in, your uploaded sessions and generated study kits are accessible from your Study History page.</div>
+    <!-- ===================================================================
+         05 / FAQ — ALABASTER ACCORDION
+         =================================================================== -->
+    <section id="faq" class="lu-sec lu-sec-light">
+      <div class="lu-sec-in">
+        <div class="lu-sec-head lu-reveal">
+          <div>
+            <p class="lu-eyebrow">05 / FAQ</p>
+            <h2 class="lu-title">Questions, answered cleanly.</h2>
           </div>
         </div>
+
+        <div class="lu-faq lu-reveal">
+          <div class="lu-faq-item">
+            <button type="button" class="lu-faq-q">
+              <span>What file formats does NoteLense AI support?</span>
+              <span class="lu-faq-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="lu-faq-a">NoteLense supports PDFs, Word documents (.docx), plain text files (.txt), and handwritten note scans (.png, .jpg, .jpeg) up to 20 MB total.</div>
+          </div>
+          <div class="lu-faq-item">
+            <button type="button" class="lu-faq-q">
+              <span>How do page citations work?</span>
+              <span class="lu-faq-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="lu-faq-a">Every summary point and Ask PDF response references exact page markers from your uploaded document so you can verify facts immediately against the source.</div>
+          </div>
+          <div class="lu-faq-item">
+            <button type="button" class="lu-faq-q">
+              <span>Is my study history saved?</span>
+              <span class="lu-faq-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="lu-faq-a">Yes. When signed in, every generated study guide is stored automatically in your Study History vault so you can reopen and revise anytime.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Electric Cobalt Closing CTA Band -->
+    <section class="lu-cta-band">
+      <div class="lu-reveal">
+        <h2>Ready to study in high definition?</h2>
+        <p>Upload your next lecture pack and generate a complete, page-cited study kit in seconds.</p>
+        <a href="{{ url_for('studio') }}" class="lu-btn">
+          Open Study Studio <span class="lu-btn-dot" aria-hidden="true"></span>
+        </a>
       </div>
     </section>
   </main>
 
-  <!-- Footer -->
-  <footer class="site-footer">
-    <div class="footer-grid">
+  <!-- Minimal Obsidian Footer -->
+  <footer class="lu-footer">
+    <div class="lu-footer-in">
       <div>
-        <div class="brand-text" style="margin-bottom: 0.75rem;">NOTE<span>LENSE</span></div>
-        <p style="color: var(--muted); font-size: 0.86rem; max-width: 280px;">
-          Zoom into what matters. Turn dense lecture notes into page-cited summaries, flashcards, and quizzes.
+        <a href="#home" class="lu-brand" style="margin-bottom: 14px;">
+          <span class="lu-brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="3" width="14" height="18" rx="2"></rect>
+              <line x1="8" y1="8" x2="14" y2="8"></line>
+              <line x1="8" y1="12" x2="12" y2="12"></line>
+              <circle cx="17" cy="7" r="3" fill="#ffffff" stroke="#d92626" stroke-width="1.5"></circle>
+            </svg>
+          </span>
+          <span>NoteLense</span>
+        </a>
+        <p style="color: var(--lu-ink-light-muted); font-size: 0.88rem; max-width: 300px; line-height: 1.6; margin: 12px 0 0;">
+          Zoom into what matters. Page-cited summaries, exam answers, 3D flashcards, and timed quizzes.
         </p>
       </div>
       <div>
-        <div class="footer-h">Navigation</div>
-        <ul class="footer-links">
+        <h4>Navigation</h4>
+        <ul>
           <li><a href="#about">About</a></li>
           <li><a href="#capabilities">Capabilities</a></li>
           <li><a href="#workflow">Workflow</a></li>
@@ -306,8 +404,8 @@
         </ul>
       </div>
       <div>
-        <div class="footer-h">Workspace</div>
-        <ul class="footer-links">
+        <h4>Workspace</h4>
+        <ul>
           <li><a href="{{ url_for('studio') }}">Study Studio</a></li>
           <li><a href="{{ url_for('history') }}">Study History</a></li>
           <li><a href="{{ url_for('profile') }}">Profile</a></li>
@@ -315,21 +413,22 @@
         </ul>
       </div>
       <div>
-        <div class="footer-h">Powered By</div>
-        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem;">
-          <span class="sp-tile">Gemini AI</span>
-          <span class="sp-tile orange">PyMuPDF</span>
-        </div>
-        <a href="{{ url_for('studio') }}" class="btn-glass-pill">OPEN STUDIO →</a>
+        <h4>Stack</h4>
+        <ul>
+          <li><a href="#capabilities">Google Gemini AI</a></li>
+          <li><a href="#capabilities">Tesseract OCR</a></li>
+          <li><a href="#capabilities">PyPDF2 &amp; Poppler</a></li>
+          <li><a href="#team">SRMCEM Lucknow</a></li>
+        </ul>
       </div>
     </div>
-
-    <div class="footer-bottom">
-      <span>© 2026 NoteLense AI. All rights reserved.</span>
-      <a href="#home" class="btn-glass-pill" style="padding: 0.4rem 0.9rem; font-size: 0.74rem;">Back to top ↑</a>
+    <div class="lu-footer-bottom">
+      <span>&copy; 2026 NoteLense AI. All rights reserved.</span>
+      <a href="#home" class="lu-btn lu-btn-ghost-dark lu-btn-sm">Back to top</a>
     </div>
   </footer>
 
-  <script src="{{ url_for('static', filename='js/srijan-landing.js') }}?v=1.0"></script>
+  <script type="module" src="{{ url_for('static', filename='js/lusion-3d.js') }}?v=2.0"></script>
+  <script src="{{ url_for('static', filename='js/lusion-landing.js') }}?v=2.0"></script>
 </body>
 </html>

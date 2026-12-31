@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login — NoteLense Study Studio</title>
+    <title>Log in | NoteLense</title>
     <link rel="icon" href="{{ url_for('static', filename='images/favicon.png') }}">
 
     <!-- Zero-FOUC 4-Theme Bootstrap (2 Dark + 2 Light) -->
@@ -28,20 +28,15 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=24.0">
-    <script type="importmap">
-    {
-      "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
-      }
-    }
-    </script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/themes.css') }}?v=9.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=27.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/lusion-app-override.css') }}?v=2.0">
 </head>
 
 <body>
+<canvas class="lu-ambient-3d" data-3d-mode="ambient" aria-hidden="true"></canvas>
 <header>
     <nav class="navbar">
         <a href="{{ url_for('home', view='landing') }}" class="nl-brand" aria-label="NoteLense Home">
@@ -57,7 +52,7 @@
         </a>
         <div class="nav-links" id="primaryNavLinks">
             <a href="{{ url_for('home', view='landing') }}#home">Overview</a>
-            <a href="{{ url_for('home', view='landing') }}#features">Capabilities</a>
+            <a href="{{ url_for('home', view='landing') }}#capabilities">Capabilities</a>
             <a href="{{ url_for('studio') }}">Study Studio</a>
             <div class="mobile-only-menu-auth">
                 <a href="{{ url_for('studio') }}" class="btn-primary mobile-auth-btn">Open Study Studio</a>
@@ -66,10 +61,10 @@
         </div>
         <div class="nav-actions">
             <div class="nl-theme-bar" role="group" aria-label="Color theme">
-                <button type="button" class="nl-swatch" data-set-theme="obsidian" title="Obsidian Dark" aria-label="Obsidian Dark theme"><span class="nl-swatch-dot dot-obsidian"></span></button>
-                <button type="button" class="nl-swatch" data-set-theme="paper" title="Paper Light" aria-label="Paper Light theme"><span class="nl-swatch-dot dot-paper"></span></button>
-                <button type="button" class="nl-swatch" data-set-theme="midnight" title="Slate Teal Dark" aria-label="Slate Teal Dark theme"><span class="nl-swatch-dot dot-midnight"></span></button>
-                <button type="button" class="nl-swatch" data-set-theme="sand" title="Sand Light" aria-label="Sand Light theme"><span class="nl-swatch-dot dot-sand"></span></button>
+                <button type="button" class="nl-swatch" data-set-theme="obsidian" title="Obsidian dark" aria-label="Obsidian dark theme"><span class="nl-swatch-dot dot-obsidian"></span></button>
+                <button type="button" class="nl-swatch" data-set-theme="paper" title="Paper light" aria-label="Paper light theme"><span class="nl-swatch-dot dot-paper"></span></button>
+                <button type="button" class="nl-swatch" data-set-theme="midnight" title="Slate teal dark" aria-label="Slate teal dark theme"><span class="nl-swatch-dot dot-midnight"></span></button>
+                <button type="button" class="nl-swatch" data-set-theme="sand" title="Sand light" aria-label="Sand light theme"><span class="nl-swatch-dot dot-sand"></span></button>
             </div>
             <a href="{{ url_for('signup') }}" class="btn-ghost nav-desktop-only">Create account</a>
             <button class="mobile-menu-btn" id="mobileMenuToggle" aria-label="Toggle menu" aria-expanded="false">
@@ -81,17 +76,14 @@
 
 <main class="auth-split-shell">
     <section class="auth-showcase-pane" aria-label="Study workspace highlights">
+        <canvas class="nl-optical-layer" data-optical-canvas aria-hidden="true"></canvas>
         <div class="auth-showcase-inner">
             <h2 class="auth-showcase-heading">Pick up right where your last revision left off</h2>
             <p class="auth-showcase-copy">
                 Sign in to access your uploaded lecture PDFs, page-cited summaries, structured exam answers, flashcards, and quiz review logs.
             </p>
 
-            <div class="auth-three-stage" aria-hidden="true">
-                <canvas id="threeAuthCanvas" class="auth-optical-canvas"></canvas>
-            </div>
-
-            <div class="auth-specimen-stack" data-tilt data-tilt-factor="7" data-spotlight>
+            <div class="auth-specimen-stack" data-tilt data-tilt-factor="5" data-spotlight>
                 <div class="auth-specimen-back" aria-hidden="true"></div>
                 <div class="auth-specimen-card">
                     <div class="auth-specimen-tabs" role="tablist" aria-label="Workspace output preview">
@@ -104,7 +96,7 @@
                         <span class="citation-pill-static" id="authSpecimenBadge">[Page 4]</span>
                     </div>
                     <div class="auth-specimen-body">
-                        <strong class="auth-specimen-title" id="authSpecimenTitle">Deadlock Coffman Conditions</strong>
+                        <strong class="auth-specimen-title" id="authSpecimenTitle">Coffman conditions for deadlock</strong>
                         <span id="authSpecimenBody">Mutual exclusion, hold and wait, no preemption, and circular wait must hold simultaneously before deadlock occurs.</span>
                     </div>
                 </div>
@@ -133,15 +125,15 @@
 
             <div class="auth-spec-strip" aria-label="Workspace capabilities">
                 <div class="auth-spec-cell">
-                    <span class="auth-spec-val">PDF · OCR</span>
+                    <span class="auth-spec-val">PDF / OCR</span>
                     <span class="auth-spec-lbl">Page-cited</span>
                 </div>
                 <div class="auth-spec-cell">
-                    <span class="auth-spec-val">2M · 7M · 10M</span>
+                    <span class="auth-spec-val">2M / 7M / 10M</span>
                     <span class="auth-spec-lbl">Exam answers</span>
                 </div>
                 <div class="auth-spec-cell">
-                    <span class="auth-spec-val">EN · HI</span>
+                    <span class="auth-spec-val">EN / HI</span>
                     <span class="auth-spec-lbl">Voice tutor</span>
                 </div>
             </div>
@@ -152,8 +144,8 @@
         <div class="auth-card">
             <div class="auth-header">
                 <div class="auth-brand-center">
-                    <span class="nl-brand-badge" style="width:36px;height:36px;border-radius:10px;" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;">
+                    <span class="nl-brand-badge auth-brand-badge-lg" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                             <rect x="4" y="3" width="14" height="18" rx="2"></rect>
                             <line x1="8" y1="8" x2="14" y2="8"></line>
                             <line x1="8" y1="12" x2="12" y2="12"></line>
@@ -161,7 +153,7 @@
                         </svg>
                     </span>
                 </div>
-                <h1 class="auth-title">Login To NoteLense</h1>
+                <h1 class="auth-title">Log in to NoteLense</h1>
                 <p class="auth-subtitle">Access your saved study guides, flashcards, and history</p>
             </div>
 
@@ -189,7 +181,7 @@
                     </div>
                 </div>
 
-                <button type="submit" class="auth-submit-btn">Login to Studio</button>
+                <button type="submit" class="auth-submit-btn">Log in to Studio</button>
             </form>
 
             <p class="auth-footer-link">
@@ -200,14 +192,15 @@
 </main>
 
 <footer>
-    <div class="container footer-bottom" style="border:none;padding-top:0;">
-        <span>© 2026 NoteLense — Academic Notes &amp; Study Workspace</span>
-        <span>SRMCEM Lucknow</span>
+    <div class="container footer-bottom footer-bottom-clean">
+        <span>&copy; 2026 NoteLense, SRMCEM Lucknow</span>
+        <span>Academic notes workspace</span>
     </div>
 </footer>
 
-<script type="module" src="{{ url_for('static', filename='js/three-hero.js') }}?v=3.0"></script>
+<script src="{{ url_for('static', filename='js/hero-lens.js') }}?v=1.0"></script>
 <script src="{{ url_for('static', filename='js/motion-primitives.js') }}?v=2.0"></script>
 <script src="{{ url_for('static', filename='js/app.js') }}?v=22.0"></script>
+<script type="module" src="{{ url_for('static', filename='js/lusion-3d.js') }}?v=2.0"></script>
 </body>
 </html>

@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Profile — NoteLense Study Studio</title>
+    <title>Profile | NoteLense</title>
     <link rel="icon" href="{{ url_for('static', filename='images/favicon.png') }}">
 
     <!-- Zero-FOUC 4-Theme Bootstrap (2 Dark + 2 Light) -->
@@ -28,12 +28,15 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=24.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/themes.css') }}?v=9.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=27.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/lusion-app-override.css') }}?v=2.0">
 </head>
 
-<body>
+<body class="nl-ambient-surface">
+<canvas class="lu-ambient-3d" data-3d-mode="ambient" aria-hidden="true"></canvas>
 <header>
     <nav class="navbar">
         <a href="{{ url_for('studio') }}" class="nl-brand" aria-label="NoteLense Studio">
@@ -54,18 +57,18 @@
             <a href="{{ url_for('profile') }}" class="active">Profile</a>
             <div class="mobile-only-menu-auth">
                 <a href="{{ url_for('studio') }}" class="btn-primary mobile-auth-btn">Open Study Studio</a>
-                <a href="{{ url_for('logout') }}" class="btn-ghost mobile-auth-btn nav-logout-link">Logout</a>
+                <a href="{{ url_for('logout') }}" class="btn-ghost mobile-auth-btn nav-logout-link">Log out</a>
             </div>
         </div>
         <div class="nav-actions">
             <div class="nl-theme-bar" role="group" aria-label="Color theme">
-                <button type="button" class="nl-swatch" data-set-theme="obsidian" title="Obsidian Dark" aria-label="Obsidian Dark theme"><span class="nl-swatch-dot dot-obsidian"></span></button>
-                <button type="button" class="nl-swatch" data-set-theme="paper" title="Paper Light" aria-label="Paper Light theme"><span class="nl-swatch-dot dot-paper"></span></button>
-                <button type="button" class="nl-swatch" data-set-theme="midnight" title="Slate Teal Dark" aria-label="Slate Teal Dark theme"><span class="nl-swatch-dot dot-midnight"></span></button>
-                <button type="button" class="nl-swatch" data-set-theme="sand" title="Sand Light" aria-label="Sand Light theme"><span class="nl-swatch-dot dot-sand"></span></button>
+                <button type="button" class="nl-swatch" data-set-theme="obsidian" title="Obsidian dark" aria-label="Obsidian dark theme"><span class="nl-swatch-dot dot-obsidian"></span></button>
+                <button type="button" class="nl-swatch" data-set-theme="paper" title="Paper light" aria-label="Paper light theme"><span class="nl-swatch-dot dot-paper"></span></button>
+                <button type="button" class="nl-swatch" data-set-theme="midnight" title="Slate teal dark" aria-label="Slate teal dark theme"><span class="nl-swatch-dot dot-midnight"></span></button>
+                <button type="button" class="nl-swatch" data-set-theme="sand" title="Sand light" aria-label="Sand light theme"><span class="nl-swatch-dot dot-sand"></span></button>
             </div>
             <a href="{{ url_for('studio') }}" class="btn-primary nav-desktop-only">Study Studio</a>
-            <a href="{{ url_for('logout') }}" class="btn-quiet-link nav-logout-link nav-desktop-only">Logout</a>
+            <a href="{{ url_for('logout') }}" class="btn-quiet-link nav-logout-link nav-desktop-only">Log out</a>
             <button class="mobile-menu-btn" id="mobileMenuToggle" aria-label="Toggle menu" aria-expanded="false">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="18" x2="20" y2="18"></line></svg>
             </button>
@@ -74,9 +77,9 @@
 </header>
 
 <main class="history-container">
-    <div style="margin-bottom:32px;">
-        <h1 class="section-title" style="margin-bottom:6px;">{{ user.name if user else "Student Profile" }}</h1>
-        <p class="section-desc">Account details and recorded study analyses</p>
+    <div class="page-head-block">
+        <h1 class="section-title page-head-title">{{ user.name if user else "Student profile" }}</h1>
+        <p class="section-desc">Account details and recorded study guides</p>
     </div>
 
     {% with messages = get_flashed_messages(with_categories=true) %}
@@ -87,42 +90,76 @@
         {% endif %}
     {% endwith %}
 
-    <div class="provenance-card" style="margin:0 0 32px 0;">
-        <h2 style="font-family:var(--font-display);font-size:20px;font-weight:600;margin-bottom:20px;">Account information</h2>
+    <div class="profile-bento-grid">
+        <div class="provenance-card profile-card" data-spotlight>
+            <div class="profile-identity-row">
+                <div class="profile-monogram" aria-hidden="true">{{ (user.name[0] if user and user.name else "N")|upper }}</div>
+                <div>
+                    <h2 class="profile-card-title" style="margin-bottom:2px;">{{ user.name if user else "Student" }}</h2>
+                    <p class="section-desc">{{ user.email if user else "" }}</p>
+                </div>
+            </div>
 
-        <div class="provenance-grid" style="border-top:none;margin-top:0;padding-top:0;">
-            <div class="meta-item">
-                <span class="meta-label">Full name</span>
-                <span class="meta-value">{{ user.name }}</span>
+            <div class="provenance-grid profile-grid-clean">
+                <div class="meta-item">
+                    <span class="meta-label">Full name</span>
+                    <span class="meta-value">{{ user.name }}</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">Email address</span>
+                    <span class="meta-value">{{ user.email }}</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">Member since</span>
+                    <span class="meta-value profile-date-value">{{ user.created_at }}</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">Active theme</span>
+                    <span class="meta-value profile-date-value" id="profileThemeLabel">Obsidian dark</span>
+                </div>
             </div>
-            <div class="meta-item">
-                <span class="meta-label">Registered email</span>
-                <span class="meta-value">{{ user.email }}</span>
-            </div>
-            <div class="meta-item">
-                <span class="meta-label">Saved study guides</span>
-                <span class="meta-value" style="font-family:var(--font-mono);color:var(--accent-blue);">{{ history_count }} Analyses</span>
-            </div>
-            <div class="meta-item">
-                <span class="meta-label">Member since</span>
-                <span class="meta-value" style="font-family:var(--font-mono);">{{ user.created_at }}</span>
+
+            <div class="profile-actions">
+                <a href="{{ url_for('history') }}" class="btn-primary">View study history</a>
+                <a href="{{ url_for('studio') }}" class="btn-ghost">Open Study Studio</a>
             </div>
         </div>
 
-        <div style="margin-top:28px;display:flex;gap:12px;flex-wrap:wrap;border-top:1px solid var(--border-subtle);padding-top:24px;">
-            <a href="{{ url_for('history') }}" class="btn-primary">View study history</a>
-            <a href="{{ url_for('studio') }}" class="btn-ghost">Open Study Studio</a>
+        <div class="provenance-card profile-card" data-spotlight>
+            <h2 class="profile-card-title">Study vault</h2>
+            <div class="profile-vault-stat">{{ history_count }}</div>
+            <p class="profile-vault-sub">Saved study guide{{ "" if history_count == 1 else "s" }} archived in your account, ready for exam revision.</p>
+            <div class="profile-actions" style="border-top:1px solid var(--border-subtle);padding-top:20px;margin-top:auto;">
+                <a href="{{ url_for('studio') }}" class="btn-primary">Analyze new notes</a>
+            </div>
         </div>
     </div>
 </main>
 
 <footer>
-    <div class="container footer-bottom" style="border:none;padding-top:0;">
-        <span>© 2026 NoteLense — Academic Notes &amp; Study Workspace</span>
-        <span>SRMCEM Lucknow</span>
+    <div class="container footer-bottom footer-bottom-clean">
+        <span>&copy; 2026 NoteLense, SRMCEM Lucknow</span>
+        <span>Academic notes workspace</span>
     </div>
 </footer>
 
-<script src="{{ url_for('static', filename='js/app.js') }}?v=21.0"></script>
+<script src="{{ url_for('static', filename='js/motion-primitives.js') }}?v=3.0"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}?v=22.0"></script>
+<script type="module" src="{{ url_for('static', filename='js/lusion-3d.js') }}?v=2.0"></script>
+<script>
+(function () {
+    var names = { obsidian: "Obsidian dark", paper: "Paper light", midnight: "Slate teal dark", sand: "Sand light" };
+    var el = document.getElementById("profileThemeLabel");
+    function sync() {
+        if (!el) return;
+        var t = document.documentElement.getAttribute("data-theme") || "obsidian";
+        el.textContent = names[t] || t;
+    }
+    sync();
+    document.querySelectorAll(".nl-swatch[data-set-theme]").forEach(function (b) {
+        b.addEventListener("click", function () { setTimeout(sync, 20); });
+    });
+})();
+</script>
 </body>
 </html>

@@ -1,0 +1,281 @@
+/* ==========================================================================
+   NOTELENSE AI — LUSION 3D UNIFIED APP OVERRIDE
+   Harmonizes Studio, Login, Signup, History & Profile with the Lusion
+   Obsidian + Electric Cobalt + Alabaster 3D Design Language while keeping
+   100% of existing app.js hooks and 4-theme switcher compatibility.
+   ========================================================================== */
+
+:root {
+  --lu-font-display: "Space Grotesk", "Bricolage Grotesque", sans-serif;
+  --lu-font-body: "Inter", "DM Sans", sans-serif;
+  --lu-cobalt: #d92626;
+  --lu-cobalt-bright: #ef3b3b;
+  --lu-cobalt-glow: rgba(217, 38, 38, 0.24);
+  --lu-cyan: #ff6b6b;
+}
+
+/* Override obsidian dark default into Calm Obsidian + Crimson Red */
+html[data-theme="obsidian"] {
+  --bg: #08080a;
+  --bg-elevated: #101014;
+  --bg-surface: rgba(16, 16, 20, 0.78);
+  --nl-surface: #121218;
+  --nl-accent: #d92626;
+  --nl-nav-solid: #0a0a0d;
+  --border-subtle: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.18);
+}
+
+html[data-theme="paper"] {
+  --nl-accent: #d92626;
+}
+
+/* Ambient 3D WebGL background canvas across app pages (subtle, calm) */
+.lu-ambient-3d {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.52;
+}
+
+body.studio-page-body,
+body.nl-ambient-surface,
+.auth-split-shell {
+  position: relative;
+}
+
+header,
+main,
+footer,
+.study-cockpit,
+.history-container,
+.auth-split-shell {
+  position: relative;
+  z-index: 1;
+}
+
+/* Calm obsidian surface with restrained red lighting */
+html[data-theme="obsidian"] body.nl-ambient-surface,
+html[data-theme="obsidian"] body {
+  background:
+    radial-gradient(ellipse 55% 42% at 88% 8%, rgba(217, 38, 38, 0.12) 0%, transparent 62%),
+    #08080a !important;
+}
+
+/* Display typography harmony */
+h1, h2, h3, .section-title, .auth-title, .auth-showcase-heading, .nl-brand, .studio-main-title, .voice-cockpit-title, .profile-vault-stat {
+  font-family: var(--lu-font-display) !important;
+  letter-spacing: -0.03em;
+}
+
+/* Floating frosted glass navbar */
+header .navbar,
+.workbench-app-header .workbench-app-navbar {
+  margin: 12px auto 0;
+  max-width: 1400px;
+  width: calc(100% - clamp(16px, 3.5vw, 48px));
+  border-radius: 9999px;
+  background: rgba(9, 12, 20, 0.68) !important;
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  padding: 8px 16px 8px 18px;
+}
+
+html[data-theme="paper"] header .navbar,
+html[data-theme="sand"] header .navbar,
+html[data-theme="paper"] .workbench-app-header .workbench-app-navbar,
+html[data-theme="sand"] .workbench-app-header .workbench-app-navbar {
+  background: rgba(255, 255, 255, 0.78) !important;
+  border-color: rgba(10, 13, 20, 0.1) !important;
+  box-shadow: 0 14px 36px rgba(10, 13, 20, 0.08);
+}
+
+.workbench-app-header,
+body > header {
+  background: transparent !important;
+  border-bottom: none !important;
+  box-shadow: none !important;
+}
+
+/* Signature crimson brand badge */
+.nl-brand-badge {
+  background: linear-gradient(135deg, #ef3b3b 0%, #991313 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px rgba(217, 38, 38, 0.34);
+}
+
+/* Sculpted glass panels with subtle specular hairline */
+.studio-panel,
+.studio-workspace,
+.auth-card,
+.history-card-item,
+.provenance-card,
+.flashcard-face,
+.voice-script-display {
+  border-radius: 24px !important;
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
+}
+
+html[data-theme="paper"] .studio-panel,
+html[data-theme="paper"] .studio-workspace,
+html[data-theme="paper"] .auth-card,
+html[data-theme="paper"] .history-card-item,
+html[data-theme="paper"] .provenance-card,
+html[data-theme="sand"] .studio-panel,
+html[data-theme="sand"] .studio-workspace,
+html[data-theme="sand"] .auth-card,
+html[data-theme="sand"] .history-card-item,
+html[data-theme="sand"] .provenance-card {
+  border-color: rgba(10, 13, 20, 0.1) !important;
+  box-shadow: 0 20px 50px rgba(10, 13, 20, 0.08) !important;
+}
+
+/* Engineered Crimson Pill Buttons */
+.btn-primary,
+.btn-submit-analyze,
+.auth-submit-btn,
+.btn-send-chat,
+.btn-voice-send {
+  border-radius: 9999px !important;
+  background: #d92626 !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow: 0 8px 20px rgba(217, 38, 38, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.24s ease, background 0.24s ease !important;
+}
+
+.btn-primary:hover,
+.btn-submit-analyze:hover,
+.auth-submit-btn:hover,
+.btn-send-chat:hover,
+.btn-voice-send:hover {
+  transform: translateY(-2px);
+  background: #ef3b3b !important;
+  box-shadow: 0 12px 26px rgba(217, 38, 38, 0.38) !important;
+}
+
+.btn-primary:active,
+.btn-submit-analyze:active,
+.auth-submit-btn:active,
+.btn-send-chat:active,
+.btn-voice-send:active {
+  transform: scale(0.97);
+}
+
+/* Secondary Ghost Pills */
+.btn-ghost,
+.tool-btn,
+.level-btn {
+  border-radius: 9999px !important;
+}
+
+/* Sliding tabs bar pill elevation */
+.sliding-tabs-nav {
+  border-radius: 9999px !important;
+  background: rgba(16, 16, 20, 0.78) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  backdrop-filter: blur(14px);
+}
+
+.sliding-pill {
+  background: #d92626 !important;
+  border-radius: 9999px !important;
+  box-shadow: 0 4px 14px rgba(217, 38, 38, 0.36);
+}
+
+/* Cockpit header bar refinement */
+.cockpit-header-bar {
+  border-radius: 22px;
+  background: rgba(13, 17, 27, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(16px);
+  padding: 14px 20px;
+}
+
+html[data-theme="paper"] .cockpit-header-bar,
+html[data-theme="sand"] .cockpit-header-bar {
+  background: rgba(255, 255, 255, 0.76);
+  border-color: rgba(10, 13, 20, 0.1);
+}
+
+/* Dropzone optical red hover */
+.dropzone-container {
+  border-radius: 20px !important;
+  border: 1px dashed rgba(217, 38, 38, 0.42) !important;
+  background: rgba(255, 255, 255, 0.02) !important;
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease !important;
+}
+
+.dropzone-container:hover,
+.dropzone-container.dragover {
+  border-color: #ef3b3b !important;
+  box-shadow: 0 0 0 3px rgba(217, 38, 38, 0.16);
+}
+
+/* Citation pill */
+.citation-pill,
+.citation-pill-static {
+  background: rgba(217, 38, 38, 0.15) !important;
+  border: 1px solid rgba(239, 59, 59, 0.4) !important;
+  color: #ff9c9c !important;
+  border-radius: 9999px !important;
+}
+
+/* Auth Split Pane Calm Dark */
+.auth-showcase-pane {
+  background:
+    radial-gradient(ellipse 60% 50% at 30% 30%, rgba(217, 38, 38, 0.14), transparent 68%),
+    rgba(8, 8, 10, 0.9) !important;
+}
+
+.auth-specimen-card {
+  border-radius: 22px !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45) !important;
+}
+
+/* Responsive polish across all app pages */
+@media (max-width: 900px) {
+  header .navbar,
+  .workbench-app-header .workbench-app-navbar {
+    border-radius: 22px;
+    padding: 10px 14px;
+  }
+  .cockpit-header-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .studio-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .profile-bento-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .study-cockpit {
+    padding-top: 12px;
+  }
+  .studio-panel,
+  .studio-workspace,
+  .auth-card,
+  .history-card-item,
+  .provenance-card {
+    border-radius: 18px !important;
+  }
+  .workspace-action-tools {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+}

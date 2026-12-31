@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Study History — NoteLense Study Studio</title>
+    <title>Study history | NoteLense</title>
     <link rel="icon" href="{{ url_for('static', filename='images/favicon.png') }}">
 
     <!-- Zero-FOUC 4-Theme Bootstrap (2 Dark + 2 Light) -->
@@ -28,16 +28,19 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=24.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/themes.css') }}?v=9.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=27.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/lusion-app-override.css') }}?v=2.0">
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 </head>
 
-<body>
+<body class="nl-ambient-surface">
+<canvas class="lu-ambient-3d" data-3d-mode="ambient" aria-hidden="true"></canvas>
 <header>
     <nav class="navbar">
         <a href="{{ url_for('studio') }}" class="nl-brand" aria-label="NoteLense Studio">
@@ -58,18 +61,18 @@
             <a href="{{ url_for('history') }}" class="active">History</a>
             <div class="mobile-only-menu-auth">
                 <a href="{{ url_for('studio') }}" class="btn-primary mobile-auth-btn">Open Study Studio</a>
-                <a href="{{ url_for('logout') }}" class="btn-ghost mobile-auth-btn nav-logout-link">Logout</a>
+                <a href="{{ url_for('logout') }}" class="btn-ghost mobile-auth-btn nav-logout-link">Log out</a>
             </div>
         </div>
         <div class="nav-actions">
             <div class="nl-theme-bar" role="group" aria-label="Color theme">
-                <button type="button" class="nl-swatch" data-set-theme="obsidian" title="Obsidian Dark" aria-label="Obsidian Dark theme"><span class="nl-swatch-dot dot-obsidian"></span></button>
-                <button type="button" class="nl-swatch" data-set-theme="paper" title="Paper Light" aria-label="Paper Light theme"><span class="nl-swatch-dot dot-paper"></span></button>
-                <button type="button" class="nl-swatch" data-set-theme="midnight" title="Slate Teal Dark" aria-label="Slate Teal Dark theme"><span class="nl-swatch-dot dot-midnight"></span></button>
-                <button type="button" class="nl-swatch" data-set-theme="sand" title="Sand Light" aria-label="Sand Light theme"><span class="nl-swatch-dot dot-sand"></span></button>
+                <button type="button" class="nl-swatch" data-set-theme="obsidian" title="Obsidian dark" aria-label="Obsidian dark theme"><span class="nl-swatch-dot dot-obsidian"></span></button>
+                <button type="button" class="nl-swatch" data-set-theme="paper" title="Paper light" aria-label="Paper light theme"><span class="nl-swatch-dot dot-paper"></span></button>
+                <button type="button" class="nl-swatch" data-set-theme="midnight" title="Slate teal dark" aria-label="Slate teal dark theme"><span class="nl-swatch-dot dot-midnight"></span></button>
+                <button type="button" class="nl-swatch" data-set-theme="sand" title="Sand light" aria-label="Sand light theme"><span class="nl-swatch-dot dot-sand"></span></button>
             </div>
-            <a href="{{ url_for('studio') }}" class="btn-primary nav-desktop-only">New Analysis</a>
-            <a href="{{ url_for('logout') }}" class="btn-quiet-link nav-logout-link nav-desktop-only">Logout</a>
+            <a href="{{ url_for('studio') }}" class="btn-primary nav-desktop-only">New analysis</a>
+            <a href="{{ url_for('logout') }}" class="btn-quiet-link nav-logout-link nav-desktop-only">Log out</a>
             <button class="mobile-menu-btn" id="mobileMenuToggle" aria-label="Toggle menu" aria-expanded="false">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="18" x2="20" y2="18"></line></svg>
             </button>
@@ -80,8 +83,8 @@
 <main class="history-container">
     <div class="history-header-row">
         <div>
-            <h1 class="section-title" style="margin-bottom:6px;">Study guide history</h1>
-            <p class="section-desc">{{ records|length }} saved study guide{{ "" if records|length == 1 else "s" }} recorded in your account</p>
+            <h1 class="section-title page-head-title">Study history</h1>
+            <p class="section-desc">{{ records|length }} saved study guide{{ "" if records|length == 1 else "s" }} in your account</p>
         </div>
 
         {% if records %}
@@ -90,7 +93,7 @@
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
             </button>
             <div class="toolbar-dyn-input-wrap">
-                <input type="search" id="historySearchInput" class="toolbar-dyn-input" placeholder="Filter saved guides..." aria-label="Filter saved guides">
+                <input type="search" id="historySearchInput" class="toolbar-dyn-input" placeholder="Filter saved guides" aria-label="Filter saved guides">
             </div>
         </div>
         {% endif %}
@@ -98,59 +101,77 @@
 
     {% if records %}
         {% for record in records %}
-        <article class="history-card-item" data-search-text="{{ record.filename|lower }} {{ record.file_type|lower }}">
-            <div class="history-item-header">
-                <div>
-                    <h2 class="history-item-title">{{ record.filename }}</h2>
-                    <div class="history-item-meta">
-                        Format: <span style="font-weight:600;color:var(--text-primary);">{{ record.file_type|upper }}</span> — Analyzed {{ record.created_at }}
+        <article class="history-card-item" data-spotlight data-search-text="{{ record.filename|lower }} {{ record.file_type|lower }}">
+            <details class="history-card-details" {% if loop.first %}open{% endif %}>
+                <summary class="history-item-header">
+                    <div>
+                        <h2 class="history-item-title">{{ record.filename }}</h2>
+                        <div class="history-item-meta">
+                            Format: <span class="history-meta-format">{{ record.file_type|upper }}</span>, saved {{ record.created_at }}
+                        </div>
                     </div>
+                    <div class="history-card-actions">
+                        <span class="doc-status-pill">Saved guide</span>
+                        <span class="btn-ghost history-toggle-label" role="button" aria-label="Toggle guide"></span>
+                    </div>
+                </summary>
+
+                <div class="history-card-body-wrap">
+                    {% if record.warning %}
+                    <div class="callout-warning">
+                        <strong>{{ record.warning }}</strong>
+                        {{ record.warning_detail or "" }}
+                    </div>
+                    {% endif %}
+
+                    <div class="ai-rendered-output history-markdown-body" data-markdown="{{ record.result|e }}" data-rendered="0"></div>
                 </div>
-                <span class="doc-status-pill">Saved Study Pack</span>
-            </div>
-
-            {% if record.warning %}
-            <div class="callout-warning">
-                <strong>{{ record.warning }}</strong>
-                {{ record.warning_detail or "" }}
-            </div>
-            {% endif %}
-
-            <div class="ai-rendered-output history-markdown-body" data-markdown="{{ record.result|e }}"></div>
+            </details>
         </article>
         {% endfor %}
     {% else %}
-        <div class="studio-panel" style="text-align:center;padding:52px 20px;">
-            <div class="empty-state-icon" style="margin:0 auto 20px;">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="26" height="26"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+        <div class="studio-panel history-empty-panel">
+            <div class="empty-state-icon history-empty-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="24" height="24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
             </div>
-            <h2 style="font-family:var(--font-display);font-size:20px;font-weight:600;margin-bottom:8px;">No saved study guides yet</h2>
-            <p style="color:var(--text-muted);font-size:14px;max-width:420px;margin:0 auto 24px;">Upload your lecture notes, slides, or scanned pages while logged in, and generated study guides will be saved here automatically.</p>
+            <h2 class="history-empty-title">No saved study guides yet</h2>
+            <p class="history-empty-copy">Upload lecture notes, slides, or scanned pages while logged in, and generated guides appear here automatically.</p>
             <a href="{{ url_for('studio') }}" class="btn-primary">Open Study Studio</a>
         </div>
     {% endif %}
 </main>
 
 <footer>
-    <div class="container footer-bottom" style="border:none;padding-top:0;">
-        <span>© 2026 NoteLense — Academic Notes &amp; Study Workspace</span>
-        <span>SRMCEM Lucknow</span>
+    <div class="container footer-bottom footer-bottom-clean">
+        <span>&copy; 2026 NoteLense, SRMCEM Lucknow</span>
+        <span>Academic notes workspace</span>
     </div>
 </footer>
 
-<script src="{{ url_for('static', filename='js/app.js') }}?v=21.0"></script>
+<script src="{{ url_for('static', filename='js/motion-primitives.js') }}?v=3.0"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}?v=22.0"></script>
+<script type="module" src="{{ url_for('static', filename='js/lusion-3d.js') }}?v=2.0"></script>
 <script>
-document.querySelectorAll(".history-markdown-body").forEach((item) => {
-    const raw = item.dataset.markdown || "";
-    item.innerHTML = typeof marked !== "undefined" ? marked.parse(raw) : raw.replace(/\n/g, "<br>");
+function renderHistoryCard(detailsEl) {
+    var body = detailsEl.querySelector(".history-markdown-body");
+    if (!body || body.dataset.rendered === "1") return;
+    var raw = body.dataset.markdown || "";
+    body.innerHTML = typeof marked !== "undefined" ? marked.parse(raw) : raw.replace(/\n/g, "<br>");
     if (typeof renderMathInElement === "function") {
-        renderMathInElement(item, {
+        renderMathInElement(body, {
             delimiters: [
                 { left: "$$", right: "$$", display: true },
                 { left: "$", right: "$", display: false }
             ]
         });
     }
+    body.dataset.rendered = "1";
+}
+document.querySelectorAll(".history-card-details").forEach(function (d) {
+    if (d.open) renderHistoryCard(d);
+    d.addEventListener("toggle", function () {
+        if (d.open) renderHistoryCard(d);
+    });
 });
 </script>
 </body>
