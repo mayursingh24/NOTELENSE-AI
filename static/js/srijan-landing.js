@@ -149,4 +149,79 @@
         // Fallback: elements remain visible if CDN is unreachable
       });
   }
+  // 6. Three.js 3D Optical Torus-Knot & Lens Ring behind Hero
+  var hero3d = document.getElementById("hero3dCanvas");
+  if (hero3d && !prefersReduced) {
+    import("https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js")
+      .then(function (THREE) {
+        var scene = new THREE.Scene();
+        var camera = new THREE.PerspectiveCamera(45, hero3d.clientWidth / (hero3d.clientHeight || 1), 0.1, 100);
+        camera.position.z = 6.2;
+
+        var renderer = new THREE.WebGLRenderer({ canvas: hero3d, alpha: true, antialias: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.setSize(hero3d.clientWidth, hero3d.clientHeight, false);
+
+        var ambient = new THREE.AmbientLight(0xffffff, 0.5);
+        scene.add(ambient);
+
+        var keyLight = new THREE.DirectionalLight(0xff8a33, 3.2);
+        keyLight.position.set(4, 5, 5);
+        scene.add(keyLight);
+
+        var rimLight = new THREE.PointLight(0xff5b00, 4.5, 18);
+        rimLight.position.set(-4, -3, 3);
+        scene.add(rimLight);
+
+        var knotGeo = new THREE.TorusKnotGeometry(1.45, 0.42, 160, 28, 2, 3);
+        var knotMat = new THREE.MeshPhysicalMaterial({
+          color: 0xcc4400,
+          emissive: 0x2a0c00,
+          metalness: 0.35,
+          roughness: 0.18,
+          clearcoat: 1.0,
+          clearcoatRoughness: 0.1
+        });
+        var knot = new THREE.Mesh(knotGeo, knotMat);
+        scene.add(knot);
+
+        var ringGeo = new THREE.TorusGeometry(2.35, 0.035, 16, 100);
+        var ringMat = new THREE.MeshStandardMaterial({
+          color: 0xff8a33,
+          metalness: 0.85,
+          roughness: 0.15
+        });
+        var ring = new THREE.Mesh(ringGeo, ringMat);
+        ring.rotation.x = Math.PI * 0.35;
+        ring.rotation.y = Math.PI * 0.15;
+        scene.add(ring);
+
+        var targetX = 0, targetY = 0;
+        document.addEventListener("pointermove", function (e) {
+          targetX = (e.clientX / window.innerWidth - 0.5) * 0.6;
+          targetY = (e.clientY / window.innerHeight - 0.5) * 0.4;
+        });
+
+        function onResize3D() {
+          if (!hero3d.parentElement) return;
+          var w = hero3d.parentElement.clientWidth;
+          var h = hero3d.parentElement.clientHeight;
+          camera.aspect = w / (h || 1);
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h, false);
+        }
+        window.addEventListener("resize", onResize3D);
+
+        function animate3D(t) {
+          requestAnimationFrame(animate3D);
+          var s = t * 0.0004;
+          knot.rotation.y = s + targetX;
+          knot.rotation.x = s * 0.6 + targetY;
+          ring.rotation.z = -s * 0.8;
+          renderer.render(scene, camera);
+        }
+        requestAnimationFrame(animate3D);
+      })
+      .catch(function () {});
+  }
 })();

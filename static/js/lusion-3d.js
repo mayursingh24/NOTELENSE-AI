@@ -118,13 +118,48 @@ function initLusion3D(canvas) {
   const geometries = [];
 
   if (!isAmbient) {
-    // HERO: Single clean sculptural torus knot + 1 poised optical ring (less chaos)
-    const knotGeo = new THREE.TorusKnotGeometry(1.52, 0.4, 160, 28, 2, 3);
-    geometries.push(knotGeo);
-    const knotMesh = new THREE.Mesh(knotGeo, glassCobaltMat);
-    knotMesh.rotation.set(0.32, -0.4, 0.12);
-    root.add(knotMesh);
-    floatingNodes.push({ mesh: knotMesh, baseY: 0, speed: 0.32, amp: 0.1, rotX: 0.08, rotY: 0.14 });
+    // HERO: NoteLense 3D Optical Lens + Floating Note Page
+    const lensGroup = new THREE.Group();
+
+    // 1. Outer precision optical lens barrel
+    const barrelGeo = new THREE.TorusGeometry(1.42, 0.16, 28, 96);
+    geometries.push(barrelGeo);
+    const barrelMesh = new THREE.Mesh(barrelGeo, chromeMat);
+    lensGroup.add(barrelMesh);
+
+    // 2. Inner glossy optical glass lens element
+    const glassGeo = new THREE.CylinderGeometry(1.28, 1.28, 0.12, 64);
+    geometries.push(glassGeo);
+    const glassMesh = new THREE.Mesh(glassGeo, glassCobaltMat);
+    glassMesh.rotation.x = Math.PI / 2;
+    lensGroup.add(glassMesh);
+
+    // 3. Inner aperture ring
+    const apertureGeo = new THREE.TorusGeometry(0.86, 0.045, 16, 64);
+    geometries.push(apertureGeo);
+    const apertureMesh = new THREE.Mesh(apertureGeo, chromeMat);
+    apertureMesh.position.z = 0.09;
+    lensGroup.add(apertureMesh);
+
+    // 4. Floating Note Page behind the lens
+    const noteGeo = new THREE.BoxGeometry(1.45, 1.9, 0.04);
+    geometries.push(noteGeo);
+    const noteMesh = new THREE.Mesh(noteGeo, obsidianGlassMat);
+    noteMesh.position.set(-0.65, -0.15, -0.55);
+    noteMesh.rotation.set(0.08, 0.25, -0.12);
+    lensGroup.add(noteMesh);
+
+    // 5. Highlighted citation bar on the note page
+    const citeGeo = new THREE.BoxGeometry(0.9, 0.07, 0.055);
+    geometries.push(citeGeo);
+    const citeMesh = new THREE.Mesh(citeGeo, glassCobaltMat);
+    citeMesh.position.set(-0.65, 0.35, -0.52);
+    citeMesh.rotation.set(0.08, 0.25, -0.12);
+    lensGroup.add(citeMesh);
+
+    lensGroup.rotation.set(0.22, -0.35, 0.08);
+    root.add(lensGroup);
+    floatingNodes.push({ mesh: lensGroup, baseY: 0, speed: 0.32, amp: 0.1, rotX: 0.06, rotY: 0.12 });
 
     // Single Precision Brushed-Steel Ring
     const ringGeo1 = new THREE.TorusGeometry(2.68, 0.032, 20, 128);
