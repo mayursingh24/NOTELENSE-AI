@@ -2264,6 +2264,26 @@ def healthz():
 # ERROR HANDLERS
 # =========================================================
 
+@app.route("/robots.txt")
+def robots_txt():
+    return app.send_static_file("robots.txt")
+
+
+@app.route("/sitemap.xml")
+def sitemap_xml():
+    return app.send_static_file("sitemap.xml")
+
+
+@app.route("/llms.txt")
+def llms_txt():
+    return app.send_static_file("llms.txt")
+
+
+@app.route("/favicon.ico")
+def favicon():
+    return app.send_static_file("images/favicon.png")
+
+
 @app.errorhandler(404)
 def not_found(e):
     return jsonify({"error": "The requested resource was not found."}), 404

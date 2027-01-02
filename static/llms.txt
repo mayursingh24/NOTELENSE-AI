@@ -1,0 +1,16 @@
+# NoteLense AI
+
+> Page-cited AI study workbench that turns lecture PDFs, Word documents (.docx), and handwritten scans into structured summaries, exam-ready answers, flashcards, and timed quizzes.
+
+## Core Capabilities
+- **Page-Cited Summaries**: Extracts key concepts from multi-page documents with exact page references.
+- **Exam-Ready Q&A**: Answers syllabus questions grounded strictly in uploaded notes.
+- **Smart Flashcards**: Generates active-recall flashcards for definitions and formulas.
+- **Timed Quizzes**: Creates AI-generated MCQs with instant feedback.
+- **Handwritten OCR**: Reads handwritten lecture notes and scanned pages via Tesseract OCR + Poppler.
+
+## Key Routes
+- `/`: Landing page & overview
+- `/studio`: Interactive Study Studio (requires login)
+- `/history`: Saved study sessions & generated kits
+- `/login` & `/signup`: User authentication
